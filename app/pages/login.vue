@@ -1,0 +1,123 @@
+<script setup lang="ts">
+import * as z from 'zod'
+import type { FormSubmitEvent } from '@nuxt/ui'
+import { useRouter } from 'vue-router'
+import { ref } from 'vue'
+
+definePageMeta({
+  layout: 'auth'
+})
+
+useSeoMeta({
+  title: 'Login',
+  description: 'Login to your account to continue'
+})
+
+const toast = useToast()
+const router = useRouter()
+const { login } = useAuth()
+const isLoading = ref(false)
+
+const fields = [{
+  name: 'email',
+  type: 'text' as const,
+  label: 'Email',
+  placeholder: 'Enter your email',
+  required: true
+}, {
+  name: 'password',
+  label: 'Password',
+  type: 'password' as const,
+  placeholder: 'Enter your password'
+}, {
+  name: 'remember',
+  label: 'Remember me',
+  type: 'checkbox' as const
+}]
+
+const providers = [{
+  label: 'Google',
+  icon: 'i-simple-icons-google',
+  onClick: () => {
+    toast.add({ title: 'Google', description: 'Login with Google integration coming soon' })
+  }
+}, {
+  label: 'GitHub',
+  icon: 'i-simple-icons-github',
+  onClick: () => {
+    toast.add({ title: 'GitHub', description: 'Login with GitHub integration coming soon' })
+  }
+}]
+
+const schema = z.object({
+  email: z.email('Invalid email'),
+  password: z.string().min(8, 'Must be at least 8 characters')
+})
+
+type Schema = z.output<typeof schema>
+
+async function onSubmit(payload: FormSubmitEvent<Schema>) {
+  isLoading.value = true
+  
+  try {
+    // Send the validated form data to the Laravel API
+    await login({
+      email: payload.data.email,
+      password: payload.data.password,
+      remember: payload.data.remember
+    })
+    
+    toast.add({ 
+      title: 'Success', 
+      description: 'Welcome back to the dashboard.', 
+      color: 'green' 
+    })
+    
+    // Push the user to the admin area after successful login
+    router.push('/admin')
+
+  } catch (error: any) {
+    toast.add({ 
+      title: 'Authentication Failed', 
+      description: error.data?.message || 'Invalid credentials. Please try again.', 
+      color: 'red' 
+    })
+  } finally {
+    isLoading.value = false
+  }
+}
+</script>
+
+<template>
+  <UAuthForm
+    :fields="fields"
+    :schema="schema"
+    :providers="providers"
+    title="Welcome back"
+    icon="i-lucide-lock"
+    :loading="isLoading"
+    @submit="onSubmit"
+  >
+    <template #description>
+      Don't have an account? <ULink
+        to="/signup"
+        class="text-primary font-medium"
+      >Sign up</ULink>.
+    </template>
+
+    <template #password-hint>
+      <ULink
+        to="/"
+        class="text-primary font-medium"
+        tabindex="-1"
+      >Forgot password?</ULink>
+    </template>
+
+    <template #footer>
+      By signing in, you agree to our <ULink
+        to="/"
+        class="text-primary font-medium"
+      >Terms of Service</ULink>.
+    </template>
+  </UAuthForm>
+</template>

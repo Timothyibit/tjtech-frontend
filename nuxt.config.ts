@@ -1,0 +1,96 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  modules: [
+    '@nuxt/eslint',
+    '@nuxt/image',
+    '@nuxt/ui',
+    '@nuxt/content',
+    'motion-v/nuxt',
+    '@vueuse/nuxt',
+    'nuxt-og-image',
+    '@comark/nuxt',   
+    'nuxt-charts',   
+    'nuxt-csurf',
+    '@nuxtjs/mdc'
+  ],
+
+  devtools: {
+    enabled: true
+  },
+
+  css: ['~/assets/css/main.css'],
+
+  runtimeConfig: {
+    public: {
+      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'
+    }
+  },
+
+  // content: {
+  //   experimental: {
+  //     sqliteConnector: 'native'
+  //   }
+  // },
+
+  content: {
+    database: {
+      type: 'sqlite',
+      filename: './.data/content-db.sqlite'
+    }
+  },
+
+  routeRules: {
+    '/docs': { redirect: '/docs/getting-started', prerender: false },
+    '/__nuxt_content/**': { csurf: false },
+    '/login': { csurf: false }
+  },
+
+
+
+  compatibilityDate: '2024-07-11',
+
+  nitro: {
+    prerender: {
+      routes: [
+        '/'
+      ],
+      crawlLinks: true
+    }
+  },
+
+
+  vite: {
+    optimizeDeps: {
+      include: [
+        '@comark/vue',
+        'striptags',
+        'date-fns',
+        '@vue/devtools-core',
+        '@vue/devtools-kit',
+        '@tiptap/vue-3',
+        '@tiptap/starter-kit',
+        'tiptap-markdown',
+        'prosemirror-state',
+        'prosemirror-transform',
+        'prosemirror-model',
+        'prosemirror-view'
+      ]
+    }
+  },
+
+  eslint: {
+    config: {
+      stylistic: {
+        commaDangle: 'never',
+        braceStyle: '1tbs'
+      }
+    }
+  },
+
+  ogImage: {
+    zeroRuntime: true
+  }
+})
+
+
+

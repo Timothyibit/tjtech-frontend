@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import * as z from 'zod'
+import type { FormSubmitEvent } from '@nuxt/ui'
+import { useRouter } from 'vue-router'
+import { ref } from 'vue'
+
+definePageMeta({
+  layout: 'auth'
+})
+
+useSeoMeta({
+  title: 'Sign up',
+  description: 'Create an account to get started'
+})
+
+const toast = useToast()
+const router = useRouter()
+const { register } = useAuth()
+const isLoading = ref(false)
+
+const fields = [{
+  name: 'name',
+  type: 'text' as const,
+  label: 'Name',
+  placeholder: 'Enter your name'
+}, {
+  name: 'email',
+  type: 'email' as const,
+  label: 'Email',
+  placeholder: 'Enter your email'
+}, {
+  name: 'password',
+  label: 'Password',
+  type: 'password' as const,
+  placeholder: 'Enter your password'
+}, {
+  name: 'password_confirmation',
+  label: 'Confirm Password',
+  type: 'password' as const,
+  placeholder: 'Confirm your password'
+}]
+
+const providers = [{
+  label: 'Google',
+  icon: 'i-simple-icons-google',
+  onClick: () => {
+    toast.add({ title: 'Google', description: 'Login with Google' })
+  }
+}, {
+  label: 'GitHub',
+  icon: 'i-simple-icons-github',
+  onClick: () => {
+    toast.add({ title: 'GitHub', description: 'Login with GitHub' })
+  }
+}]
+
+const schema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  email: z.email('Invalid email'),
+  password: z.string().min(8, 'Must be at least 8 characters'),
+  password_confirmation: z.string()
+}).refine(data => data.password === data.password_confirmation, {
+  message: "Passwords do not match",
+  path: ["password_confirmation"]
+})
+
+type Schema = z.output<typeof schema>
+
+async function onSubmit(payload: FormSubmitEvent<Schema>) {
+  isLoading.value = true
+  
+  try {
+    await register({
+      name: payload.data.name,
+      email: payload.data.email,
+      password: payload.data.password,
+      password_confirmation: payload.data.password_confirmation
+    })
+    
+    toast.add({ title: 'Success', description: 'Account created successfully!', color: 'green' })
+    router.push('/admin')
+    
+  } catch (error: any) {
+    toast.add({ 
+      title: 'Registration Failed', 
+      description: error.data?.message || 'Something went wrong. Please try again.', 
+      color: 'red' 
+    })
+  } finally {
+    isLoading.value = false
+  }
+}
+</script>
+
+<template>
+  <UAuthForm
+    :fields="fields"
+    :schema="schema"
+    :providers="providers"
+    title="Create an account"
+    :submit="{ label: 'Create account' }"
+    :loading="isLoading"
+    @submit="onSubmit"
+  >
+    <template #description>
+      Already have an account? <ULink
+        to="/login"
+        class="text-primary font-medium"
+      >Login</ULink>.
+    </template>
+
+    <template #footer>
+      By signing up, you agree to our <ULink
+        to="/"
+        class="text-primary font-medium"
+      >Terms of Service</ULink>.
+    </template>
+  </UAuthForm>
+</template>

@@ -1,0 +1,335 @@
+<script setup lang="ts">
+import { ref, reactive } from 'vue'
+
+definePageMeta({
+  layout: 'admin' 
+})
+
+const config = useRuntimeConfig()
+const { getToken, headerName } = useSanctumToken()
+const toast = useToast()
+
+const { data: articles, refresh, pending } = await useAsyncData('admin-articles', () =>
+  $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`, {
+    headers: {
+      'Accept': 'application/json',
+      [headerName]: getToken()
+    },
+    credentials: 'include'
+  }),
+  { server: false }
+)
+
+const columns = [
+  { accessorKey: 'title', header: 'Title' },
+  { accessorKey: 'status', header: 'Status' },
+  { accessorKey: 'published_at', header: 'Published Date' },
+  { id: 'actions', header: '' }
+]
+
+const isSlideoverOpen = ref(false)
+const isDeleteModalOpen = ref(false)
+const isSubmitting = ref(false)
+const isEditing = ref(false)
+
+const currentArticleId = ref<number | null>(null)
+const articleToDelete = ref<number | null>(null)
+
+const formState = reactive({
+  title: '',
+  excerpt: '',
+  content: '',
+  status: 'draft',
+  image_src: '',
+  badge_label: '',
+  author_name: '',
+  author_to: '',
+  author_avatar: ''
+})
+
+const statusOptions = [
+  { value: 'draft', label: 'Draft' },
+  { value: 'published', label: 'Published' },
+  { value: 'archived', label: 'Archived' }
+]
+
+const openCreateForm = () => {
+  isEditing.value = false
+  currentArticleId.value = null
+  Object.assign(formState, { 
+    title: '', excerpt: '', content: '', status: 'draft',
+    image_src: '', badge_label: '', author_name: '', author_to: '', author_avatar: ''
+  })
+  isSlideoverOpen.value = true
+}
+
+const openEditForm = (originalData: any) => {
+  if (!originalData) return
+
+  isEditing.value = true
+  currentArticleId.value = originalData.id
+
+  const imageSrc = originalData.image?.src || ''
+  const badgeLabel = originalData.badge?.label || ''
+  const firstAuthor = originalData.authors?.[0] || {}
+
+  Object.assign(formState, {
+    title: originalData.title,
+    excerpt: originalData.excerpt || '',
+    content: originalData.content,
+    status: originalData.status,
+    image_src: imageSrc,
+    badge_label: badgeLabel,
+    author_name: firstAuthor.name || '',
+    author_to: firstAuthor.to || '',
+    author_avatar: firstAuthor.avatar?.src || ''
+  })
+  
+  isSlideoverOpen.value = true
+}
+
+const saveArticle = async () => {
+  isSubmitting.value = true
+  try {
+    const method = isEditing.value ? 'PUT' : 'POST'
+    const endpoint = isEditing.value 
+      ? `${config.public.apiBaseUrl}/v1/admin/articles/${currentArticleId.value}`
+      : `${config.public.apiBaseUrl}/v1/admin/articles`
+
+    const payload = {
+      title: formState.title,
+      excerpt: formState.excerpt,
+      content: formState.content,
+      status: formState.status,
+      image: formState.image_src ? { src: formState.image_src } : null,
+      badge: formState.badge_label ? { label: formState.badge_label } : null,
+      authors: formState.author_name ? [{
+        name: formState.author_name,
+        to: formState.author_to || '#',
+        avatar: formState.author_avatar ? { src: formState.author_avatar } : null
+      }] : []
+    }
+
+    await $fetch(endpoint, {
+      method,
+      headers: {
+        'Accept': 'application/json',
+        [headerName]: getToken()
+      },
+      credentials: 'include',
+      body: payload
+    })
+
+    toast.add({ title: 'Success', description: 'Article saved successfully.', color: 'green' })
+    isSlideoverOpen.value = false
+    await refresh()
+  } catch (error) {
+    toast.add({ title: 'Error', description: 'Failed to save article.', color: 'red' })
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const promptDelete = (id: number) => {
+  articleToDelete.value = id
+  isDeleteModalOpen.value = true
+}
+
+const executeDelete = async () => {
+  if (!articleToDelete.value) return
+  
+  isSubmitting.value = true
+  try {
+    await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles/${articleToDelete.value}`, {
+      method: 'DELETE',
+      headers: {
+        'Accept': 'application/json',
+        [headerName]: getToken()
+      },
+      credentials: 'include'
+    })
+    toast.add({ title: 'Deleted', description: 'Article removed permanently.', color: 'green' })
+    isDeleteModalOpen.value = false
+    await refresh()
+  } catch (error) {
+    toast.add({ title: 'Error', description: 'Failed to delete article.', color: 'red' })
+  } finally {
+    isSubmitting.value = false
+    articleToDelete.value = null
+  }
+}
+
+const formatDate = (dateString: string) => {
+  if (!dateString) return '-'
+  return new Date(dateString).toLocaleDateString()
+}
+</script>
+
+<template>
+  <UDashboardPanel grow>
+    <UDashboardNavbar badge="Articles">
+      <template #title>
+        <span class="sm:hidden">Blog</span>
+        <span class="hidden sm:inline">Blog & Knowledge Base</span>
+      </template>
+
+      <template #right>
+        <UColorModeButton />
+        <UButton icon="i-heroicons-plus" color="primary" @click="openCreateForm">
+          <span class="hidden sm:inline">New Article</span>
+        </UButton>
+      </template>
+    </UDashboardNavbar>
+
+    <div class="flex-1 overflow-x-auto w-full p-4 sm:p-6">
+      <ClientOnly>
+        <UTable 
+          :data="articles || []" 
+          :columns="columns" 
+          :loading="pending"
+          class="min-w-full"
+          :ui="{
+            base: 'min-w-[800px] table-fixed border-separate border-spacing-0 w-full',
+            thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+            tbody: '[&>tr]:last:[&>td]:border-b-0',
+            th: 'py-2 px-4 first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+            td: 'border-b border-default px-4 py-3',
+            separator: 'h-0',
+          }"
+        >
+          <template #title-cell="{ row }">
+            <span class="truncate max-w-[250px] block font-medium" :title="row.original.title">
+              {{ row.original.title }}
+            </span>
+          </template>
+
+          <template #status-cell="{ row }">
+            <UBadge 
+              :color="row.original.status === 'published' ? 'green' : row.original.status === 'archived' ? 'red' : 'yellow'"
+              variant="subtle"
+              class="capitalize"
+            >
+              {{ row.original.status }}
+            </UBadge>
+          </template>
+
+          <template #published_at-cell="{ row }">
+            <span class="text-sm text-gray-600 dark:text-gray-400">
+              {{ formatDate(row.original.published_at) }}
+            </span>
+          </template>
+
+          <template #actions-cell="{ row }">
+            <div class="flex justify-end gap-2">
+              <UButton icon="i-heroicons-pencil-square" size="sm" color="gray" variant="ghost" @click.stop="openEditForm(row.original)" />
+              <UButton icon="i-heroicons-trash" size="sm" color="red" variant="ghost" @click.stop="promptDelete(row.original.id)" />
+            </div>
+          </template>
+        </UTable>
+
+        <template #fallback>
+          <div class="space-y-3">
+            <div class="h-10 w-full bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />
+            <div class="h-12 w-full bg-gray-50 dark:bg-gray-800/50 rounded-lg animate-pulse" />
+            <div class="h-12 w-full bg-gray-50 dark:bg-gray-800/50 rounded-lg animate-pulse" />
+            <div class="h-12 w-full bg-gray-50 dark:bg-gray-800/50 rounded-lg animate-pulse" />
+          </div>
+        </template>
+      </ClientOnly>
+    </div>
+
+    <USlideover v-model:open="isSlideoverOpen" :ui="{ content: 'max-w-none w-screen sm:w-[85vw] xl:w-[95vw]' }">
+      <template #content>
+        <div class="flex flex-col h-[100dvh] bg-white dark:bg-gray-900 w-full overflow-hidden shadow-2xl">
+          
+          <div class="flex items-center justify-between shrink-0 p-4 sm:p-6 lg:px-8 border-b border-gray-200 dark:border-gray-800">
+            <h3 class="text-lg font-semibold leading-6 text-gray-900 dark:text-white">
+              {{ isEditing ? 'Edit Article' : 'New Article' }}
+            </h3>
+            <UButton type="button" color="gray" variant="ghost" icon="i-heroicons-x-mark-20-solid" class="-my-1" @click="isSlideoverOpen = false" />
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
+            <form @submit.prevent="saveArticle" class="space-y-8" id="article-form">
+              <div class="space-y-5">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Core Information</h4>
+                <UFormField label="Article Title" required>
+                  <UInput v-model="formState.title" placeholder="Enter article title" size="lg" required class="w-full" />
+                </UFormField>
+
+                <UFormField label="Excerpt / Summary">
+                  <UTextarea v-model="formState.excerpt" placeholder="A brief summary for previews..." :rows="3" class="w-full" />
+                </UFormField>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  <UFormField label="Status">
+                    <USelect v-model="formState.status" :items="statusOptions" size="lg" class="w-full" />
+                  </UFormField>
+                  <UFormField label="Category Badge">
+                    <UInput v-model="formState.badge_label" placeholder="e.g., Cooking, Tech, News" size="lg" class="w-full" />
+                  </UFormField>
+                </div>
+              </div>
+
+              <div class="space-y-5">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Media & Author</h4>
+                <UFormField label="Cover Image URL">
+                  <UInput v-model="formState.image_src" placeholder="https://..." size="lg" class="w-full" icon="i-heroicons-photo" />
+                </UFormField>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+                  <UFormField label="Author Name">
+                    <UInput v-model="formState.author_name" placeholder="John Doe" size="lg" class="w-full" />
+                  </UFormField>
+                  <UFormField label="Author Profile Link">
+                    <UInput v-model="formState.author_to" placeholder="https://twitter.com/..." size="lg" class="w-full" />
+                  </UFormField>
+                  <UFormField label="Author Avatar URL">
+                    <UInput v-model="formState.author_avatar" placeholder="https://..." size="lg" class="w-full" />
+                  </UFormField>
+                </div>
+              </div>
+
+              <div class="space-y-5 pb-8">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Content</h4>
+                <UFormField label="Article Body" required class="mt-2">
+                  <AdminTipTapEditor v-if="isSlideoverOpen" v-model="formState.content" />
+                </UFormField>
+              </div>
+            </form>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 shrink-0 p-4 sm:p-6 lg:px-8 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+            <UButton type="button" color="gray" variant="ghost" label="Cancel" @click="isSlideoverOpen = false" />
+            <UButton type="submit" color="primary" label="Save Article" form="article-form" :loading="isSubmitting" />
+          </div>
+          
+        </div>
+      </template>
+    </USlideover>
+
+    <UModal v-model:open="isDeleteModalOpen">
+      <template #content>
+        <UCard class="w-full sm:max-w-md" :ui="{ ring: '', divide: 'divide-y divide-gray-100 dark:divide-gray-800' }">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-semibold text-red-600 dark:text-red-400">Confirm Deletion</h3>
+              <UButton color="gray" variant="ghost" icon="i-heroicons-x-mark-20-solid" class="-my-1" @click="isDeleteModalOpen = false" />
+            </div>
+          </template>
+
+          <p class="text-sm text-gray-600 dark:text-gray-400">
+            Are you sure you want to permanently delete this Article? This action cannot be undone.
+          </p>
+
+          <template #footer>
+            <div class="flex justify-end gap-3">
+              <UButton color="gray" variant="ghost" label="Cancel" @click="isDeleteModalOpen = false" />
+              <UButton color="red" label="Yes, Delete it" :loading="isSubmitting" @click="executeDelete" />
+            </div>
+          </template>
+        </UCard>
+      </template>
+    </UModal>
+  </UDashboardPanel>
+</template>
