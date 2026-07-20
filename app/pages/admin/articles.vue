@@ -35,10 +35,11 @@ const isEditing = ref(false)
 const currentArticleId = ref<number | null>(null)
 const articleToDelete = ref<number | null>(null)
 
+// Changed content from a string to an array
 const formState = reactive({
   title: '',
   excerpt: '',
-  content: '',
+  content: [] as any[], 
   status: 'draft',
   image_src: '',
   badge_label: '',
@@ -57,7 +58,7 @@ const openCreateForm = () => {
   isEditing.value = false
   currentArticleId.value = null
   Object.assign(formState, { 
-    title: '', excerpt: '', content: '', status: 'draft',
+    title: '', excerpt: '', content: [], status: 'draft',
     image_src: '', badge_label: '', author_name: '', author_to: '', author_avatar: ''
   })
   isSlideoverOpen.value = true
@@ -73,10 +74,22 @@ const openEditForm = (originalData: any) => {
   const badgeLabel = originalData.badge?.label || ''
   const firstAuthor = originalData.authors?.[0] || {}
 
+  // Safety net to parse Laravel JSON strings into Vue Arrays
+  let parsedContent = []
+  if (Array.isArray(originalData.content)) {
+    parsedContent = originalData.content
+  } else if (typeof originalData.content === 'string') {
+    try {
+      parsedContent = JSON.parse(originalData.content)
+    } catch (e) {
+      parsedContent = []
+    }
+  }
+
   Object.assign(formState, {
     title: originalData.title,
     excerpt: originalData.excerpt || '',
-    content: originalData.content,
+    content: parsedContent,
     status: originalData.status,
     image_src: imageSrc,
     badge_label: badgeLabel,
@@ -99,7 +112,7 @@ const saveArticle = async () => {
     const payload = {
       title: formState.title,
       excerpt: formState.excerpt,
-      content: formState.content,
+      content: formState.content, // Now sends the JSON array of blocks
       status: formState.status,
       image: formState.image_src ? { src: formState.image_src } : null,
       badge: formState.badge_label ? { label: formState.badge_label } : null,
@@ -291,10 +304,11 @@ const formatDate = (dateString: string) => {
               </div>
 
               <div class="space-y-5 pb-8">
-                <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Content</h4>
-                <UFormField label="Article Body" required class="mt-2">
-                  <AdminTipTapEditor v-if="isSlideoverOpen" v-model="formState.content" />
-                </UFormField>
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Content Layout Builder</h4>
+                <div class="mt-4">
+                  <!-- The dynamic block builder replaces the monolithic text editor -->
+                  <FormStackBuilder v-if="isSlideoverOpen" v-model="formState.content" />
+                </div>
               </div>
             </form>
           </div>
