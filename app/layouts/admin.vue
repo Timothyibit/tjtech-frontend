@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from "@nuxt/ui";
 
+
+definePageMeta({
+  layout: 'admin',
+  middleware: ['auth', 'admin'] // Strictly requires both token AND admin Spatie role
+})
+
 const route = useRoute();
 const toast = useToast();
 
@@ -38,6 +44,14 @@ const links = [
       label: "Articles",
       icon: "i-lucide-book-open",
       to: "/admin/articles",
+      onSelect: () => {
+        open.value = false;
+      },
+    },
+    {
+      label: "Products",
+      icon: "i-lucide-package",
+      to: "/admin/products",
       onSelect: () => {
         open.value = false;
       },

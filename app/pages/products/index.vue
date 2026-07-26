@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
-const { addToCart, removeFromCart, isInCart, toggleCart } = useCart() // Destructured removeFromCart
+const { addToCart, removeFromCart, isInCart, toggleCart } = useCart() 
 
 const { data: products, pending } = await useAsyncData('public-products', () =>
   $fetch(`${config.public.apiBaseUrl}/v1/products`)
@@ -25,11 +25,11 @@ const handleBuyNow = (product: any) => {
   toggleCart() 
 }
 
+// FIXED: Checks if the image is already a full Cloudflare URL before prepending local storage
 const getImageUrl = (path: string | null) => {
-  if (path) {
-    return `${config.public.apiBaseUrl}/storage/${path}` 
-  }
-  return 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
+  if (!path) return 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
+  if (path.startsWith('http')) return path
+  return `${config.public.apiBaseUrl}/storage/${path}` 
 }
 </script>
 
@@ -51,21 +51,21 @@ const getImageUrl = (path: string | null) => {
       </div>
 
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        <a 
+        <NuxtLink 
           v-for="product in products" 
           :key="product.id" 
-          href="#" 
+          :to="`/products/${product.slug}`" 
           class="group relative block overflow-hidden rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <!-- Wishlist Button -->
-          <button class="absolute end-4 top-4 z-10 rounded-full bg-white p-1.5 text-gray-900 transition hover:text-gray-900/75">
+          <button class="absolute end-4 top-4 z-10 rounded-full bg-white p-1.5 text-gray-900 transition hover:text-gray-900/75" @click.prevent>
             <span class="sr-only">Wishlist</span>
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
             </svg>
           </button>
 
-          <!-- Adjusted Image Height (h-48 sm:h-56) -->
+          <!-- Adjusted Image Height -->
           <img
             :src="getImageUrl(product.image_path)"
             :alt="product.name"
@@ -115,7 +115,7 @@ const getImageUrl = (path: string | null) => {
               </button>
             </form>
           </div>
-        </a>
+        </NuxtLink>
       </div>
     </UPageBody>
   </UContainer>

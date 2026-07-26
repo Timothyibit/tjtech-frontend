@@ -6,10 +6,30 @@ const config = useRuntimeConfig()
 const { cartItems, cartTotal } = useCart()
 const router = useRouter()
 const toast = useToast()
+const authToken = useCookie('auth_token')
 
-const user = ref<{ name?: string, email?: string } | null>(null)
+// 1. Enforce Login & Pre-fill User Data
+const { data: authUser } = await useAsyncData('checkout-auth-user', async () => {
+  if (!authToken.value) {
+    toast.add({ 
+      title: 'Authentication Required', 
+      description: 'Please log in or create an account to proceed with your purchase.', 
+      color: 'warning' 
+    })
+    router.push('/login?redirect=/checkout') // Send them to login and bounce back!
+    return null
+  }
 
-// 1. Kick them out if the cart is empty
+  try {
+    return await $fetch(`${config.public.apiBaseUrl}/v1/user`, {
+      headers: { Authorization: `Bearer ${authToken.value}` }
+    })
+  } catch (e) {
+    router.push('/login')
+    return null
+  }
+})
+
 onMounted(() => {
   if (cartItems.value.length === 0) {
     toast.add({ title: 'Cart Empty', description: 'Add some products to your cart first.', color: 'yellow' })
@@ -19,43 +39,46 @@ onMounted(() => {
 
 const formatPrice = (price: number) => {
   const currency = cartItems.value.length > 0 ? cartItems.value[0].currency : 'USD'
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: currency
-  }).format(price)
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency }).format(price)
 }
 
-// 2. Add the Gateway to the Validation Schema
 const schema = z.object({
   name: z.string().min(2, 'Name is required'),
   email: z.string().email('Invalid email address'),
   phone: z.string().optional(),
-  gateway: z.enum(['paystack', 'flutterwave'], { required_error: 'Please select a payment method' })
+  gateway: z.enum(['paystack', 'flutterwave', 'squad'], { required_error: 'Please select a payment method' })
 })
 
 type Schema = z.output<typeof schema>
 
+// 2. Pre-populate Reactive Form with Auth User details
 const state = reactive({
-  name: user.value?.name || '',
-  email: user.value?.email || '',
-  phone: '',
-  gateway: 'paystack' // Default selection
+  name: (authUser.value as any)?.name || '',
+  email: (authUser.value as any)?.email || '',
+  phone: (authUser.value as any)?.phone || '',
+  gateway: 'paystack'
 })
 
-// Payment Gateway Options for the UI
+// Sync if authUser loads asynchronously
+watchEffect(() => {
+  if (authUser.value) {
+    state.name = (authUser.value as any).name || state.name
+    state.email = (authUser.value as any).email || state.email
+    state.phone = (authUser.value as any).phone || state.phone
+  }
+})
+
 const paymentOptions = [
   { value: 'paystack', label: 'Paystack', description: 'Secure payments via Card, Bank Transfer, or USSD.' },
+  { value: 'squad', label: 'Squad (GTCO)', description: 'Fast, secure transactions powered by Guaranty Trust Holding.' },
   { value: 'flutterwave', label: 'Flutterwave', description: 'Global payments via Card, Mobile Money, and local networks.' }
 ]
 
 const isProcessing = ref(false)
 
-// 3. Handle the Live API Request
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   isProcessing.value = true
-  
   try {
-    // Structure the payload exactly as the Laravel OrderController expects
     const payload = {
       customer: {
         name: event.data.name,
@@ -69,26 +92,24 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       gateway: event.data.gateway
     }
 
-    // Call your new Laravel endpoint
     const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/checkout`, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${authToken.value}` }, // Authenticated Request!
       body: payload
     })
 
     if (response.status === 'success' && response.payment_url) {
       toast.add({ title: 'Redirecting...', description: 'Taking you to the secure payment portal.' })
-      // Redirect the browser to Paystack/Flutterwave
       window.location.href = response.payment_url
     } else {
       throw new Error('Payment URL not provided by the gateway.')
     }
-
   } catch (error: any) {
     console.error('Checkout error:', error)
     toast.add({ 
       title: 'Checkout Failed', 
       description: error.response?._data?.message || 'Unable to initialize payment. Please try again.', 
-      color: 'red' 
+      color: 'error' 
     })
     isProcessing.value = false
   }
@@ -104,7 +125,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
       
-      <!-- Left Column: Billing & Payment Selection -->
       <div class="lg:col-span-7">
         <UForm id="checkout-form" :schema="schema" :state="state" @submit="onSubmit" class="space-y-8">
           
@@ -114,6 +134,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             </template>
 
             <div class="space-y-6">
+              <!-- Reverted to UFormField for v3 -->
               <UFormField label="Full Name" name="name" required>
                 <UInput v-model="state.name" placeholder="John Doe" icon="i-heroicons-user" class="w-full" />
               </UFormField>
@@ -134,9 +155,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             </template>
 
             <UFormField name="gateway">
+              <!-- URadioGroup in v3 requires :items instead of :options -->
               <URadioGroup 
                 v-model="state.gateway" 
-                :options="paymentOptions"
+                :items="paymentOptions"
                 :ui="{ wrapper: 'space-y-4' }"
               />
             </UFormField>
@@ -145,7 +167,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         </UForm>
       </div>
 
-      <!-- Right Column: Order Summary -->
       <div class="lg:col-span-5">
         <UCard :ui="{ ring: '', shadow: 'shadow-sm' }" class="sticky top-24">
           <template #header>
@@ -162,7 +183,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             </div>
           </div>
 
-          <UDivider class="my-6" />
+          <!-- Swapped UDivider for USeparator for v3 -->
+          <USeparator class="my-6" />
 
           <div class="space-y-2">
             <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400">

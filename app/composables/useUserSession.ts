@@ -1,49 +1,65 @@
 import { computed } from 'vue'
-import { useRuntimeConfig, navigateTo, useState } from '#imports'
+import { useRuntimeConfig, navigateTo, useState, useCookie } from '#imports'
 
 export function useUserSession() {
   const config = useRuntimeConfig()
+  const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 7 })
   
-  // Hold the user state globally
-  const user = useState<Record<string, any> | null>('user', () => null)
+  // Single shared reactive state key across the entire application
+  const user = useState<Record<string, any> | null>('auth_user', () => null)
   
-  // Computed property so the UI instantly updates when the user loads
-  const loggedIn = computed(() => !!user.value)
+  const loggedIn = computed(() => !!user.value && !!token.value)
+  const isAdmin = computed(() => user.value?.role === 'admin')
 
-  // Asks Laravel for the currently authenticated user
   async function fetchUser() {
+    if (!token.value) {
+      user.value = null
+      return null
+    }
+
     try {
-      // Points to the default routes/api.php '/user' endpoint
-      const data = await $fetch(`${config.public.apiBaseUrl}/user`, {
-        headers: { Accept: 'application/json' },
-        credentials: 'include' // CRITICAL: This passes the Laravel session cookie
+      const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
+        headers: { 
+          Accept: 'application/json',
+          Authorization: `Bearer ${token.value}` 
+        }
       })
       user.value = data
+      return data
     } catch (error) {
-      // If it fails (401 Unauthorized), the user is not logged in
+      // Token is invalid or expired
+      token.value = null
       user.value = null
+      return null
     }
   }
 
-  // Logs the user out
   async function clearSession() {
     try {
-      await $fetch(`${config.public.apiBaseUrl}/logout`, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        credentials: 'include'
-      })
-    } catch (e) {
-      console.error('Logout failed', e)
+      if (token.value) {
+        await $fetch(`${config.public.apiBaseUrl}/logout`, {
+          method: 'POST',
+          headers: { 
+            Accept: 'application/json',
+            Authorization: `Bearer ${token.value}`
+          }
+        }).catch(() => {}) // Catch silent network fails so logout always proceeds
+      }
     } finally {
+      // 1. Destroy browser token
+      token.value = null
+      // 2. Wipe Vue reactive memory
       user.value = null
-      navigateTo('/')
+      // 3. Force route back to homepage or login
+      navigateTo('/login')
     }
   }
 
   return { 
     user, 
+    token,
     loggedIn, 
+    isAdmin,
     fetchUser, 
     clearSession 
   }

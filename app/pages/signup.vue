@@ -66,7 +66,7 @@ const schema = z.object({
 
 type Schema = z.output<typeof schema>
 
-async function onSubmit(payload: FormSubmitEvent<Schema>) {
+  async function onSubmit(payload: FormSubmitEvent<Schema>) {
   isLoading.value = true
   
   try {
@@ -77,8 +77,10 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       password_confirmation: payload.data.password_confirmation
     })
     
-    toast.add({ title: 'Success', description: 'Account created successfully!', color: 'green' })
-    router.push('/admin')
+    toast.add({ title: 'Welcome aboard!', description: 'Your account has been created.', color: 'green' })
+    
+    // New registrants are always assigned the 'customer' role by our backend
+    router.push('/dashboard')
     
   } catch (error: any) {
     toast.add({ 

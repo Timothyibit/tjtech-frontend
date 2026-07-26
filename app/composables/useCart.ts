@@ -8,6 +8,7 @@ export interface CartItem {
   currency: string
   type: string
   quantity: number
+  image_path?: string // Add this line
 }
 
 export const useCart = () => {
@@ -16,6 +17,9 @@ export const useCart = () => {
   
   // Slide-over UI state
   const isCartOpen = useState<boolean>('isCartOpen', () => false)
+  
+  // ✅ FIX: Initialize useToast at the top level of the composable
+  const toast = useToast()
   
   const toggleCart = () => {
     isCartOpen.value = !isCartOpen.value
@@ -33,11 +37,12 @@ export const useCart = () => {
         price: Number(product.price),
         currency: product.currency,
         type: product.type,
-        quantity: 1
+        quantity: 1,
+        image_path: product.image_path // Add this line
       })
     }
     
-    const toast = useToast()
+    // ✅ FIX: Fire the toast using the top-level instance
     toast.add({ title: 'Added to Cart', description: `${product.name} is in your cart.`, color: 'green' })
   }
 
@@ -63,13 +68,13 @@ export const useCart = () => {
 
   return {
     cartItems,
-    isCartOpen, // Exported UI state
-    toggleCart, // Exported UI action
+    isCartOpen, 
+    toggleCart, 
     addToCart,
     removeFromCart,
     clearCart,
     cartTotal,
     cartCount,
-    isInCart    // Exported check function
+    isInCart    
   }
 }

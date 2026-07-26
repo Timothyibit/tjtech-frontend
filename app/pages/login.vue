@@ -56,12 +56,11 @@ const schema = z.object({
 
 type Schema = z.output<typeof schema>
 
-async function onSubmit(payload: FormSubmitEvent<Schema>) {
+  async function onSubmit(payload: FormSubmitEvent<Schema>) {
   isLoading.value = true
   
   try {
-    // Send the validated form data to the Laravel API
-    await login({
+    const user = await login({
       email: payload.data.email,
       password: payload.data.password,
       remember: payload.data.remember
@@ -69,12 +68,16 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     
     toast.add({ 
       title: 'Success', 
-      description: 'Welcome back to the dashboard.', 
+      description: 'Welcome back to the platform.', 
       color: 'green' 
     })
     
-    // Push the user to the admin area after successful login
-    router.push('/admin')
+    // Check the Spatie role appended by our Laravel User model!
+    if (user && user.role === 'admin') {
+      router.push('/admin')
+    } else {
+      router.push('/dashboard')
+    }
 
   } catch (error: any) {
     toast.add({ 
