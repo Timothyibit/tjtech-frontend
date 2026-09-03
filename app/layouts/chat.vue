@@ -2,28 +2,28 @@
 import { ref, computed, watch } from "vue";
 import type { DropdownMenuItem } from "@nuxt/ui";
 
-const config = useRuntimeConfig(); // Bridge to Laravel API
+const config = useRuntimeConfig();
 
 const { loggedIn } = useUserSession();
 const { renameChat, deleteChat } = useChatActions();
-const { getToken, headerName } = useSanctumToken(); // <-- ADDED: Extract Sanctum token helpers
+const token = useCookie('auth_token'); // Extract the real Sanctum Bearer token
 
 const sidebarOpen = ref(false);
 const searchOpen = ref(false);
 
-// Pointed to Laravel API with proven AsyncData pattern
+// Fetch chat sidebar list securely using the Bearer token
 const { data: chats, refresh: refreshChats } = await useAsyncData(
   'user-chats-sidebar', 
   () => $fetch(`${config.public.apiBaseUrl}/chats`, {
     headers: {
       'Accept': 'application/json', 
-      [headerName]: getToken() || ''
+      ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
     },
     credentials: "include"
   }),
   {
-    server: false, // <-- THE FIX: Forces this request to run in the browser
-    lazy: true,    // <-- THE FIX: Lets the page load before blocking for data
+    server: false,
+    lazy: true,
     default: () => [], 
     transform: (data: any) => {
       if (!Array.isArray(data)) return []; 
@@ -43,11 +43,13 @@ const { data: chats, refresh: refreshChats } = await useAsyncData(
 onNuxtReady(async () => {
   const first10 = (chats.value || []).slice(0, 10);
   for (const chat of first10) {
-    // Prefetch with proper authentication
     await $fetch(`${config.public.apiBaseUrl}/chats/${chat.id}`, {
-      headers: { [headerName]: getToken() || '' }, // <-- ADDED
-      credentials: "include" // <-- ADDED
-    });
+      headers: {
+        'Accept': 'application/json',
+        ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
+      },
+      credentials: "include"
+    }).catch(() => {});
   }
 });
 
@@ -106,8 +108,7 @@ defineShortcuts({
 });
 
 function loginWithGithub() {
-  // Direct secure redirect to Laravel Socialite
-  navigateTo(`${config.public.apiBaseUrl}/auth/github`, { external: true });
+  window.location.href = `${config.public.apiBaseUrl}/auth/github`;
 }
 </script>
 

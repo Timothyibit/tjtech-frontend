@@ -6,19 +6,11 @@ definePageMeta({
 })
 
 const config = useRuntimeConfig()
-const { getToken, headerName } = useSanctumToken()
 const toast = useToast()
 
-const { data: articles, refresh, pending } = await useAsyncData('admin-articles', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`, {
-    headers: {
-      'Accept': 'application/json',
-      [headerName]: getToken()
-    },
-    credentials: 'include'
-  }),
-  { server: false }
-)
+const { data: articles, refresh, pending } = await useAsyncData('admin-articles', async () => {
+  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`)
+}, { server: false, lazy: true, default: () => [] })
 
 const columns = [
   { accessorKey: 'title', header: 'Title' },
@@ -35,7 +27,6 @@ const isEditing = ref(false)
 const currentArticleId = ref<number | null>(null)
 const articleToDelete = ref<number | null>(null)
 
-// Changed content from a string to an array
 const formState = reactive({
   title: '',
   excerpt: '',
@@ -53,6 +44,50 @@ const statusOptions = [
   { value: 'published', label: 'Published' },
   { value: 'archived', label: 'Archived' }
 ]
+
+const fileInput = ref<HTMLInputElement | null>(null)
+const uploadTarget = ref<'image_src' | 'author_avatar' | null>(null)
+const isUploading = ref<string | null>(null)
+
+const triggerUpload = (target: 'image_src' | 'author_avatar') => {
+  uploadTarget.value = target
+  fileInput.value?.click()
+}
+
+const handleFileUpload = async (event: Event) => {
+  const target = event.target as HTMLInputElement
+  if (!target.files?.length || !uploadTarget.value) return
+
+  const file = target.files[0]
+  isUploading.value = uploadTarget.value
+
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/upload`, {
+      method: 'POST',
+      body: formData
+    })
+
+    if (response.url) {
+      formState[uploadTarget.value] = response.url
+      toast.add({ title: 'Upload Successful', description: 'Image attached to article.', color: 'success' })
+    } else {
+      throw new Error('No URL returned from server.')
+    }
+  } catch (error: any) {
+    toast.add({ 
+      title: 'Upload Failed', 
+      description: error.response?._data?.message || 'Could not process the image.', 
+      color: 'error' 
+    })
+  } finally {
+    isUploading.value = null
+    uploadTarget.value = null
+    if (fileInput.value) fileInput.value.value = '' 
+  }
+}
 
 const openCreateForm = () => {
   isEditing.value = false
@@ -74,7 +109,6 @@ const openEditForm = (originalData: any) => {
   const badgeLabel = originalData.badge?.label || ''
   const firstAuthor = originalData.authors?.[0] || {}
 
-  // Safety net to parse Laravel JSON strings into Vue Arrays
   let parsedContent = []
   if (Array.isArray(originalData.content)) {
     parsedContent = originalData.content
@@ -112,7 +146,7 @@ const saveArticle = async () => {
     const payload = {
       title: formState.title,
       excerpt: formState.excerpt,
-      content: formState.content, // Now sends the JSON array of blocks
+      content: formState.content,
       status: formState.status,
       image: formState.image_src ? { src: formState.image_src } : null,
       badge: formState.badge_label ? { label: formState.badge_label } : null,
@@ -125,19 +159,14 @@ const saveArticle = async () => {
 
     await $fetch(endpoint, {
       method,
-      headers: {
-        'Accept': 'application/json',
-        [headerName]: getToken()
-      },
-      credentials: 'include',
       body: payload
     })
 
-    toast.add({ title: 'Success', description: 'Article saved successfully.', color: 'green' })
+    toast.add({ title: 'Success', description: 'Article saved successfully.', color: 'success' })
     isSlideoverOpen.value = false
     await refresh()
   } catch (error) {
-    toast.add({ title: 'Error', description: 'Failed to save article.', color: 'red' })
+    toast.add({ title: 'Error', description: 'Failed to save article.', color: 'error' })
   } finally {
     isSubmitting.value = false
   }
@@ -154,18 +183,13 @@ const executeDelete = async () => {
   isSubmitting.value = true
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles/${articleToDelete.value}`, {
-      method: 'DELETE',
-      headers: {
-        'Accept': 'application/json',
-        [headerName]: getToken()
-      },
-      credentials: 'include'
+      method: 'DELETE'
     })
-    toast.add({ title: 'Deleted', description: 'Article removed permanently.', color: 'green' })
+    toast.add({ title: 'Deleted', description: 'Article removed permanently.', color: 'success' })
     isDeleteModalOpen.value = false
     await refresh()
   } catch (error) {
-    toast.add({ title: 'Error', description: 'Failed to delete article.', color: 'red' })
+    toast.add({ title: 'Error', description: 'Failed to delete article.', color: 'error' })
   } finally {
     isSubmitting.value = false
     articleToDelete.value = null
@@ -251,6 +275,9 @@ const formatDate = (dateString: string) => {
       </ClientOnly>
     </div>
 
+    <!-- Hidden File Input for Image Uploads -->
+    <input type="file" ref="fileInput" class="hidden" accept="image/*" @change="handleFileUpload" />
+
     <USlideover v-model:open="isSlideoverOpen" :ui="{ content: 'max-w-none w-screen sm:w-[85vw] xl:w-[95vw]' }">
       <template #content>
         <div class="flex flex-col h-[100dvh] bg-white dark:bg-gray-900 w-full overflow-hidden shadow-2xl">
@@ -287,7 +314,12 @@ const formatDate = (dateString: string) => {
               <div class="space-y-5">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Media & Author</h4>
                 <UFormField label="Cover Image URL">
-                  <UInput v-model="formState.image_src" placeholder="https://..." size="lg" class="w-full" icon="i-heroicons-photo" />
+                  <div class="flex gap-2 w-full">
+                    <UInput v-model="formState.image_src" placeholder="https://..." size="lg" class="flex-1" icon="i-heroicons-photo" />
+                    <UButton color="gray" variant="solid" size="lg" icon="i-heroicons-arrow-up-tray" :loading="isUploading === 'image_src'" @click="triggerUpload('image_src')">
+                      <span class="hidden sm:inline">Upload</span>
+                    </UButton>
+                  </div>
                 </UFormField>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
@@ -298,7 +330,10 @@ const formatDate = (dateString: string) => {
                     <UInput v-model="formState.author_to" placeholder="https://twitter.com/..." size="lg" class="w-full" />
                   </UFormField>
                   <UFormField label="Author Avatar URL">
-                    <UInput v-model="formState.author_avatar" placeholder="https://..." size="lg" class="w-full" />
+                    <div class="flex gap-2 w-full">
+                      <UInput v-model="formState.author_avatar" placeholder="https://..." size="lg" class="flex-1" />
+                      <UButton color="gray" variant="solid" size="lg" icon="i-heroicons-arrow-up-tray" :loading="isUploading === 'author_avatar'" @click="triggerUpload('author_avatar')" />
+                    </div>
                   </UFormField>
                 </div>
               </div>
@@ -306,7 +341,6 @@ const formatDate = (dateString: string) => {
               <div class="space-y-5 pb-8">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Content Layout Builder</h4>
                 <div class="mt-4">
-                  <!-- The dynamic block builder replaces the monolithic text editor -->
                   <FormStackBuilder v-if="isSlideoverOpen" v-model="formState.content" />
                 </div>
               </div>

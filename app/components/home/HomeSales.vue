@@ -8,16 +8,21 @@ const props = defineProps<{
   range: Range
 }>()
 
+const config = useRuntimeConfig()
 const UBadge = resolveComponent('UBadge')
 
-// Updated to explicitly include /v1
-const { data, pending } = await useApiFetch('/v1/dashboard/sales', {
-  query: {
-    period: props.period,
-    start: props.range.start,
-    end: props.range.end
-  },
+const { data, pending } = await useAsyncData('dashboard-sales', async () => {
+  return await $fetch(`${config.public.apiBaseUrl}/v1/dashboard/sales`, {
+    query: {
+      period: props.period,
+      start: props.range.start,
+      end: props.range.end
+    }
+  })
+}, {
   watch: [() => props.period, () => props.range],
+  server: false, 
+  lazy: true,
   default: () => []
 })
 
@@ -56,7 +61,7 @@ const columns: TableColumn<Sale>[] = [
     }
   },
   {
-    accessorKey: 'email',
+    accessorKey: 'customer_email',
     header: 'Email'
   },
   {
@@ -64,9 +69,11 @@ const columns: TableColumn<Sale>[] = [
     header: () => h('div', { class: 'text-right' }, 'Amount'),
     cell: ({ row }) => {
       const amount = Number.parseFloat(row.getValue('amount'))
-      const formatted = new Intl.NumberFormat('en-US', {
+      
+      // Updated to output NGN
+      const formatted = new Intl.NumberFormat('en-NG', {
         style: 'currency',
-        currency: 'USD'
+        currency: 'NGN'
       }).format(amount)
 
       return h('div', { class: 'text-right font-medium' }, formatted)

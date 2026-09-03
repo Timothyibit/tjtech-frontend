@@ -10,11 +10,17 @@ const toast = useToast()
 const search = ref('')
 const isDownloading = ref<number | null>(null)
 
-const { data: orders, pending } = await useAsyncData('user-orders', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
-    headers: { Authorization: `Bearer ${useCookie('auth_token').value}` }
+  const { data: orders, pending } = await useAsyncData('user-orders', () => {
+  const token = useCookie('auth_token').value
+  
+  return $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
+    headers: {
+      'Accept': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    },
+    credentials: 'include'
   })
-)
+})
 
 const filteredOrders = computed(() => {
   if (!orders.value) return []
@@ -36,16 +42,27 @@ const formatDate = (dateString: string) => {
 const downloadAsset = async (productId: number) => {
   isDownloading.value = productId
   try {
+    const token = useCookie('auth_token').value
+    
     const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/storage/secure-link`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${useCookie('auth_token').value}` },
+      headers: {
+        'Accept': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      },
+      credentials: 'include', // <-- CRITICAL: Sends the GitHub OAuth cookie
       body: { product_id: productId }
     })
+    
     if (response.status === 'success' && response.download_url) {
       window.open(response.download_url, '_blank')
     }
   } catch (error: any) {
-    toast.add({ title: 'Access Denied', description: error.response?._data?.message || 'Unable to fetch the secure asset.', color: 'error' })
+    toast.add({ 
+      title: 'Access Denied', 
+      description: error.response?._data?.message || 'Unable to fetch the secure asset.', 
+      color: 'error' 
+    })
   } finally {
     isDownloading.value = null
   }

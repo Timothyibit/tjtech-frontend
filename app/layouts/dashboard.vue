@@ -1,57 +1,69 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from "@nuxt/ui";
+import type { NavigationMenuItem } from '@nuxt/ui'
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
 
-const route = useRoute();
-const open = ref(false);
+const route = useRoute()
+const open = ref(false)
+const { isAdmin } = useUserSession()
 
-const links = [
+// Convert links to a computed array so it reacts dynamically when the user logs in
+const links = computed<NavigationMenuItem[][]>(() => [
   [
+    // Inject admin return shortcut if applicable
+    ...(isAdmin.value ? [{
+      label: 'Switch to Admin Panel',
+      icon: 'i-lucide-shield-alert',
+      to: '/admin',
+      badge: 'Admin',
+      onSelect: () => { open.value = false }
+    }] : []),
     {
-      label: "Overview",
-      icon: "i-lucide-layout-dashboard",
-      to: "/dashboard",
-      onSelect: () => { open.value = false; },
+      label: 'Overview',
+      icon: 'i-lucide-layout-dashboard',
+      to: '/dashboard',
+      onSelect: () => { open.value = false }
     },
     {
-      label: "My Orders & Downloads",
-      icon: "i-lucide-download", // Fixed the broken icon warning
-      to: "/dashboard/orders",
-      onSelect: () => { open.value = false; },
+      label: 'My Orders & Downloads',
+      icon: 'i-lucide-download',
+      to: '/dashboard/orders',
+      onSelect: () => { open.value = false }
     },
     {
-      label: "Settings",
-      to: "/dashboard/settings",
-      icon: "i-lucide-settings",
+      label: 'Settings',
+      to: '/dashboard/settings',
+      icon: 'i-lucide-settings',
       defaultOpen: true,
-      type: "trigger",
+      type: 'trigger',
       children: [
         {
-          label: "Profile",
-          to: "/dashboard/settings",
+          label: 'Profile',
+          to: '/dashboard/settings',
           exact: true,
-          onSelect: () => { open.value = false; },
+          onSelect: () => { open.value = false }
         },
         {
-          label: "Security",
-          to: "/dashboard/settings/security",
-          onSelect: () => { open.value = false; },
-        },
-      ],
-    },
+          label: 'Security',
+          to: '/dashboard/settings/security',
+          onSelect: () => { open.value = false }
+        }
+      ]
+    }
   ],
   [
     {
-      label: "Storefront",
-      icon: "i-lucide-shopping-bag",
-      to: "/products",
+      label: 'Storefront',
+      icon: 'i-lucide-shopping-bag',
+      to: '/products'
     },
     {
-      label: "Help & Support",
-      icon: "i-lucide-life-buoy",
-      to: "mailto:support@tjtech.com", // Temporary fix for missing /contact page
-    },
-  ],
-] satisfies NavigationMenuItem[][];
+      label: 'Help & Support',
+      icon: 'i-lucide-life-buoy',
+      to: 'mailto:support@tjtech.com'
+    }
+  ]
+])
 </script>
 
 <template>

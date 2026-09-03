@@ -3,31 +3,59 @@ import { useRuntimeConfig, navigateTo, useState, useCookie } from '#imports'
 
 export function useUserSession() {
   const config = useRuntimeConfig()
+  
+  // Token is used primarily for standard email/pass login
   const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 7 })
   
   // Single shared reactive state key across the entire application
   const user = useState<Record<string, any> | null>('auth_user', () => null)
   
-  const loggedIn = computed(() => !!user.value && !!token.value)
-  const isAdmin = computed(() => user.value?.role === 'admin')
+  // If Laravel returns a valid user profile, you are logged in
+  const loggedIn = computed(() => !!user.value)
+  
+  // Dynamically checks the Spatie roles array instead of a hardcoded string
+  const isAdmin = computed(() => {
+    if (!user.value) return false
+    
+    if (Array.isArray(user.value.roles)) {
+      return user.value.roles.some((r: any) => r.name === 'admin')
+    }
+    
+    // Fallback for standard login if Spatie array isn't loaded
+    return user.value.role === 'admin'
+  })
+
+  /**
+   * Evaluates if the authenticated user holds a specific permission string via Spatie.
+   */
+  const can = (permissionName: string): boolean => {
+    if (!user.value || !Array.isArray(user.value.permission_list)) {
+      return false
+    }
+    return user.value.permission_list.includes(permissionName)
+  }
 
   async function fetchUser() {
-    if (!token.value) {
-      user.value = null
-      return null
+    // 1. THE CIRCUIT BREAKER: If we already have the user, stop here!
+    if (user.value) {
+      return user.value
     }
 
     try {
-      const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
-        headers: { 
-          Accept: 'application/json',
-          Authorization: `Bearer ${token.value}` 
-        }
-      })
+      const options: any = {
+        headers: { Accept: 'application/json' },
+        credentials: 'include' 
+      }
+      
+      if (token.value) {
+        options.headers.Authorization = `Bearer ${token.value}`
+      }
+
+      // 2. Otherwise, fetch it from Laravel and cache it
+      const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, options)
       user.value = data
       return data
     } catch (error) {
-      // Token is invalid or expired
       token.value = null
       user.value = null
       return null
@@ -36,21 +64,20 @@ export function useUserSession() {
 
   async function clearSession() {
     try {
-      if (token.value) {
-        await $fetch(`${config.public.apiBaseUrl}/logout`, {
-          method: 'POST',
-          headers: { 
-            Accept: 'application/json',
-            Authorization: `Bearer ${token.value}`
-          }
-        }).catch(() => {}) // Catch silent network fails so logout always proceeds
+      const options: any = {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        credentials: 'include' // Ensures OAuth sessions are destroyed on the backend
       }
+      
+      if (token.value) {
+        options.headers.Authorization = `Bearer ${token.value}`
+      }
+      
+      await $fetch(`${config.public.apiBaseUrl}/logout`, options).catch(() => {}) 
     } finally {
-      // 1. Destroy browser token
       token.value = null
-      // 2. Wipe Vue reactive memory
       user.value = null
-      // 3. Force route back to homepage or login
       navigateTo('/login')
     }
   }
@@ -60,6 +87,7 @@ export function useUserSession() {
     token,
     loggedIn, 
     isAdmin,
+    can,
     fetchUser, 
     clearSession 
   }

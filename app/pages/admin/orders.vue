@@ -12,37 +12,31 @@ const search = ref('')
 const statusFilter = ref('all')
 const isUpdating = ref<number | null>(null)
 
-// 1. Fetch Revenue & Order KPI Stats
-const { data: stats, pending: statsPending } = await useAsyncData('admin-order-stats', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/stats`, {
-    headers: { Authorization: `Bearer ${useCookie('auth_token').value}` }
-  }).catch(() => null)
-)
+// 1. Removed 'await' and added 'lazy: true'. This allows the page to load instantly!
+const { data: stats, pending: statsPending, refresh: refreshStats } = useAsyncData('admin-order-stats', async () => {
+  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/stats`)
+}, { server: false, lazy: true, default: () => null })
 
-// 2. Fetch All Platform Orders
-const { data: orders, pending: ordersPending, refresh: refreshOrders } = await useAsyncData('admin-all-orders', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`, {
-    headers: { Authorization: `Bearer ${useCookie('auth_token').value}` }
-  }).catch(() => [])
-)
+const { data: orders, pending: ordersPending, refresh: refreshOrders } = useAsyncData('admin-orders', async () => {
+  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`)
+}, { server: false, lazy: true, default: () => [] })
 
-// Filter orders by search query and status dropdown
 const filteredOrders = computed(() => {
   if (!orders.value || !Array.isArray(orders.value)) return []
   
   return orders.value.filter((order: any) => {
     const matchesStatus = statusFilter.value === 'all' || order.status === statusFilter.value
+    
     const matchesSearch = !search.value || 
       order.reference_number.toLowerCase().includes(search.value.toLowerCase()) ||
-      order.user?.email?.toLowerCase().includes(search.value.toLowerCase()) ||
-      order.user?.name?.toLowerCase().includes(search.value.toLowerCase()) ||
+      (order.customer_email || '').toLowerCase().includes(search.value.toLowerCase()) ||
+      (order.customer_name || '').toLowerCase().includes(search.value.toLowerCase()) ||
       order.items?.some((item: any) => item.product?.name?.toLowerCase().includes(search.value.toLowerCase()))
 
     return matchesStatus && matchesSearch
   })
 })
 
-// Status badge styling map
 const getStatusBadgeColor = (status: string) => {
   switch (status) {
     case 'paid': return 'success'
@@ -54,12 +48,10 @@ const getStatusBadgeColor = (status: string) => {
   }
 }
 
-// Format currency
 const formatPrice = (price: number | string, currency: string) => {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD' }).format(Number(price || 0))
 }
 
-// Format date
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('en-US', {
     month: 'short',
@@ -70,17 +62,18 @@ const formatDate = (dateString: string) => {
   })
 }
 
-// Manual Status Override Handler
 const updateOrderStatus = async (orderId: number, newStatus: string) => {
   isUpdating.value = orderId
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/${orderId}/status`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${useCookie('auth_token').value}` },
       body: { status: newStatus }
     })
     toast.add({ title: 'Status Updated', description: `Order set to ${newStatus.toUpperCase()}.`, color: 'success' })
+    
+    // Refresh both the list AND the revenue stats silently in the background
     refreshOrders()
+    refreshStats()
   } catch (error: any) {
     toast.add({ title: 'Update Failed', description: error.response?._data?.message || 'Could not update status.', color: 'error' })
   } finally {
@@ -142,7 +135,8 @@ const overrideActions = (orderId: number) => [
       <div class="space-y-6">
         
         <!-- KPI Revenue Summary Grid -->
-        <div v-if="statsPending" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Skeletons will only show if stats are currently null -->
+        <div v-if="statsPending && !stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <USkeleton v-for="i in 4" :key="i" class="h-28 w-full rounded-xl" />
         </div>
 
@@ -197,7 +191,8 @@ const overrideActions = (orderId: number) => [
         </div>
 
         <!-- Orders Ledger Feed -->
-        <div v-if="ordersPending" class="space-y-4">
+        <!-- Skeletons will only show if it is loading AND the list is completely empty -->
+        <div v-if="ordersPending && (!orders || orders.length === 0)" class="space-y-4">
           <USkeleton v-for="i in 5" :key="i" class="h-24 w-full rounded-xl" />
         </div>
 
@@ -232,9 +227,10 @@ const overrideActions = (orderId: number) => [
 
                 <div class="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
                   <UIcon name="i-lucide-user" class="w-4 h-4 text-gray-400 shrink-0" />
-                  <span class="font-semibold">{{ order.user?.name || 'Unknown User' }}</span>
+                  
+                  <span class="font-semibold">{{ order.customer_name || 'Unknown Customer' }}</span>
                   <span class="text-gray-400">&bull;</span>
-                  <span class="text-gray-600 dark:text-gray-400 font-mono text-xs">{{ order.user?.email || 'No email associated' }}</span>
+                  <span class="text-gray-600 dark:text-gray-400 font-mono text-xs">{{ order.customer_email || 'No email associated' }}</span>
                 </div>
 
                 <!-- Purchased Items Summary -->

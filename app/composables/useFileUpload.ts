@@ -1,5 +1,5 @@
 import { ref, computed, onUnmounted } from 'vue'
-import { useToast, useRuntimeConfig, useCsrf, useFileUpload } from '#imports'
+import { useToast, useRuntimeConfig, useCsrf, useFileUpload, useCookie } from '#imports'
 
 interface BlobResult {
   pathname: string
@@ -20,6 +20,9 @@ export function useFileUploadWithStatus(chatId: string) {
   const config = useRuntimeConfig() // Bridge to Laravel
 
   const { csrf, headerName } = useCsrf()
+  
+  // 1. Grab the authentication token to send to Laravel
+  const token = useCookie('auth_token')
 
   async function uploadFiles(newFiles: File[]) {
     if (!loggedIn.value) {
@@ -40,16 +43,19 @@ export function useFileUploadWithStatus(chatId: string) {
       if (index === -1) return
 
       try {
-        // 1. Replaced NuxtHub's useUpload with a standard FormData object
         const formData = new FormData()
-        formData.append('files', fileWithStatus.file) // 'files' matches Laravel's Request key
+        formData.append('files', fileWithStatus.file) 
 
-        // 2. Direct $fetch to Laravel using the POST method
         const result = await $fetch<BlobResult>(`${config.public.apiBaseUrl}/upload/${chatId}`, {
           method: 'POST',
-          headers: { [headerName]: csrf.value }, // Note: Do NOT set Content-Type manually; fetch handles it for FormData
+          // 2. Inject the proper Authorization and Accept headers
+          headers: { 
+            [headerName]: csrf.value,
+            'Accept': 'application/json',
+            ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
+          }, 
           body: formData,
-          credentials: 'include' // Ensures Laravel accepts the session cookie to authorize the upload
+          credentials: 'include' 
         })
 
         if (!result || !result.url) {
@@ -86,7 +92,7 @@ export function useFileUploadWithStatus(chatId: string) {
   }
 
   const { dropzoneRef, isDragging, open } = useFileUpload({
-    accept: FILE_UPLOAD_CONFIG.acceptPattern,
+    accept: FILE_UPLOAD_CONFIG.acceptPattern, // Ensure this config is globally available or imported
     multiple: true,
     onUpdate: uploadFiles
   })
@@ -113,10 +119,14 @@ export function useFileUploadWithStatus(chatId: string) {
     files.value = files.value.filter(f => f.id !== id)
 
     if (file.status === 'uploaded' && file.uploadedPathname) {
-      // Adjusted deletion to pass pathname as a query parameter matching our Laravel controller
       $fetch(`${config.public.apiBaseUrl}/upload?pathname=${encodeURIComponent(file.uploadedPathname)}`, {
         method: 'DELETE',
-        headers: { [headerName]: csrf.value },
+        // 3. Ensure the delete request also sends the token
+        headers: { 
+          [headerName]: csrf.value,
+          'Accept': 'application/json',
+          ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
+        },
         credentials: 'include'
       }).catch((error) => {
         console.error('Failed to delete file from backend:', error)

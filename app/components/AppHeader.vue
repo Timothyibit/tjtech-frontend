@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
 const route = useRoute()
+
+// Connect to the global authentication state
+const { user, loggedIn, isAdmin } = useUserSession()
 
 const items = computed(() => [{
   label: 'Docs',
@@ -23,7 +29,8 @@ const items = computed(() => [{
       <NuxtLink to="/">
         <AppLogo class="w-auto h-6 shrink-0" />
       </NuxtLink>
-      <TemplateMenu />
+      <!-- Hidden on mobile and tablet, shows only on desktop (lg) -->
+      <TemplateMenu class="hidden lg:inline-flex" />
     </template>
 
     <UNavigationMenu
@@ -32,31 +39,82 @@ const items = computed(() => [{
     />
 
     <template #right>
-      <UColorModeButton />
+      <UColorModeButton class="shrink-0" />
 
-      <UButton
-        icon="i-lucide-log-in"
-        color="neutral"
-        variant="ghost"
-        to="/login"
-        class="lg:hidden"
-      />
+      <ClientOnly>
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          
+          <!-- Render Auth Buttons for Guest Users -->
+          <template v-if="!loggedIn">
+            <UButton
+              icon="i-lucide-log-in"
+              color="neutral"
+              variant="ghost"
+              to="/login"
+              class="lg:hidden shrink-0"
+              aria-label="Sign in"
+            />
 
-      <UButton
-        label="Sign in"
-        color="neutral"
-        variant="outline"
-        to="/login"
-        class="hidden lg:inline-flex"
-      />
+            <UButton
+              label="Sign in"
+              color="neutral"
+              variant="outline"
+              to="/login"
+              class="hidden lg:inline-flex shrink-0"
+            />
 
-      <UButton
-        label="Sign up"
-        color="neutral"
-        trailing-icon="i-lucide-arrow-right"
-        class="hidden lg:inline-flex"
-        to="/signup"
-      />
+            <UButton
+              label="Sign up"
+              color="neutral"
+              trailing-icon="i-lucide-arrow-right"
+              class="hidden lg:inline-flex shrink-0"
+              to="/signup"
+            />
+          </template>
+
+          <!-- Render Account Navigation for Authenticated Users -->
+          <template v-else>
+            <UButton
+              v-if="isAdmin"
+              label="Admin"
+              icon="i-lucide-shield-alert"
+              color="primary"
+              variant="subtle"
+              size="sm"
+              to="/admin"
+              class="hidden lg:inline-flex shrink-0"
+            />
+
+            <!-- Desktop-only full Dashboard button -->
+            <UButton
+              label="Dashboard"
+              icon="i-lucide-layout-dashboard"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              to="/dashboard"
+              class="hidden lg:inline-flex shrink-0"
+            />
+
+            <!-- Mobile & Tablet Icon-only Dashboard button -->
+            <UButton
+              icon="i-lucide-layout-dashboard"
+              color="neutral"
+              variant="ghost"
+              to="/dashboard"
+              class="lg:hidden shrink-0"
+              aria-label="Dashboard"
+            />
+
+            <!-- Auto-width on mobile/tablet, fixed width only on desktop -->
+            <UserMenu class="w-auto lg:w-44 shrink-0" />
+          </template>
+        </div>
+
+        <template #fallback>
+          <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
+        </template>
+      </ClientOnly>
     </template>
 
     <template #body>
@@ -68,20 +126,54 @@ const items = computed(() => [{
 
       <USeparator class="my-6" />
 
-      <UButton
-        label="Sign in"
-        color="neutral"
-        variant="subtle"
-        to="/login"
-        block
-        class="mb-3"
-      />
-      <UButton
-        label="Sign up"
-        color="neutral"
-        to="/signup"
-        block
-      />
+      <ClientOnly>
+        <div class="flex flex-col gap-3">
+          <!-- Mobile Drawer: Guest State -->
+          <template v-if="!loggedIn">
+            <UButton
+              label="Sign in"
+              color="neutral"
+              variant="subtle"
+              to="/login"
+              block
+            />
+            <UButton
+              label="Sign up"
+              color="neutral"
+              to="/signup"
+              block
+            />
+          </template>
+
+          <!-- Mobile Drawer: Authenticated State -->
+          <template v-else>
+            <UButton
+              v-if="isAdmin"
+              label="Admin Panel"
+              icon="i-lucide-shield-alert"
+              color="primary"
+              variant="subtle"
+              to="/admin"
+              block
+            />
+            <UButton
+              label="Go to Dashboard"
+              icon="i-lucide-layout-dashboard"
+              color="neutral"
+              variant="outline"
+              to="/dashboard"
+              block
+            />
+          </template>
+        </div>
+
+        <template #fallback>
+          <div class="flex flex-col gap-3">
+            <div class="h-8 w-full bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
+            <div class="h-8 w-full bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
+          </div>
+        </template>
+      </ClientOnly>
     </template>
   </UHeader>
 </template>

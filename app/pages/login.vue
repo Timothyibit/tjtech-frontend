@@ -35,17 +35,19 @@ const fields = [{
   type: 'checkbox' as const
 }]
 
+const config = useRuntimeConfig()
+
 const providers = [{
   label: 'Google',
   icon: 'i-simple-icons-google',
   onClick: () => {
-    toast.add({ title: 'Google', description: 'Login with Google integration coming soon' })
+    window.location.href = `${config.public.apiBaseUrl}/auth/google`
   }
 }, {
   label: 'GitHub',
   icon: 'i-simple-icons-github',
   onClick: () => {
-    toast.add({ title: 'GitHub', description: 'Login with GitHub integration coming soon' })
+    window.location.href = `${config.public.apiBaseUrl}/auth/github`
   }
 }]
 

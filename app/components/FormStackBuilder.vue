@@ -23,6 +23,7 @@ const config = useRuntimeConfig()
 const isUploading = ref(false)
 
 // Native programmatic uploader for Cloudflare R2
+// Native programmatic uploader for Cloudflare R2
 const triggerUpload = (callback: (url: string) => void) => {
   const input = document.createElement('input')
   input.type = 'file'
@@ -36,13 +37,17 @@ const triggerUpload = (callback: (url: string) => void) => {
     const formData = new FormData()
     formData.append('image', file)
 
+    // 1. Extract the authentication token
+    const token = useCookie('auth_token')
+
     try {
       const response = await $fetch<{ status: string, url: string }>(`${config.public.apiBaseUrl}/v1/storage/article-image`, {
         method: 'POST',
         body: formData,
-        // THE FIX: Explicitly send Auth Cookies and expect JSON
         headers: {
-          'Accept': 'application/json'
+          'Accept': 'application/json',
+          // 2. Inject the Authorization header securely
+          ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
         },
         credentials: 'include' 
       })

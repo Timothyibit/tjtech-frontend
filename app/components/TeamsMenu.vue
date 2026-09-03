@@ -58,7 +58,7 @@ const items = computed<DropdownMenuItem[][]>(() => {
       variant="ghost"
       block
       :square="collapsed"
-      class="data-[state=open]:bg-elevated"
+      class="responsive-team-btn data-[state=open]:bg-elevated"
       :class="[!collapsed && 'py-2']"
       :ui="{
         trailingIcon: 'text-dimmed'
@@ -66,3 +66,18 @@ const items = computed<DropdownMenuItem[][]>(() => {
     />
   </UDropdownMenu>
 </template>
+
+<style scoped>
+/* Force the button to shrink to just the avatar on screens smaller than 1024px (Tablets & Mobile) */
+@media (max-width: 1023px) {
+  .responsive-team-btn :deep(.truncate),
+  .responsive-team-btn :deep([class*="i-lucide-chevrons-up-down"]) {
+    display: none !important;
+  }
+  .responsive-team-btn {
+    width: auto !important;
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+  }
+}
+</style>

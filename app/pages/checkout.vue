@@ -6,31 +6,21 @@ const config = useRuntimeConfig()
 const { cartItems, cartTotal } = useCart()
 const router = useRouter()
 const toast = useToast()
-const authToken = useCookie('auth_token')
 
-// 1. Enforce Login & Pre-fill User Data
-const { data: authUser } = await useAsyncData('checkout-auth-user', async () => {
-  if (!authToken.value) {
+// 1. Access the global auth state directly! (No more manual fetches needed)
+const { user: authUser, loggedIn } = useUserSession()
+
+onMounted(() => {
+  // Enforce login state locally without triggering the global interceptor's hard-refresh
+  if (!loggedIn.value) {
     toast.add({ 
       title: 'Authentication Required', 
       description: 'Please log in or create an account to proceed with your purchase.', 
       color: 'warning' 
     })
-    router.push('/login?redirect=/checkout') // Send them to login and bounce back!
-    return null
+    router.push('/login?redirect=/checkout') 
   }
 
-  try {
-    return await $fetch(`${config.public.apiBaseUrl}/v1/user`, {
-      headers: { Authorization: `Bearer ${authToken.value}` }
-    })
-  } catch (e) {
-    router.push('/login')
-    return null
-  }
-})
-
-onMounted(() => {
   if (cartItems.value.length === 0) {
     toast.add({ title: 'Cart Empty', description: 'Add some products to your cart first.', color: 'yellow' })
     router.push('/products')
@@ -59,7 +49,7 @@ const state = reactive({
   gateway: 'paystack'
 })
 
-// Sync if authUser loads asynchronously
+// Sync if authUser loads asynchronously via the plugin
 watchEffect(() => {
   if (authUser.value) {
     state.name = (authUser.value as any).name || state.name
@@ -92,10 +82,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       gateway: event.data.gateway
     }
 
+    // 3. The cleanest fetch ever. The global plugin handles all cookies and headers for you!
     const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/checkout`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${authToken.value}` }, // Authenticated Request!
-      body: payload
+      body: payload 
     })
 
     if (response.status === 'success' && response.payment_url) {
@@ -109,7 +99,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     toast.add({ 
       title: 'Checkout Failed', 
       description: error.response?._data?.message || 'Unable to initialize payment. Please try again.', 
-      color: 'error' 
+      color: 'red' 
     })
     isProcessing.value = false
   }
@@ -134,7 +124,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             </template>
 
             <div class="space-y-6">
-              <!-- Reverted to UFormField for v3 -->
               <UFormField label="Full Name" name="name" required>
                 <UInput v-model="state.name" placeholder="John Doe" icon="i-heroicons-user" class="w-full" />
               </UFormField>
@@ -155,7 +144,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             </template>
 
             <UFormField name="gateway">
-              <!-- URadioGroup in v3 requires :items instead of :options -->
               <URadioGroup 
                 v-model="state.gateway" 
                 :items="paymentOptions"
@@ -183,7 +171,6 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             </div>
           </div>
 
-          <!-- Swapped UDivider for USeparator for v3 -->
           <USeparator class="my-6" />
 
           <div class="space-y-2">

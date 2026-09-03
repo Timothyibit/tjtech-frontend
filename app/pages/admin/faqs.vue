@@ -9,16 +9,9 @@ const config = useRuntimeConfig()
 const { getToken, headerName } = useSanctumToken()
 const toast = useToast()
 
-const { data: faqs, refresh, pending } = await useAsyncData('admin-faqs', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/admin/faqs`, {
-    headers: {
-      'Accept': 'application/json',
-      [headerName]: getToken()
-    },
-    credentials: 'include'
-  }),
-  { server: false }
-)
+const { data: faqs, refresh, pending } = await useApiFetch('/v1/admin/faqs', { 
+  server: false 
+})
 
 const columns = [
   { accessorKey: 'category', header: 'Category' },

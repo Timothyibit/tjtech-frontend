@@ -7,7 +7,7 @@ definePageMeta({
 })
 
 const config = useRuntimeConfig()
-const { getToken, headerName } = useSanctumToken()
+const token = useCookie('auth_token')
 const toast = useToast()
 
 const search = ref('')
@@ -17,20 +17,15 @@ const isSubmitting = ref(false)
 const isEditing = ref(false)
 const isUploadingCover = ref(false)
 const isUploadingAsset = ref(false)
+const isUploadingGallery = ref(false) // NEW: Tracks gallery upload state
 
 const currentProductId = ref<number | null>(null)
 const productToDelete = ref<number | null>(null)
 
-const { data: products, refresh, pending } = await useAsyncData('admin-products', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/admin/products`, {
-    headers: {
-      'Accept': 'application/json',
-      [headerName]: getToken()
-    },
-    credentials: 'include'
-  }),
-  { server: false }
-)
+// useApiFetch completely replaces useAsyncData + $fetch and handles all the headers internally
+const { data: products, refresh, pending } = await useApiFetch('/v1/admin/products', {
+  server: false
+})
 
 const columns = [
   { id: 'image_path', header: 'Image' },
@@ -57,6 +52,7 @@ const schema = z.object({
   currency: z.enum(['NGN', 'USD']),
   image_path: z.string().optional(),
   r2_file_path: z.string().optional(),
+  gallery_images: z.array(z.string()).optional(), // NEW: Validation for gallery array
   is_active: z.boolean()
 })
 
@@ -68,11 +64,13 @@ const formState = reactive({
   currency: 'NGN',
   image_path: '',
   r2_file_path: '',
-  is_active: true
+  is_active: true,
+  gallery_images: [] as string[] // NEW: Holds the array of gallery URLs
 })
 
 const productTypes = [
   { label: 'Digital Course', value: 'digital' },
+  { label: 'Digital Contract', value: 'contract' },
   { label: 'HR Training', value: 'hr_training' },
   { label: 'Hardware', value: 'hardware' }
 ]
@@ -86,7 +84,7 @@ const openCreateForm = () => {
   isEditing.value = false
   currentProductId.value = null
   Object.assign(formState, { 
-    name: '', description: '', type: 'digital', price: 0, currency: 'NGN', image_path: '', r2_file_path: '', is_active: true
+    name: '', description: '', type: 'digital', price: 0, currency: 'NGN', image_path: '', r2_file_path: '', is_active: true, gallery_images: []
   })
   isSlideoverOpen.value = true
 }
@@ -96,6 +94,9 @@ const openEditForm = (originalData: any) => {
   isEditing.value = true
   currentProductId.value = originalData.id
 
+  // Map the relational objects from the backend into a simple array of string URLs
+  const existingGallery = originalData.images ? originalData.images.map((img: any) => img.image_path) : []
+
   Object.assign(formState, {
     name: originalData.name,
     description: originalData.description || '',
@@ -104,7 +105,8 @@ const openEditForm = (originalData: any) => {
     currency: originalData.currency,
     image_path: originalData.image_path || '',
     r2_file_path: originalData.r2_file_path || '',
-    is_active: Boolean(originalData.is_active)
+    is_active: Boolean(originalData.is_active),
+    gallery_images: existingGallery
   })
   
   isSlideoverOpen.value = true
@@ -135,7 +137,7 @@ const triggerUpload = (
         body: formData,
         headers: {
           'Accept': 'application/json',
-          [headerName]: getToken()
+          ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
         },
         credentials: 'include'
       })
@@ -166,7 +168,7 @@ const saveProduct = async () => {
       method,
       headers: {
         'Accept': 'application/json',
-        [headerName]: getToken()
+        ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
       },
       credentials: 'include',
       body: formState
@@ -196,7 +198,7 @@ const executeDelete = async () => {
       method: 'DELETE',
       headers: {
         'Accept': 'application/json',
-        [headerName]: getToken()
+        ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
       },
       credentials: 'include'
     })
@@ -341,10 +343,47 @@ const formatPrice = (price: number, currency: string) => {
               <div class="space-y-5">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Media & Assets</h4>
                 
-                <UFormField label="Cover Image URL" description="Public facing image for the store.">
+                <UFormField label="Cover Image URL" description="Primary thumbnail for the store catalog.">
                   <div class="flex gap-2 w-full">
                     <UInput v-model="formState.image_path" placeholder="https://..." size="lg" class="flex-1" icon="i-heroicons-photo" />
                     <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="lg" :loading="isUploadingCover" @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.image_path = url, (val) => isUploadingCover = val, '/v1/storage/article-image', 'image')" />
+                  </div>
+                </UFormField>
+
+                <!-- NEW: Dynamic Gallery Uploader -->
+                <UFormField label="Gallery Images" description="Additional angles or lifestyle images for the product detail page.">
+                  <div class="w-full border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800/30">
+                    <UButton 
+                      icon="i-heroicons-plus" 
+                      color="white" 
+                      size="sm" 
+                      label="Add to Gallery" 
+                      :loading="isUploadingGallery" 
+                      @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.gallery_images.push(url), (val) => isUploadingGallery = val, '/v1/storage/article-image', 'image')" 
+                    />
+                    
+                    <!-- Visual Preview Grid -->
+                    <div v-if="formState.gallery_images.length" class="grid grid-cols-4 sm:grid-cols-5 gap-3 mt-4">
+                      <div 
+                        v-for="(img, index) in formState.gallery_images" 
+                        :key="index" 
+                        class="relative group aspect-square rounded-md overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm"
+                      >
+                        <img :src="img" class="w-full h-full object-cover bg-white dark:bg-gray-900" />
+                        
+                        <!-- Hover Remove Button -->
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                          <UButton 
+                            icon="i-heroicons-trash" 
+                            color="red" 
+                            size="xs" 
+                            variant="soft" 
+                            @click="formState.gallery_images.splice(index, 1)" 
+                            aria-label="Remove image"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </UFormField>
 

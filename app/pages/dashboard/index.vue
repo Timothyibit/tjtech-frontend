@@ -8,11 +8,16 @@ const toast = useToast()
 
 const { data: orders, pending, error } = await useAsyncData('user-orders-summary', async () => {
   try {
+    const token = useCookie('auth_token').value
+    
     const res = await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
       headers: {
-        Authorization: `Bearer ${useCookie('auth_token').value}`
-      }
+        'Accept': 'application/json', // Forces Laravel to return a 401 error instead of a 405 redirect
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      },
+      credentials: 'include' // Ensures your GitHub OAuth Sanctum cookies are sent
     })
+    
     console.log("Fetched orders successfully:", res)
     return res
   } catch (err: any) {

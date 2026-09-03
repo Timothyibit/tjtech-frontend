@@ -7,28 +7,33 @@ const props = defineProps<{
   range: Range
 }>()
 
-function formatCurrency(value: number): string {
-  return value.toLocaleString('en-US', {
+const config = useRuntimeConfig()
+
+// Formats the value into dynamic currency (defaults to NGN)
+function formatCurrency(value: number, currencyCode: string = 'NGN'): string {
+  return value.toLocaleString('en-NG', {
     style: 'currency',
-    currency: 'USD',
+    currency: currencyCode,
     maximumFractionDigits: 0
   })
 }
 
-// 1. Fetch live data from Laravel. 
-// We pass the date range as query parameters, and watch them so the API automatically re-fetches if the user changes the date picker.
-const { data: apiResponse, pending } = await useApiFetch('/v1/dashboard/stats', {
-  query: {
-    period: props.period,
-    start: props.range.start,
-    end: props.range.end
-  },
-  watch: [() => props.period, () => props.range]
+// Switched to useAsyncData with lazy: true so the page renders instantly!
+const { data: apiResponse, pending } = await useAsyncData('dashboard-stats', async () => {
+  return await $fetch(`${config.public.apiBaseUrl}/v1/dashboard/stats`, {
+    query: {
+      period: props.period,
+      start: props.range.start,
+      end: props.range.end
+    }
+  })
+}, {
+  watch: [() => props.period, () => props.range],
+  server: false,
+  lazy: true,
+  default: () => ({})
 })
 
-// 2. Map the live API response to the exact format your template expects.
-// We use a computed property so it updates instantly when the API finishes loading.
-// We provide a fallback of 0 just in case the API is still loading.
 const stats = computed<Stat[]>(() => {
   const data = apiResponse.value || {}
 
@@ -42,12 +47,14 @@ const stats = computed<Stat[]>(() => {
     {
       title: 'Conversions',
       icon: 'i-lucide-chart-pie',
-      value: data.conversions?.value || 0,
+      // Added the % sign to reflect real conversion rates
+      value: `${data.conversions?.value || 0}%`,
       variation: data.conversions?.variation || 0
     },
     {
       title: 'Revenue',
       icon: 'i-lucide-circle-dollar-sign',
+      // Formats the real amount from the database
       value: formatCurrency(data.revenue?.value || 0),
       variation: data.revenue?.variation || 0
     },

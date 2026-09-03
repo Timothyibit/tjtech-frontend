@@ -40,17 +40,19 @@ const fields = [{
   placeholder: 'Confirm your password'
 }]
 
+const config = useRuntimeConfig()
+
 const providers = [{
   label: 'Google',
   icon: 'i-simple-icons-google',
   onClick: () => {
-    toast.add({ title: 'Google', description: 'Login with Google' })
+    window.location.href = `${config.public.apiBaseUrl}/auth/google`
   }
 }, {
   label: 'GitHub',
   icon: 'i-simple-icons-github',
   onClick: () => {
-    toast.add({ title: 'GitHub', description: 'Login with GitHub' })
+    window.location.href = `${config.public.apiBaseUrl}/auth/github`
   }
 }]
 

@@ -5,6 +5,7 @@ import { VisXYContainer, VisLine, VisAxis, VisArea, VisCrosshair, VisTooltip } f
 import type { Period, Range } from '~/types'
 
 const cardRef = useTemplateRef<HTMLElement | null>('cardRef')
+const config = useRuntimeConfig()
 
 const props = defineProps<{
   period: Period
@@ -18,19 +19,22 @@ type DataRecord = {
 
 const { width } = useElementSize(cardRef)
 
-// 1. Fetch live chart data from Laravel, automatically passing the date filters
-const { data: apiResponse, pending } = await useApiFetch('/v1/dashboard/chart', {
-  query: {
-    period: props.period,
-    start: props.range.start,
-    end: props.range.end
-  },
+// Switched to useAsyncData for instant load and secure cookie attachment
+const { data: apiResponse, pending } = await useAsyncData('dashboard-chart', async () => {
+  return await $fetch(`${config.public.apiBaseUrl}/v1/dashboard/chart`, {
+    query: {
+      period: props.period,
+      start: props.range.start,
+      end: props.range.end
+    }
+  })
+}, {
   watch: [() => props.period, () => props.range],
+  server: false,
+  lazy: true,
   default: () => []
 })
 
-// 2. Map the API response to Unovis. 
-// We convert Laravel's string dates ('2026-06-01') back into JS Date objects so the chart works perfectly.
 const data = computed<DataRecord[]>(() => {
   if (!apiResponse.value) return []
   
@@ -43,10 +47,10 @@ const data = computed<DataRecord[]>(() => {
 const x = (_: DataRecord, i: number) => i
 const y = (d: DataRecord) => d.amount
 
-// Total revenue is now calculated from the actual database data
 const total = computed(() => data.value.reduce((acc: number, { amount }) => acc + amount, 0))
 
-const formatNumber = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format
+// Updated to NGN to match your real data environment
+const formatNumber = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format
 
 const formatDate = (date: Date): string => {
   return ({
@@ -82,7 +86,6 @@ const template = (d: DataRecord) => `${formatDate(d.date)}: ${formatNumber(d.amo
       </div>
     </template>
 
-    <!-- We lower the opacity of the chart while Nuxt is fetching new dates -->
     <VisXYContainer
       :data="data"
       :padding="{ top: 40 }"
