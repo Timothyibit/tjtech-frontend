@@ -87,10 +87,10 @@ onMounted(async () => {
         <p class="text-gray-600 dark:text-gray-400 mt-2">{{ message }}</p>
         
         <div class="mt-8 flex flex-col sm:flex-row gap-4 w-full">
-          <UButton block color="primary" variant="solid" to="/products/checkout" class="flex-1">
+          <UButton block color="primary" variant="solid" to="/checkout" class="flex-1">
             Try Again
           </UButton>
-          <UButton block color="gray" variant="ghost" to="/contact" class="flex-1">
+          <UButton block color="gray" variant="ghost" to="/faq" class="flex-1">
             Contact Support
           </UButton>
         </div>

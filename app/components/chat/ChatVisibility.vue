@@ -17,7 +17,7 @@ const clipboard = useClipboard()
 const loading = ref(false)
 
 const isShared = computed(() => props.visibility === 'public')
-const shareUrl = computed(() => `${window.location.origin}/chat/${props.chatId}`)
+const shareUrl = computed(() => `${window.location.origin}/chat/chat/${props.chatId}`)
 
 const options = [
   {
