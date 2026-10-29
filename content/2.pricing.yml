@@ -1,82 +1,90 @@
 title: A plan for every need
-description: Our plans are designed to meet the requirements of both beginners and players. Get the right plan that suits you.
+description: Whether purchasing instant digital products or contracting custom enterprise engineering, T-J Technologies provides transparent pricing built for you.
 seo:
-  title: Pricing
-  description: Choose the plan that's right for you.
+  title: Pricing & Consulting - T-J Technologies Limited
+  description: Transparent pricing for digital skills courses, enterprise system architecture, and custom RAG AI engineering contracts.
 navigation.icon: i-lucide-credit-card
 plans:
-  - title: Basic
-    description: A basic plan for individuals.
+  - title: Technical Advisory & Sprints
+    description: Rapid architecture reviews, code audits, API bug fixes, or single-feature modules.
     price:
-      month: $9.9
-      year: $99.9
+      month: $250
+      year: $2,400
+    billing_period: /project
+    billing_cycle: /milestone
     button:
-      label: Get Started
+      label: Hire on Fiverr
+      to: https://www.fiverr.com/users/timothyibit/seller_dashboard
+      target: _blank
       color: neutral
       variant: subtle
     features:
-      - 1 GB Storage
-      - 1 Email Account
-      - 1 Domain
-      - 1 Website
-      - 1 Database
-      - 1 SSL Certificate
-      - 1 Support Ticket
-  - title: Standard
-    description: A standard plan for small teams.
+      - Full codebase or API performance audit
+      - System architecture diagram & report
+      - High-priority bug fixes & refactoring
+      - 2 rounds of milestone revisions
+      - Delivery within 3-5 business days
+
+  - title: Full-Stack Web Application
+    description: Production-grade Vue.js (Nuxt) frontend + Laravel API with secure database modeling.
     price:
-      month: $19.9
-      year: $199.9
+      month: $1,200
+      year: $11,500
+    billing_period: /milestone
+    billing_cycle: /project
     highlight: true
     scale: true
     button:
-      label: Get Started
+      label: Contract via Upwork
+      to: https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share
+      target: _blank
     features:
-      - 10 GB Storage
-      - 10 Email Accounts
-      - 10 Domains
-      - 10 Websites
-      - 10 Databases
-      - 10 SSL Certificates
-      - 10 Support Tickets
-  - title: Premium
-    description: A premium plan for large teams.
+      - Complete decoupled architecture (Nuxt 4 + Laravel)
+      - PostgreSQL database with schema migrations
+      - Sanctum token & cookie authentication
+      - Paystack / Flutterwave / Squad payment setup
+      - Automated CI/CD deployment to Vercel/Render
+      - 30 days of post-launch technical warranty
+
+  - title: Enterprise Conglomerate Suite
+    description: Full-lifecycle enterprise engineering, custom RAG AI customer agents, and cloud vaults.
     price:
-      month: $29.9
-      year: $299.9
+      month: $3,500
+      year: $35,000
+    billing_period: /contract
+    billing_cycle: /retainer
     button:
-      label: Get Started
+      label: Book Consultation
+      to: mailto:tjtechnologiesltd@gmail.com
       color: neutral
       variant: subtle
     features:
-      - 100 GB Storage
-      - 100 Email Accounts
-      - 100 Domains
-      - 100 Websites
-      - 100 Databases
-      - 100 SSL Certificates
-      - 100 Support Tickets
+      - Custom NVIDIA-accredited RAG AI Agent
+      - pgvector semantic document search
+      - Cloudflare R2 gated digital asset delivery
+      - Multi-role RBAC (Super Admin, Managers, Clients)
+      - Automated PDF invoicing & queue workers
+      - Dedicated SLA support & founder access
+
 logos:
-  title: Trusted by the world's best
+  title: Powered by Enterprise Industry Standards
   icons:
-    - i-simple-icons-amazonaws
-    - i-simple-icons-heroku
-    - i-simple-icons-netlify
-    - i-simple-icons-vercel
+    - i-simple-icons-nvidia
+    - i-simple-icons-microsoft
+    - i-simple-icons-huawei
     - i-simple-icons-cloudflare
+    - i-simple-icons-postgresql
+    - i-simple-icons-laravel
+
 faq:
   title: Frequently asked questions
-  description: Culpa consectetur dolor pariatur commodo aliqua amet tempor nisi enim deserunt elit cillum.
+  description: Clear answers about purchasing products and contracting T-J Technologies.
   items:
-    - label: Is this a secure service?
-      content: Qui sunt nostrud aliquip reprehenderit enim proident veniam magna aliquip velit occaecat eiusmod nisi deserunt sunt.
-    - label: How can I cancel my subscription?
-      content: Consectetur irure Lorem nostrud adipisicing aliqua mollit Lorem sit officia magna eiusmod cupidatat.
-    - label: How does the free trial work?
-      content: Quis officia commodo magna eu qui aliquip duis.
-    - label: Can I switch plans later?
-      content: Dolore irure ullamco dolore eu occaecat magna eiusmod dolor aliqua culpa labore.
-    - label: Do you offer refunds?
-      content: Duis mollit nostrud voluptate mollit Lorem dolore commodo veniam incididunt eiusmod.
-    - label: Do you offer support?
-      content: Aliqua sit nisi consequat pariatur Lorem minim irure qui.
+    - label: How do digital course and asset purchases work?
+      content: When you buy a digital course or technical module from our store, your payment is verified instantly via Paystack, Flutterwave, or Squad. Your customer dashboard immediately unlocks a cryptographically signed 15-minute expiring link to stream or download your asset from our secure Cloudflare R2 vault.
+    - label: Can I hire Timothy Ibitoye via Upwork or Fiverr?
+      content: Yes. For client security and international currency handling, you can initiate contracts directly through Timothy's verified Upwork profile or Fiverr Pro gig packages.
+    - label: Do you provide custom invoices for corporate accounting?
+      content: Yes. All corporate contracts and store purchases generate verifiable VAT-compliant invoices bearing T-J Technologies Limited's official registration number (RC: 9232247).
+    - label: What is the typical delivery timeline for custom software?
+      content: Advisory sprints take 3-5 days. Full-stack MVPs and web applications typically take 2-4 weeks. Enterprise-scale platforms with custom RAG AI agents are delivered across structured 4-6 week milestones.

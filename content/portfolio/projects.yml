@@ -1,6 +1,11 @@
-title: Designing Interfaces, Building Experiences.
-description: I've worked on a variety of projects, focusing on creating intuitive digital experiences where thoughtful design meets clean code. Here are some highlights I'm proud of, showcasing my process from concept to execution.
+title: Enterprise Systems, Flagship Platforms & Open Source
+description: Explore flagship software platforms and cloud architecture engineered by Timothy Ibitoye and T-J Technologies Limited. From continental Learning Management Systems to modern PropTech and RAG AI agents.
 links:
-  - label: "Let's talk"
+  - label: "Hire on Upwork"
+    to: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
+    target: "_blank"
+    color: "primary"
+  - label: "Email Directly"
+    to: "mailto:tjtechnologiesltd@gmail.com"
     color: "neutral"
-  - label: 'Email me'
+    variant: "subtle"

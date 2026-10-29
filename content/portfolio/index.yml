@@ -1,122 +1,115 @@
 title: "Timothy Ibitoye"
-description: "Full-Stack Software Engineer & Frontend Architect"
+description: "Software Engineer, Systems Architect & Founder at T-J Technologies Limited"
 seo:
-  title: "Emma Thompson - UX/UI Designer"
-  description: "Welcome to my portfolio! I'm Emma Thompson, a UX/UI designer and front-end developer based in Boston. I specialize in creating user-centered digital experiences that are both beautiful and functional."
-title: "Hey, I'm Emma Thompson UX/UI Designer"
-description: "I craft intuitive digital experiences where design meets functionality. Based in Boston, bringing ideas to life through code and creativity."
+  title: "Timothy Ibitoye - Software Engineer & Systems Architect"
+  description: "Official portfolio of Timothy Ibitoye, Founder & Managing Director at T-J Technologies Limited. NVIDIA-certified RAG developer, full-stack engineer, and cloud architect."
 hero:
   links:
-    - label: "Use this template"
-      to: https://github.com/nuxt-ui-templates/portfolio
+    - label: "View Projects & Assets"
+      to: "/portfolio/projects"
+      color: "primary"
+    - label: "Hire on Upwork"
+      to: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
+      target: "_blank"
       color: "neutral"
+      variant: "subtle"
+      icon: "i-simple-icons-upwork"
+    - label: "Fiverr Gigs"
+      to: "https://www.fiverr.com/users/timothyibit/seller_dashboard"
+      target: "_blank"
+      color: "neutral"
+      variant: "subtle"
+      icon: "i-simple-icons-fiverr"
   images:
     - src: /hero/random-1.avif
-      alt: Random Image 1
+      alt: Architecture 1
     - src: /hero/random-2.avif
-      alt: Random Image 2
+      alt: Architecture 2
     - src: /hero/random-3.avif
-      alt: Random Image 3
+      alt: Architecture 3
     - src: /hero/random-4.avif
-      alt: Random Image 4
+      alt: Architecture 4
     - src: /hero/random-5.avif
-      alt: Random Image 5
+      alt: Architecture 5
     - src: /hero/random-6.avif
-      alt: Random Image 6
+      alt: Architecture 6
     - src: /hero/random-7.avif
-      alt: Random Image 7
+      alt: Architecture 7
     - src: /hero/random-8.avif
-      alt: Random Image 8
+      alt: Architecture 8
     - src: /hero/random-9.avif
-      alt: Random Image 9
+      alt: Architecture 9
 about:
-  title: "About Me"
+  title: "Engineering from First Principles"
   description: |
-    As a UX/UI designer and front-end developer with 6 years of experience, I leverage my Boston University Interactive Design degree to craft user-centered digital experiences.
-    My approach blends creative strategy with technical expertise, transforming concepts into functional, purposeful digital products that seamlessly integrate design and technology.
+    As a Software Engineer and Lead Consultant at T-J Technologies Limited (RC: 9232247), I engineer decoupled full-stack systems, RAG AI customer agents, and cloud architectures for institutions and businesses worldwide.
+    Holding verified accreditations from NVIDIA in RAG Agent Engineering, Microsoft in Cybersecurity Innovation, and Huawei in Cloud Computing, I transform intricate operational requirements into robust, high-performance software.
 experience:
-  title: Work Experience
+  title: Experience & Leadership
   items:
-    - position: "Brand Designer at"
+    - position: "Founder & Managing Director"
+      date: "2024 - Present"
+      company:
+        name: T-J Technologies Limited
+        logo: "i-lucide-shield-check"
+        url: "https://www.linkedin.com/company/t-j-tech"
+        color: "#00DC82"
+    - position: "Lead Systems Architect & Consultant"
       date: "2023 - Present"
       company:
-        name: Nuxt
-        logo: "i-simple-icons-nuxtdotjs"
-        url: "https://nuxt.com"
-        color: "#00DC82"
-    - position: "Assets Designer at"
-      date: "2022 - 2023"
+        name: Upwork & Fiverr Enterprise
+        logo: "i-simple-icons-upwork"
+        url: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
+        color: "#14A800"
+    - position: "Proprietary LMS & Media Architect"
+      date: "2023 - Present"
       company:
-        name: Raycast
-        logo: "i-simple-icons-raycast"
-        url: "https://raycast.com"
-        color: "#FF6363"
-    - position: "Senior UX/UI Designer at"
-      date: "2020 - 2021"
-      company:
-        name: Linear
-        logo: "i-simple-icons-linear"
-        url: "https://linear.app"
-        color: "#5E6AD2"
+        name: Edges Africa & TrendNarra
+        logo: "i-lucide-graduation-cap"
+        url: "https://github.com/Timothyibit"
+        color: "#3B82F6"
 testimonials:
-  - quote: "Emma's approach to UX design completely transformed our product. She has a rare ability to balance beautiful aesthetics with functional simplicity. The redesign not only looked better, but it reduced our customer support tickets by 40% and increased conversion rates across all key metrics."
+  - quote: "Timothy's architecture on our decoupled web platform was impeccable. The Laravel API with Vue frontend handles high traffic flawlessly, and the code quality exceeded our corporate standards."
     author:
-      name: "Sarah Chen"
-      description: "Product Director at Bloom Finance"
+      name: "Corporate Client"
+      description: "Enterprise SaaS Project"
       avatar:
-        src: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=40&h=40&q=80"
-        srcset: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=80&h=80&q=80 2x"
-  - quote: "Working with Emma was the best decision we made for our startup. She didn't just deliver designs—she challenged our assumptions, conducted thorough user research, and created an experience that truly resonated with our audience. Her technical knowledge of front-end development meant the handoff to our engineering team was seamless."
+        src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=80"
+  - quote: "Working with Timothy was seamless. His NVIDIA-certified mastery of LLMs and vector embeddings enabled us to launch an AI support agent that actually understands our business documentation."
     author:
-      name: "Michael Rodriguez"
-      description: "Co-founder of Wavelength Music"
+      name: "FinTech Founder"
+      description: "AI Advisory Client"
       avatar:
-        src: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=40&h=40&q=80"
-        srcset: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=80&h=80&q=80 2x"
-  - quote: "Emma stands out in her ability to translate complex sustainability data into intuitive interfaces. Her work on EcoTrack wasn't just visually stunning—it fundamentally changed how our users interact with environmental information. She approaches each problem with both creativity and analytical rigor, which is exactly what we needed."
+        src: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=80"
+  - quote: "Timothy delivers on time, communicates with extreme precision, and writes clean, well-tested code. One of the top engineering consultants I have worked with."
     author:
-      name: "Dr. Aisha Johnson"
-      description: "Chief Innovation Officer at GreenTech Solutions"
+      name: "Agency Director"
+      description: "Full-Stack Development Engagement"
       avatar:
-        src: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=40&h=40&q=80"
-        srcset: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=80&h=80&q=80 2x"
+        src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=80"
 blog:
-  title: "Latest Articles"
-  description: "Some of my recent thoughts"
+  title: "Technical Insights & Articles"
+  description: "Recent publications on AI engineering, system architecture, and cloud deployment."
 faq:
   title: Frequently Asked Questions
-  description: Answers to common questions about my process and services.
+  description: Common questions about software consulting, engineering engagements, and project delivery.
   categories:
-    - title: Services & Process
+    - title: Services & Advisory
       questions:
-        - label: What services do you offer?
+        - label: What technical services does T-J Technologies provide?
           content: |
-            I specialize in UX/UI design and front-end development. This includes user research, wireframing, interactive prototyping, creating intuitive user interfaces, building responsive websites and web applications (especially with Vue.js/Nuxt.js), and developing design systems. My goal is to create seamless digital experiences from concept to deployment.
-        - label: What is your design process like?
+            We provide full-lifecycle software engineering and technical advisory: full-stack application development (Vue/Nuxt frontends + Laravel backend APIs), RAG AI agent implementations, cloud architecture (Huawei/AWS/Render), database optimization (PostgreSQL/pgvector), and security audits.
+        - label: What is your typical development process?
           content: |
-            My process is collaborative and iterative, typically involving stages like Discovery & Research, Ideation & Prototyping, User Testing, Visual Design, and close collaboration with development teams during implementation. I tailor the process based on project needs, always focusing on user-centered solutions.
-        - label: Do you work with startups?
+            Every project begins with architectural blueprinting and data modeling. We then move into iterative sprint-based development with decoupled APIs, rigorous automated testing, and zero-downtime deployment pipelines with continuous client visibility.
+        - label: Can you integrate custom AI support agents?
           content: |
-            Absolutely! I enjoy working with startups to help shape their product vision and create user-friendly interfaces from the ground up. I can adapt my process to fit the fast-paced startup environment.
-    - title: Pricing & Timelines
+            Yes. Certified by NVIDIA in Building RAG Agents with LLMs, I build custom retrieval systems that ingest your documentation, blog posts, and FAQs into vector databases to answer user queries with zero data leaks to private financial tables.
+    - title: Pricing & Contracts
       questions:
-        - label: How much does a project typically cost?
+        - label: How do you structure contract pricing?
           content: |
-            Project costs vary based on scope, complexity, features, and timeline. For comprehensive UX/UI design and front-end development projects, my engagements typically start around $5,000, with average projects ranging between $8,000 and $25,000. For consulting or specific design tasks, my day rate is $700.
-        - label: What are your payment terms?
+            We offer fixed-scope milestones for defined applications, hourly consulting via Upwork and Fiverr, or monthly dedicated engineering retainers for scaling enterprises. Real-time digital skills courses and hardware modules can be purchased directly via our store.
+        - label: What payment gateways do you support?
           content: |
-            I generally require a 40% deposit to schedule the project and begin work, with the remaining 60% due upon successful project completion and delivery. I accept payments via bank transfer and Stripe.
-        - label: How long does a typical project take?
-          content: |
-            Timelines depend heavily on the project's scope and complexity. Smaller projects might take 3-4 weeks, while larger, more involved projects can range from 2 to 4 months. I always provide a detailed timeline estimate after the initial discovery phase.
-        - label: Do you offer retainers or ongoing support?
-          content: |
-            Yes, for clients needing ongoing design support, feature development, or maintenance, I offer monthly retainer options tailored to specific needs. Let's discuss if this is something you're interested in.
-    - title: About Me
-      questions:
-        - label: What do you enjoy most about your work?
-          content: |
-            I love the challenge of solving complex problems through design and technology. It's incredibly rewarding to see people interact with something I've created and find it genuinely useful and easy to navigate. Bridging the gap between user needs and technical possibilities is what truly excites me.
-        - label: What are your hobbies outside of work?
-          content: |
-            When I'm not designing or coding, I enjoy exploring Boston's neighborhoods, trying out new coffee shops, and hiking in the nearby reservations. I'm also passionate about photography and occasionally contribute to open-source projects.
+            We accept global payments in USD and NGN through Paystack, Flutterwave, Squad (GTCO), bank transfers, and Escrow-protected contracts on Upwork and Fiverr.

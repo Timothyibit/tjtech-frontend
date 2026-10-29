@@ -1,39 +1,60 @@
 <script setup lang="ts">
-// 1. Fetch raw data
+import { ref, computed } from 'vue'
+
+const config = useRuntimeConfig()
+const { addToCart, isInCart, toggleCart } = useCart()
+
+// 1. Fetch raw data from CMS
 const { data: rawPage } = await useAsyncData("pricing", () =>
   queryCollection("pricing").first()
-);
+)
 
-// 2. Flatten the data so the template can see page.plans, page.faq, etc.
+// 2. Fetch live store products to integrate real-time products
+const { data: products } = await useAsyncData('pricing-store-products', async () => {
+  try {
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/products`)
+    return Array.isArray(res) ? res : (res?.data || [])
+  } catch {
+    return []
+  }
+})
+
+// Flatten the data so the template can see page.plans, page.faq, etc.
 const page = computed(() => {
-  if (!rawPage.value) return null;
+  if (!rawPage.value) return null
   return {
     ...rawPage.value,
-    ...(rawPage.value.meta || {}),
-  };
-});
+    ...(rawPage.value?.meta || {})
+  }
+})
 
-// 3. Derived SEO properties
-const title = computed(() => page.value?.seo?.title || page.value?.title);
+// Derived SEO properties
+const title = computed(() => page.value?.seo?.title || page.value?.title)
 const description = computed(
   () => page.value?.seo?.description || page.value?.description
-);
+)
 
 useSeoMeta({
   title,
   ogTitle: title,
   description,
-  ogDescription: description,
-});
+  ogDescription: description
+})
 
-defineOgImage("Saas", { title: title.value, description: description.value });
+defineOgImage("Saas", { title: title.value, description: description.value })
 
-const isYearly = ref("0");
-
+const isYearly = ref("0")
 const items = ref([
-  { label: "Monthly", value: "0" },
-  { label: "Yearly", value: "1" },
-]);
+  { label: "Monthly / Sprints", value: "0" },
+  { label: "Annual Retainers", value: "1" }
+])
+
+const formatPrice = (price: number | string, currency: string) => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currency || 'USD'
+  }).format(Number(price))
+}
 </script>
 
 <template>
@@ -45,7 +66,7 @@ const items = ref([
           :items="items"
           color="neutral"
           size="xs"
-          class="w-48"
+          class="w-64"
           :ui="{
             list: 'ring ring-accented rounded-full',
             indicator: 'rounded-full',
@@ -55,6 +76,40 @@ const items = ref([
       </template>
     </UPageHero>
 
+    <!-- ── INTEGRATED LIVE STORE PRODUCTS (USING TEMPLATE UPageGrid & UPageCard) ── -->
+    <UContainer v-if="products && products.length" class="mb-16">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <UBadge label="Digital Products & Skills" color="primary" variant="subtle" size="sm" class="mb-2" />
+        <h2 class="text-2xl sm:text-3xl font-bold text-highlighted">Live Store Products</h2>
+        <p class="text-sm text-muted mt-1">Direct access to video courses, training modules, and hardware infrastructure.</p>
+      </div>
+
+      <UPageGrid>
+        <UPageCard
+          v-for="product in products"
+          :key="product.id"
+          :title="product.name"
+          :description="product.description"
+          :ui="{ title: 'text-base font-semibold', description: 'text-xs text-muted line-clamp-2' }"
+        >
+          <template #header>
+            <div class="h-40 w-full overflow-hidden rounded-t-lg bg-muted/20 relative">
+              <img :src="product.image_path || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=600'" class="w-full h-full object-cover" />
+              <UBadge :label="product.type ? product.type.replace('_', ' ') : 'Product'" class="absolute top-2 right-2 uppercase" size="xs" color="primary" />
+            </div>
+          </template>
+          <template #footer>
+            <div class="flex items-center justify-between w-full pt-2">
+              <span class="font-bold text-lg text-highlighted">{{ formatPrice(product.price, product.currency) }}</span>
+              <UButton v-if="isInCart(product.id)" color="success" variant="subtle" size="xs" @click="toggleCart">In Cart ✓</UButton>
+              <UButton v-else color="primary" size="xs" @click="addToCart(product)">Add to Cart</UButton>
+            </div>
+          </template>
+        </UPageCard>
+      </UPageGrid>
+    </UContainer>
+
+    <!-- ── TEMPLATE UPricingPlans ── -->
     <UContainer>
       <UPricingPlans scale>
         <UPricingPlan
@@ -67,6 +122,7 @@ const items = ref([
       </UPricingPlans>
     </UContainer>
 
+    <!-- ── TEMPLATE UPageLogos ── -->
     <UPageSection>
       <UPageLogos>
         <UIcon
@@ -78,6 +134,7 @@ const items = ref([
       </UPageLogos>
     </UPageSection>
 
+    <!-- ── TEMPLATE UAccordion FAQ ── -->
     <UPageSection :title="page.faq.title" :description="page.faq.description">
       <UAccordion
         :items="page.faq.items"

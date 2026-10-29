@@ -1,27 +1,42 @@
-title: About Me
-description: Learn more about my journey as a Boston-based UX/UI Designer & Front-End Developer, my design philosophy, and my passion for crafting intuitive digital experiences.
+title: About Timothy Ibitoye
+description: Founder & Managing Director at T-J Technologies Limited. Full-Stack Software Engineer, Systems Architect, and NVIDIA-Certified AI Agent Developer.
 content: |
-  Hi, I'm **Emma Thompson**, a UX/UI Designer and Front-End Developer based right here in Boston. For the past six years, I've been immersed in the world of digital product creation, focusing on building experiences that are not just functional, but genuinely intuitive and engaging for users.
+  Hi, I'm **Timothy Ibitoye**, a Software Engineer, Systems Architect, and the Founder & Managing Director of **T-J Technologies Limited** (RC: 9232247), based in the Federal Capital Territory - Abuja, Nigeria.
 
-  My path started at **Boston University**, where I earned a degree in Interactive Design. It was there I discovered my dual passion for the visual language of design and the logical puzzle of code. Since then, I've honed my skills in both areas, believing that the best digital products are born from a deep understanding of both aesthetics and implementation.
+  With an academic background in Computer Science from the **University of Abuja** and extensive industry practice, I specialize in building mission-critical digital systems—decoupling frontend interfaces with **Vue.js & Nuxt** from enterprise **Laravel APIs**, while architecting scalable PostgreSQL databases and vector memory engines.
 
-  ### My Design Philosophy
+  ### Verified Certifications & Technical Accreditations
 
-  My design philosophy is rooted in **empathy** and **problem-solving**. I believe great design starts with understanding the 'why' – the user's needs, motivations, and pain points. I use research, iterative prototyping (often with tools like Figma), and user testing to ensure the solutions I build are truly effective.
+  My engineering approach is grounded in continuous mastery and world-class technical standards:
 
-  I strive to create interfaces that feel effortless, where functionality and beauty work hand-in-hand. Whether I'm crafting pixel-perfect UIs or writing clean Vue.js/Nuxt.js code, my focus is always on creating value for the end-user.
+  * **NVIDIA:** Certificate of Competency in *Building RAG Agents with LLMs* (awarded by Greg Estes, VP NVIDIA).
+  * **Microsoft Learn Student Ambassador:** Recognition in *Microsoft Security Solutions, Innovation, and Cybersecurity Pathways*.
+  * **Huawei ICT Academy:** Certified in *HCIA-Cloud Computing V5.5* (Certificate Code: 20260322000622).
+  * **NACOS (University of Abuja Chapter):** Department of Computer Science leader and technical mentor.
 
-  ### What Drives Me
+  ### Engineering Philosophy
 
-  What keeps me excited about this work is the constant learning and the challenge of translating complex ideas into simple, elegant solutions. There's nothing more rewarding than seeing a design come to life and knowing it's making someone's digital interaction easier or more enjoyable.
+  I believe that world-class software is defined by **clarity of architecture, longevity, and measurable business impact**. Rather than cobbling together brittle abstractions, I build modular, service-oriented systems that companies can scale for a decade without technical debt.
 
-  ### Beyond the Screen
+  Whether implementing enterprise RAG AI support agents with strict database firewalls, building multi-gateway payment ledgers in USD/NGN, or delivering high-throughput continental Learning Management Systems, my focus is unwavering: delivering software that is *Built For You*.
 
-  When I'm not designing or coding, you might find me exploring Boston's latest coffee shops, hiking nearby trails, or occasionally contributing to open-source projects.
+  ### Key Ventures & Flagship Deployments
 
-  Thanks for stopping by. Feel free to browse my [projects](/projects) or [get in touch](/#contact) if you'd like to collaborate!
+  * **Edges Africa:** A proprietary continental Learning Management System (LMS) designed to scale digital education and technical vocational skills across Africa.
+  * **TrendNarra:** A digital media and journalism platform focused on high-impact information technology reporting.
+  * **PropTech Solutions:** Advanced Laravel-based platforms powering modern property management, real estate logistics, and smart-home integration.
+  * **T-J Technologies Platform:** A decoupled micro-tier enterprise commerce, LMS, and RAG AI customer support system.
+
+  ### Collaborate & Hire
+
+  I consult for corporate institutions, government bodies, and high-growth startups globally across my verified platforms:
+
+  * [Upwork Profile](https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share)
+  * [Fiverr Pro Gigs](https://www.fiverr.com/users/timothyibit/seller_dashboard)
+  * [LinkedIn Network](https://www.linkedin.com/in/timothyibit)
+  * [GitHub Open Source](https://github.com/Timothyibit)
 images:
-  - src: https://images.unsplash.com/photo-1744877478622-a78c7a3336f6?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D
-    alt: My coffee workspace
-  - src: https://images.unsplash.com/photo-1744429523595-2c06b8611242?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D
-    alt: My trip to Tokyo
+  - src: https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=1200
+    alt: Systems Architecture & Engineering
+  - src: https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200
+    alt: Enterprise Data & Analytics

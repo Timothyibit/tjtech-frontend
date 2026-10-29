@@ -3,17 +3,24 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-
-// Connect to the global authentication state
 const { user, loggedIn, isAdmin } = useUserSession()
 
 const items = computed(() => [{
+  label: 'Products',
+  to: '/products'
+}, {
+  label: 'AI Chat',
+  to: '/chat'
+}, {
   label: 'Docs',
   to: '/docs',
   active: route.path.startsWith('/docs')
 }, {
   label: 'Pricing',
   to: '/pricing'
+}, {
+  label: 'Portfolio',
+  to: '/portfolio'
 }, {
   label: 'Blog',
   to: '/blog'
@@ -29,7 +36,7 @@ const items = computed(() => [{
       <NuxtLink to="/">
         <AppLogo class="w-auto h-6 shrink-0" />
       </NuxtLink>
-      <!-- Hidden on mobile and tablet, shows only on desktop (lg) -->
+      <!-- Preserved Template Switcher Menu -->
       <TemplateMenu class="hidden lg:inline-flex" />
     </template>
 
@@ -43,7 +50,6 @@ const items = computed(() => [{
 
       <ClientOnly>
         <div class="flex items-center gap-1.5 sm:gap-2">
-          
           <!-- Render Auth Buttons for Guest Users -->
           <template v-if="!loggedIn">
             <UButton
@@ -54,7 +60,6 @@ const items = computed(() => [{
               class="lg:hidden shrink-0"
               aria-label="Sign in"
             />
-
             <UButton
               label="Sign in"
               color="neutral"
@@ -62,7 +67,6 @@ const items = computed(() => [{
               to="/login"
               class="hidden lg:inline-flex shrink-0"
             />
-
             <UButton
               label="Sign up"
               color="neutral"

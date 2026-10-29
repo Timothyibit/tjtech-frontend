@@ -10,9 +10,10 @@ const { data: rawFaqs, pending } = await useAsyncData('landing-faqs', () =>
 
 // 2. Group them by category to power the UTabs
 const items = computed(() => {
-  if (!rawFaqs.value) return []
+  const list = Array.isArray(rawFaqs.value) ? rawFaqs.value : (rawFaqs.value?.data || [])
+  if (!list.length) return []
   
-  const groups = rawFaqs.value.reduce((acc: any, faq: any) => {
+  const groups = list.reduce((acc: any, faq: any) => {
     if (!acc[faq.category]) acc[faq.category] = []
     acc[faq.category].push({ label: faq.question, content: faq.answer })
     return acc

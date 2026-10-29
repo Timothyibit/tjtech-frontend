@@ -1,0 +1,6 @@
+title: T-J Technologies Cloud Commerce & RAG AI Platform
+description: An enterprise-grade decoupled system combining Vue.js (Nuxt 4), Laravel 12 API, Cloudflare R2 expiring asset vaults, multi-gateway payments (Paystack, Flutterwave, Squad), and NVIDIA-accredited RAG AI customer support with pgvector.
+image: https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&q=80&w=1200
+url: https://github.com/Timothyibit
+tags: ["RAG AI", "pgvector", "Nuxt 4", "Laravel", "Cloudflare R2"]
+date: 2025-01-01T00:00:00.000Z

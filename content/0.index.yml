@@ -1,150 +1,111 @@
-title: Ship Your [SaaS]{class="text-primary"} at light speed
-description: Build production-ready SaaS applications with Nuxt UI's powerful components, authentication flows, and enterprise features. The same component library trusted by the entire Nuxt ecosystem.
+title: Technological Solutions [Built For You]{class="text-primary"}
+description: T-J Technologies Limited (RC: 9232247) is a diversified technology conglomerate bridging the gap between advanced technology and human needs through strategic engineering, AI advisory, and sustainable infrastructure.
 seo:
-  title: Nuxt SaaS Template
-  description: Create stunning, fast and production-ready SaaS applications with Nuxt UI. 100+ Vue components, authentication, dark mode, and enterprise features built on Tailwind CSS.
+  title: T-J Technologies Limited - Built For You
+  description: Enterprise software architecture, NVIDIA-certified RAG AI implementations, PropTech solutions, and digital capacity building across Africa and globally.
 navigation: false
 hero:
   links:
-    - label: Get started
-      icon: i-lucide-arrow-right
+    - label: Explore Store & Solutions
+      icon: i-lucide-shopping-bag
       trailing: true
-      to: https://ui.nuxt.com/docs/getting-started/installation/nuxt
-      target: _blank
+      to: /products
       size: xl
-    - label: Use this template
-      icon: i-simple-icons-github
+    - label: Chat with AI Assistant
+      icon: i-lucide-bot
       size: xl
       color: neutral
       variant: subtle
-      to: https://github.com/nuxt-ui-templates/saas
-      target: _blank
+      to: /chat
 sections:
-  - title: Powered by Nuxt UI Components
-    description: Access the complete Nuxt UI component library with 100+ beautifully styled, accessible, and customizable Vue components. Everything you need to build professional SaaS applications.
+  - title: Enterprise Software & AI Advisory
+    description: High-level consultancy and full-stack implementation across software architecture, artificial intelligence, cybersecurity frameworks, and digital transformation for corporate and government entities.
     id: features
     orientation: horizontal
     features:
-      - name: 100+ UI Components
-        description: From buttons to modals, data tables to forms - all styled with Tailwind CSS and accessible out of the box.
-        icon: i-lucide-package
-      - name: Authentication Ready
-        description: Pre-built login, signup, and password reset flows. Just connect your backend and start onboarding users.
-        icon: i-lucide-shield
-      - name: TypeScript First
-        description: Full TypeScript support with auto-completion, type safety, and IntelliSense for every component and composable.
-        icon: i-lucide-code-2
-  - title: Built for Modern SaaS
-    description: Everything you need to launch and scale your SaaS. From beautiful marketing pages to complex dashboards, ship faster with production-ready patterns.
+      - name: NVIDIA-Certified RAG AI Engineering
+        description: Custom LLM agents with Retrieval-Augmented Generation, vector embeddings, and strict firewalls to keep your enterprise data safe.
+        icon: i-lucide-cpu
+      - name: Modern Decoupled Architecture
+        description: High-performance Vue.js (Nuxt 4) frontends paired with robust Laravel APIs for modular scaling and seamless future mobile app pivots.
+        icon: i-lucide-layers
+      - name: Cloud Infrastructure & Security
+        description: Certified cloud computing (Huawei HCIA) and Microsoft security frameworks ensuring 99.99% uptime and zero-vulnerability deployments.
+        icon: i-lucide-shield-check
+  - title: Multi-Sector Conglomerate Infrastructure
+    description: Operating across diverse technological landscapes—from continental education systems to modern real estate logistics and supply chain procurement.
     orientation: horizontal
     reverse: true
     features:
-      - name: Edge Performance
-        description: Optimized for Core Web Vitals with automatic code splitting, lazy loading, and SSR/SSG support.
-        icon: i-lucide-zap
-      - name: Dark Mode Ready
-        description: Automatic theme switching with smooth transitions. Respects system preferences and remembers user choice.
-        icon: i-lucide-moon
-      - name: Global Ready
-        description: Built-in i18n support for 50+ languages with RTL/LTR layouts and @nuxt/fonts integration.
+      - name: EdTech & Human Capacity Building
+        description: Designing and managing proprietary Learning Management Systems (Edges Africa) to scale digital education and vocational skills.
+        icon: i-lucide-graduation-cap
+      - name: PropTech & Smart Real Estate
+        description: Advanced Laravel-based platforms powering digital property management, smart-home integration, and real estate logistics.
+        icon: i-lucide-building-2
+      - name: Global Scale, Local Touch
+        description: Multi-currency commerce in USD and NGN with localized, high-speed payment processing via Paystack, Flutterwave, and Squad.
         icon: i-lucide-globe
 features:
-  title: Everything You Need to Ship
-  description: Stop building from scratch. Focus on your unique features while Nuxt UI handles the foundations with battle-tested components and patterns.
+  title: Engineered for Longevity & Scalability
+  description: Every solution built by T-J Technologies adheres to strict enterprise standards, modular service classes, and cloud-native resilience.
   items:
-    - title: Beautiful Design System
-      description: Semantic color aliases, comprehensive design tokens, and Tailwind Variants for consistent, customizable styling.
-      icon: i-lucide-palette
-    - title: Accessible by Default
-      description: Built on Reka UI for robust accessibility. WCAG compliant components that work for everyone, everywhere.
-      icon: i-lucide-accessibility
-    - title: Developer Experience
-      description: Auto-imports, hot module replacement, and comprehensive documentation. Build faster with less friction.
-      icon: i-lucide-terminal
-    - title: SEO Optimized
-      description: Server-side rendering, automatic meta tags, sitemap generation, and Open Graph images out of the box.
-      icon: i-lucide-search
-    - title: Production Ready
-      description: Error handling, loading states, form validation, and security best practices built into every component.
-      icon: i-lucide-check-circle
-    - title: Infinitely Customizable
-      description: Override any style with the ui prop, customize globally with AppConfig, or use Tailwind classes directly.
-      icon: i-lucide-settings
+    - title: Unique & Lasting Solutions
+      description: Tailored architecture engineered from first principles to solve exact business bottlenecks without technical debt.
+      icon: i-lucide-sparkles
+    - title: Professionally In-Depth
+      description: Founded and led by certified full-stack engineers with deep competencies in AI agents, systems architecture, and security.
+      icon: i-lucide-award
+    - title: Gated Digital Delivery
+      description: Cloudflare R2 cloud vaults with zero egress fees and cryptographically signed 15-minute download links for digital courses and video assets.
+      icon: i-lucide-lock
+    - title: Asynchronous Processing
+      description: Resilient queue workers handling transaction verification, automated PDF invoicing, and real-time email dispatch.
+      icon: i-lucide-workflow
+    - title: Strict Role-Based Access (RBAC)
+      description: Database-enforced multi-tiered separation of concerns between Super Admins, Managers, Support Agents, and Customers.
+      icon: i-lucide-users
+    - title: Fully Incorporated & Certified
+      description: Officially incorporated under CAMA 2020 with the Corporate Affairs Commission (RC: 9232247), Federal Capital Territory - Abuja, Nigeria.
+      icon: i-lucide-badge-check
 testimonials:
-  headline: Trusted by Developers
-  title: Join Thousands Building with Nuxt UI
-  description: See why developers choose Nuxt UI to ship their SaaS applications faster and with more confidence.
+  headline: Trusted Excellence
+  title: Delivering High-Impact Engineering
+  description: How T-J Technologies bridges technical complexity with business outcomes across Africa and international markets.
   items:
-    - quote: Nuxt UI transformed how we build. The component quality is exceptional - everything just works with perfect TypeScript support, accessibility, and dark mode built in.
+    - quote: T-J Technologies brought architectural clarity to our LMS infrastructure. Their mastery of decoupled frontends and high-throughput APIs allowed us to scale without performance hiccups.
       user:
-        name: Sarah Chen
-        description: CTO at TechScale Solutions
+        name: Edges Africa Operations
+        description: Educational Technology Partner
+        to: https://github.com/Timothyibit
+        target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=1
-    - quote: We shipped our MVP in 2 weeks instead of 2 months. The authentication flows and form components saved us countless hours of development time.
+          src: https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=120
+    - quote: The RAG customer support agent developed for our platform cut query response times to zero while strictly keeping our core financial database firewalled. Remarkable engineering.
       user:
-        name: Marcus Rodriguez
-        description: VP of Engineering at DataFlow
+        name: Enterprise FinTech Client
+        description: Upwork Enterprise Client
+        to: https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share
+        target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=7
-    - quote: The design system with AppConfig is brilliant. We maintain brand consistency across all our products while leveraging the full component library.
+          src: https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120
+    - quote: From system design to production deployment, Timothy and T-J Technologies deliver world-class code with zero fluff. Every deadline was beaten, and the system runs effortlessly.
       user:
-        name: David Kumar
-        description: Security Director at SecureStack
+        name: Real Estate Logistics Firm
+        description: PropTech Solutions Partner
+        to: https://github.com/Timothyibit
+        target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=3
-    - quote: Perfect Lighthouse scores out of the box. Our Core Web Vitals improved dramatically just by switching to Nuxt UI components.
-      user:
-        name: Emily Zhang
-        description: Lead Architect at ScaleForce
-        avatar:
-          src: https://i.pravatar.cc/120?img=5
-    - quote: The Tailwind Variants system makes customization so intuitive. We can override any component style while keeping the functionality intact.
-      user:
-        name: James Wilson
-        description: DevOps Lead at CloudPro
-        avatar:
-          src: https://i.pravatar.cc/120?img=8
-    - quote: From the SaaS template to production in days. The pre-built layouts, navigation, and content structure accelerated our launch.
-      user:
-        name: Lisa Patel
-        description: CEO at AutoScale
-        avatar:
-          src: https://i.pravatar.cc/120?img=9
-    - quote: Reka UI foundation means accessibility is never an afterthought. We achieved WCAG compliance without any custom work.
-      user:
-        name: Michael Torres
-        description: Frontend Lead at AccessFirst
-        avatar:
-          src: https://i.pravatar.cc/120?img=11
-    - quote: The documentation is outstanding. Every component has clear examples, and the community on Discord is incredibly helpful.
-      user:
-        name: Rachel Kim
-        description: Performance Engineer at APIHub
-        avatar:
-          src: https://i.pravatar.cc/120?img=10
-    - quote: We replaced three different UI libraries with Nuxt UI. The consistency and quality across all components is unmatched.
-      user:
-        name: Thomas Weber
-        description: UI Architecture Lead at DesignScale
-        avatar:
-          src: https://i.pravatar.cc/120?img=12
-    - quote: The integration with Nuxt modules is seamless. Color mode, fonts, icons - everything works together perfectly.
-      user:
-        name: Sophia Martinez
-        description: Integration Specialist at TechFlow
-        avatar:
-          src: https://i.pravatar.cc/120?img=14
+          src: https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=120
 cta:
-  title: Ready to build an amazing SaaS?
-  description: Join thousands of developers building with Nuxt and Nuxt UI. Get this template and start shipping today.
+  title: Ready to Build Something Extraordinary?
+  description: Partner with T-J Technologies Limited for software advisory, enterprise full-stack development, or explore our digital products.
   links:
-    - label: Start building
-      to: 'https://ui.nuxt.com/docs/getting-started/installation/nuxt'
-      target: _blank
-      trailingIcon: i-lucide-arrow-right
-    - label: View on GitHub
-      to: 'https://github.com/nuxt-ui-templates/saas'
-      target: _blank
+    - label: View Solutions & Pricing
+      to: /pricing
+      icon: i-lucide-arrow-right
+      trailing: true
+    - label: View Founder Portfolio
+      to: /portfolio
       variant: subtle
-      icon: i-simple-icons-github
+      icon: i-lucide-briefcase

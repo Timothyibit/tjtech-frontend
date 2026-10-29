@@ -1,57 +1,74 @@
 <script setup lang="ts">
 const columns = [{
-  label: 'Resources',
+  label: 'Solutions',
   children: [{
-    label: 'Help center'
+    label: 'Store & Digital Products',
+    to: '/products'
   }, {
-    label: 'Docs'
+    label: 'AI Support Assistant',
+    to: '/chat'
   }, {
-    label: 'Roadmap'
+    label: 'Docs & API Guides',
+    to: '/docs'
   }, {
-    label: 'Changelog'
-  }]
-}, {
-  label: 'Features',
-  children: [{
-    label: 'Affiliates'
-  }, {
-    label: 'Portal'
-  }, {
-    label: 'Jobs'
-  }, {
-    label: 'Sponsors'
+    label: 'Changelog',
+    to: '/changelog'
   }]
 }, {
   label: 'Company',
   children: [{
-    label: 'About'
+    label: 'About Timothy Ibitoye',
+    to: '/portfolio/about'
   }, {
-    label: 'Pricing'
+    label: 'Portfolio & Projects',
+    to: '/portfolio/projects'
   }, {
-    label: 'Careers'
+    label: 'Technical Talks',
+    to: '/portfolio/speaking'
   }, {
-    label: 'Blog'
+    label: 'Consulting & Pricing',
+    to: '/pricing'
+  }]
+}, {
+  label: 'Connect',
+  children: [{
+    label: 'Upwork Profile',
+    to: 'https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share',
+    target: '_blank'
+  }, {
+    label: 'Fiverr Gigs',
+    to: 'https://www.fiverr.com/users/timothyibit/seller_dashboard',
+    target: '_blank'
+  }, {
+    label: 'LinkedIn Network',
+    to: 'https://www.linkedin.com/company/t-j-tech',
+    target: '_blank'
+  }, {
+    label: 'GitHub Repositories',
+    to: 'https://github.com/Timothyibit',
+    target: '_blank'
   }]
 }]
 
 const toast = useToast()
-
 const email = ref('')
 const loading = ref(false)
 
 function onSubmit() {
   loading.value = true
-
   toast.add({
     title: 'Subscribed!',
-    description: 'You\'ve been subscribed to our newsletter.'
+    description: 'You have been subscribed to T-J Technologies newsletter.',
+    color: 'success'
   })
+  email.value = ''
+  loading.value = false
 }
 </script>
 
 <template>
   <USeparator
-    icon="i-simple-icons-nuxtdotjs"
+    icon="i-lucide-shield-check"
     class="h-px"
   />
 
@@ -63,7 +80,7 @@ function onSubmit() {
             <form @submit.prevent="onSubmit">
               <UFormField
                 name="email"
-                label="Subscribe to our newsletter"
+                label="Subscribe to T-J Technologies newsletter"
                 size="lg"
               >
                 <UInput
@@ -90,32 +107,56 @@ function onSubmit() {
 
     <template #left>
       <p class="text-muted text-sm">
-        Built with Nuxt UI • © {{ new Date().getFullYear() }}
+        T-J Technologies Limited (RC: 9232247) • Federal Capital Territory - Abuja, Nigeria • BUILT FOR YOU • © {{ new Date().getFullYear() }}
       </p>
     </template>
 
     <template #right>
       <UButton
-        to="https://go.nuxt.com/discord"
+        to="https://www.linkedin.com/company/t-j-tech"
         target="_blank"
-        icon="i-simple-icons-discord"
-        aria-label="Nuxt on Discord"
+        icon="i-simple-icons-linkedin"
+        aria-label="T-J Tech on LinkedIn"
         color="neutral"
         variant="ghost"
       />
       <UButton
-        to="https://go.nuxt.com/x"
+        to="https://x.com/TJ_Technologies"
         target="_blank"
         icon="i-simple-icons-x"
-        aria-label="Nuxt on X"
+        aria-label="T-J Tech on X"
         color="neutral"
         variant="ghost"
       />
       <UButton
-        to="https://github.com/nuxt-ui-templates/saas"
+        to="https://www.instagram.com/tj.technologies"
+        target="_blank"
+        icon="i-simple-icons-instagram"
+        aria-label="T-J Tech on Instagram"
+        color="neutral"
+        variant="ghost"
+      />
+      <UButton
+        to="https://www.facebook.com/share/18ecEd5Mdz/"
+        target="_blank"
+        icon="i-simple-icons-facebook"
+        aria-label="T-J Tech on Facebook"
+        color="neutral"
+        variant="ghost"
+      />
+      <UButton
+        to="https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
+        target="_blank"
+        icon="i-simple-icons-upwork"
+        aria-label="Timothy Ibitoye on Upwork"
+        color="neutral"
+        variant="ghost"
+      />
+      <UButton
+        to="https://github.com/Timothyibit"
         target="_blank"
         icon="i-simple-icons-github"
-        aria-label="Nuxt UI on GitHub"
+        aria-label="Timothy Ibitoye on GitHub"
         color="neutral"
         variant="ghost"
       />
