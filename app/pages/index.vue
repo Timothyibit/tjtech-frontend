@@ -37,7 +37,7 @@ useSeoMeta({
     <UPageHero
       :title="page.title"
       :description="page.description"
-      :links="page.hero.links"
+      :links="page.hero?.links || []"
     >
       <template #top>
         <HeroBackground />
@@ -51,24 +51,25 @@ useSeoMeta({
     </UPageHero>
 
     <UPageSection
-      v-for="(section, index) in page.sections"
+      v-for="(section, index) in (page.sections || [])"
       :key="index"
       :title="section.title"
       :description="section.description"
       :orientation="section.orientation"
       :reverse="section.reverse"
-      :features="section.features"
+      :features="section.features || []"
     >
       <ImagePlaceholder />
     </UPageSection>
 
     <UPageSection
+      v-if="page.features"
       :title="page.features.title"
       :description="page.features.description"
     >
       <UPageGrid>
         <UPageCard
-          v-for="(item, index) in page.features.items"
+          v-for="(item, index) in (page.features.items || [])"
           :key="index"
           v-bind="item"
           spotlight
@@ -77,6 +78,7 @@ useSeoMeta({
     </UPageSection>
 
     <UPageSection
+      v-if="page.testimonials"
       id="testimonials"
       :headline="page.testimonials.headline"
       :title="page.testimonials.title"
@@ -84,7 +86,7 @@ useSeoMeta({
     >
       <UPageColumns class="xl:columns-4">
         <UPageCard
-          v-for="(testimonial, index) in page.testimonials.items"
+          v-for="(testimonial, index) in (page.testimonials.items || [])"
           :key="index"
           variant="subtle"
           :description="testimonial.quote"
@@ -102,7 +104,7 @@ useSeoMeta({
 
     <USeparator />
 
-    <UPageCTA v-bind="page.cta" variant="naked" class="overflow-hidden">
+    <UPageCTA v-if="page.cta" v-bind="page.cta" variant="naked" class="overflow-hidden">
       <LazyStarsBg />
     </UPageCTA>
   </div>
