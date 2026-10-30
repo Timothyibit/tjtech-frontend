@@ -1,6 +1,10 @@
 export const useAuth = () => {
   const config = useRuntimeConfig()
-  const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 7 })
+  const token = useCookie('auth_token', { 
+    maxAge: 60 * 60 * 24 * 7,
+    sameSite: 'lax',
+    secure: true
+  })
   
   // Must match the key in useUserSession!
   const user = useState<Record<string, any> | null>('auth_user', () => null)

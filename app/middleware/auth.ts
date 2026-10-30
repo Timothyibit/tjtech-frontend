@@ -9,18 +9,9 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     await fetchUser()
   }
 
-  // 2. TIER 1 SECURITY: Base Authentication
+  // 2. Base Authentication Check
   if (!loggedIn.value) {
     return navigateTo('/login')
-  }
-
-  // 3. TIER 2 SECURITY: Email Verification Check
-  // Assuming Laravel returns 'email_verified_at' in the user profile
-  if (loggedIn.value && user.value && !user.value.email_verified_at) {
-    // Exclude the verify-email page itself to prevent infinite redirect loops
-    if (to.path !== '/verify-email') {
-      return navigateTo('/verify-email')
-    }
   }
 
   // 4. TIER 3 SECURITY: Admin Authorization

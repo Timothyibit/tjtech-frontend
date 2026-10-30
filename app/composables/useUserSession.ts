@@ -5,20 +5,24 @@ export function useUserSession() {
   const config = useRuntimeConfig()
   
   // Token is used primarily for standard email/pass login
-  const token = useCookie('auth_token', { maxAge: 60 * 60 * 24 * 7 })
+  const token = useCookie('auth_token', { 
+    maxAge: 60 * 60 * 24 * 7,
+    sameSite: 'lax',
+    secure: true
+  })
   
   // Single shared reactive state key across the entire application
   const user = useState<Record<string, any> | null>('auth_user', () => null)
   
-  // If Laravel returns a valid user profile, you are logged in
-  const loggedIn = computed(() => !!user.value)
+  // If user state is set OR token cookie is present, consider logged in
+  const loggedIn = computed(() => !!user.value || !!token.value)
   
   // Dynamically checks the Spatie roles array instead of a hardcoded string
   const isAdmin = computed(() => {
     if (!user.value) return false
     
     if (Array.isArray(user.value.roles)) {
-      return user.value.roles.some((r: any) => r.name === 'admin')
+      return user.value.roles.some((r: any) => r.name === 'admin' || (typeof r === 'string' && r === 'admin'))
     }
     
     // Fallback for standard login if Spatie array isn't loaded
@@ -41,23 +45,28 @@ export function useUserSession() {
       return user.value
     }
 
+    if (!token.value) {
+      return null
+    }
+
     try {
       const options: any = {
-        headers: { Accept: 'application/json' },
+        headers: { 
+          Accept: 'application/json',
+          Authorization: `Bearer ${token.value}`
+        },
         credentials: 'include' 
       }
-      
-      if (token.value) {
-        options.headers.Authorization = `Bearer ${token.value}`
-      }
 
-      // 2. Otherwise, fetch it from Laravel and cache it
+      // 2. Fetch it from Laravel and cache it
       const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, options)
       user.value = data
       return data
-    } catch (error) {
-      token.value = null
-      user.value = null
+    } catch (error: any) {
+      if (error.response?.status === 401 || error.statusCode === 401) {
+        token.value = null
+        user.value = null
+      }
       return null
     }
   }
