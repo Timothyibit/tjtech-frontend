@@ -74,8 +74,11 @@ type Schema = z.output<typeof schema>
       color: 'green' 
     })
     
-    // Check the Spatie role appended by our Laravel User model!
-    if (user && user.role === 'admin') {
+    const hasAdminRole = user && (
+      user.role === 'admin' ||
+      (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
+    )
+    if (hasAdminRole) {
       router.push('/admin')
     } else {
       router.push('/dashboard')

@@ -45,8 +45,8 @@ defineOgImage("Saas", { title: title.value, description: description.value })
 
 const isYearly = ref("0")
 const items = ref([
-  { label: "Monthly / Sprints", value: "0" },
-  { label: "Annual Retainers", value: "1" }
+  { label: "Fixed Projects", value: "0" },
+  { label: "Monthly Retainers", value: "1" }
 ])
 
 const formatPrice = (price: number | string, currency: string) => {
@@ -117,7 +117,7 @@ const formatPrice = (price: number | string, currency: string) => {
           :key="index"
           v-bind="plan"
           :price="isYearly === '1' ? plan.price.year : plan.price.month"
-          :billing-cycle="isYearly === '1' ? '/year' : '/month'"
+          :billing-cycle="isYearly === '1' ? '/mo retainer' : '/project'"
         />
       </UPricingPlans>
     </UContainer>

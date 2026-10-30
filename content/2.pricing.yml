@@ -9,7 +9,7 @@ plans:
     description: Rapid architecture reviews, code audits, API bug fixes, or single-feature modules.
     price:
       month: $250
-      year: $2,400
+      year: $500
     billing_period: /project
     billing_cycle: /milestone
     button:
@@ -29,7 +29,7 @@ plans:
     description: Production-grade Vue.js (Nuxt) frontend + Laravel API with secure database modeling.
     price:
       month: $1,200
-      year: $11,500
+      year: $2,500
     billing_period: /milestone
     billing_cycle: /project
     highlight: true
@@ -50,7 +50,7 @@ plans:
     description: Full-lifecycle enterprise engineering, custom RAG AI customer agents, and cloud vaults.
     price:
       month: $3,500
-      year: $35,000
+      year: $5,000
     billing_period: /contract
     billing_cycle: /retainer
     button:

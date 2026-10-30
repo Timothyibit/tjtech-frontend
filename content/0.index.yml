@@ -97,6 +97,46 @@ testimonials:
         target: _blank
         avatar:
           src: https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=120
+    - quote: The digital skills modules and Cloudflare R2 video delivery system are lightning fast. Our students across Nigeria and Ghana stream technical lectures with zero buffering.
+      user:
+        name: Dr. Aisha Bello
+        description: University Academic Lead
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120
+    - quote: TrendNarra needed a high-performance content hub capable of handling sudden traffic spikes during major tech breaking news. T-J Technologies engineered exactly that.
+      user:
+        name: Michael Okonjo
+        description: Digital Media Director
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=120
+    - quote: Bank-grade security and zero technical debt. Timothy structured our Laravel API and Sanctum authentication to pass our corporate compliance audit on day one.
+      user:
+        name: David Adeyemi
+        description: Cloud Security Consultant
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&q=80&w=120
+    - quote: Integrating Paystack, Flutterwave, and Squad into a single automated payment ledger with background invoice generation saved our accounting team 20 hours a week.
+      user:
+        name: Sarah Mensah
+        description: FinTech Operations Lead
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=120
+    - quote: Professionalism from consultation to deployment. T-J Technologies is our go-to engineering partner for custom system design and hardware procurement.
+      user:
+        name: Emmanuel Chinedu
+        description: Industrial Procurement Director
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=120
 cta:
   title: Ready to Build Something Extraordinary?
   description: Partner with T-J Technologies Limited for software advisory, enterprise full-stack development, or explore our digital products.

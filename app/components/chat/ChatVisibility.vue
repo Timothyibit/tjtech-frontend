@@ -41,8 +41,9 @@ async function updateVisibility(value: 'public' | 'private') {
   const previous = props.visibility
   emit('update:visibility', value)
 
+  const config = useRuntimeConfig()
   try {
-    await $fetch(`/api/chats/${props.chatId}/visibility`, {
+    await $fetch(`${config.public.apiBaseUrl}/chats/${props.chatId}/visibility`, {
       method: 'PATCH',
       headers: { [headerName]: csrf },
       body: { visibility: value }
