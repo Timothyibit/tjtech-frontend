@@ -85,10 +85,11 @@ type Schema = z.output<typeof schema>
     router.push('/dashboard')
     
   } catch (error: any) {
+    const errorMsg = error.data?.message || (error.data?.errors ? Object.values(error.data.errors).flat().join(' ') : null) || error.message || 'Unable to reach backend registration service. Please check your network and API status.'
     toast.add({ 
       title: 'Registration Failed', 
-      description: error.data?.message || 'Something went wrong. Please try again.', 
-      color: 'red' 
+      description: errorMsg, 
+      color: 'error' 
     })
   } finally {
     isLoading.value = false

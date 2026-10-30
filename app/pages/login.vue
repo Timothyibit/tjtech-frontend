@@ -85,10 +85,11 @@ type Schema = z.output<typeof schema>
     }
 
   } catch (error: any) {
+    const errorMsg = error.data?.message || error.message || (error.statusCode ? `Server returned HTTP ${error.statusCode}` : 'Unable to connect to the backend API server. Please check that your API server is running.')
     toast.add({ 
       title: 'Authentication Failed', 
-      description: error.data?.message || 'Invalid credentials. Please try again.', 
-      color: 'red' 
+      description: errorMsg, 
+      color: 'error' 
     })
   } finally {
     isLoading.value = false
