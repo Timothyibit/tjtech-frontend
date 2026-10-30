@@ -183,6 +183,8 @@ export function useUserSession() {
     isAdmin,
     can,
     fetchUser, 
+    setUser,
+    getStoredToken,
     login,
     register,
     clearSession 

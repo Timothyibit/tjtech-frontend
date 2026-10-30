@@ -4,13 +4,7 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 
 const config = useRuntimeConfig()
 const toast = useToast()
-
-// 1. Fetch Real User Data from Backend
-const { data: user, pending, refresh } = await useAsyncData('auth-user-profile', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/user`, {
-    headers: { Authorization: `Bearer ${useCookie('auth_token').value}` }
-  })
-)
+const { user, setUser, getStoredToken, fetchUser } = useUserSession()
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -23,19 +17,30 @@ type ProfileSchema = z.output<typeof profileSchema>
 
 // 2. Populate Reactive Form State
 const profile = reactive<Partial<ProfileSchema>>({
-  name: '',
-  email: '',
-  phone: '',
-  bio: ''
+  name: user.value?.name || '',
+  email: user.value?.email || '',
+  phone: user.value?.phone || '',
+  bio: user.value?.bio || ''
 })
 
-// Sync backend data into form state once loaded
+// Sync user state into form state once loaded
 watchEffect(() => {
   if (user.value) {
-    profile.name = (user.value as any).name || ''
-    profile.email = (user.value as any).email || ''
-    profile.phone = (user.value as any).phone || ''
-    profile.bio = (user.value as any).bio || ''
+    if (!profile.name) profile.name = user.value.name || ''
+    if (!profile.email) profile.email = user.value.email || ''
+    if (!profile.phone && user.value.phone) profile.phone = user.value.phone || ''
+    if (!profile.bio && user.value.bio) profile.bio = user.value.bio || ''
+  }
+})
+
+// Hydrate fresh profile on mount
+onMounted(async () => {
+  await fetchUser()
+  if (user.value) {
+    profile.name = user.value.name || ''
+    profile.email = user.value.email || ''
+    profile.phone = user.value.phone || ''
+    profile.bio = user.value.bio || ''
   }
 })
 
@@ -44,19 +49,28 @@ const isSubmitting = ref(false)
 // 3. Submit Updates to Backend
 async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
   isSubmitting.value = true
+  const token = getStoredToken()
+
   try {
     const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${useCookie('auth_token').value}` },
+      headers: { 
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      credentials: 'include',
       body: event.data
     })
 
+    if (res.user) {
+      setUser({ ...user.value, ...res.user })
+    }
+
     toast.add({ title: 'Success', description: res.message || 'Profile updated successfully.', color: 'success' })
-    refresh() // Reload fresh data
   } catch (err: any) {
     toast.add({ 
       title: 'Update Failed', 
-      description: err.response?._data?.message || 'Could not save profile changes.', 
+      description: err.response?._data?.message || err.message || 'Could not save profile changes.', 
       color: 'error' 
     })
   } finally {
@@ -66,44 +80,54 @@ async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
 </script>
 
 <template>
-  <div v-if="pending" class="space-y-4">
-    <USkeleton class="h-20 w-full rounded-xl" />
-    <USkeleton class="h-64 w-full rounded-xl" />
-  </div>
+  <UForm
+    :schema="profileSchema"
+    :state="profile"
+    class="space-y-6"
+    @submit="onSubmit"
+  >
+    <UCard>
+      <template #header>
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Profile Information</h2>
+            <p class="text-sm text-gray-500">Update your account's profile information and email address.</p>
+          </div>
+          <UBadge v-if="user?.roles?.[0]?.name" color="primary" variant="subtle" class="capitalize">
+            {{ user.roles[0].name }}
+          </UBadge>
+        </div>
+      </template>
 
-  <UForm v-else id="settings-form" :schema="profileSchema" :state="profile" @submit="onSubmit" class="space-y-6">
-    <UPageCard
-      title="Profile Information"
-      description="Update your account's profile information and email address."
-      variant="naked"
-      orientation="horizontal"
-      class="mb-4"
-    >
-      <UButton form="settings-form" label="Save changes" color="primary" type="submit" :loading="isSubmitting" class="w-fit lg:ms-auto" />
-    </UPageCard>
+      <div class="space-y-4">
+        <UFormField label="Name" name="name" required>
+          <UInput v-model="profile.name" class="w-full" placeholder="Your full name" icon="i-lucide-user" />
+        </UFormField>
 
-    <UPageCard variant="subtle" class="space-y-6">
-      <UFormField name="name" label="Full Name" description="Will appear on your checkout invoices." required class="flex max-sm:flex-col justify-between items-start gap-4">
-        <UInput v-model="profile.name" placeholder="John Doe" autocomplete="name" class="w-full sm:w-72" />
-      </UFormField>
-      
-      <USeparator />
-      
-      <UFormField name="email" label="Email Address" description="Used to sign in and receive order receipts." required class="flex max-sm:flex-col justify-between items-start gap-4">
-        <UInput v-model="profile.email" type="email" placeholder="john@example.com" autocomplete="email" class="w-full sm:w-72" />
-      </UFormField>
+        <UFormField label="Email" name="email" required>
+          <UInput v-model="profile.email" type="email" class="w-full" placeholder="you@example.com" icon="i-lucide-mail" />
+        </UFormField>
 
-      <USeparator />
+        <UFormField label="Phone Number" name="phone">
+          <UInput v-model="profile.phone" class="w-full" placeholder="+1 (555) 000-0000" icon="i-lucide-phone" />
+        </UFormField>
 
-      <UFormField name="phone" label="Phone Number" description="Optional contact number for urgent support." class="flex max-sm:flex-col justify-between items-start gap-4">
-        <UInput v-model="profile.phone" type="tel" placeholder="+234 800 000 0000" class="w-full sm:w-72" />
-      </UFormField>
+        <UFormField label="Bio" name="bio">
+          <UTextarea v-model="profile.bio" class="w-full" placeholder="A brief description of yourself" :rows="3" />
+        </UFormField>
+      </div>
 
-      <USeparator />
-
-      <UFormField name="bio" label="Bio / Company" description="Brief information about your engineering profile or business." class="flex max-sm:flex-col justify-between items-start gap-4">
-        <UTextarea v-model="profile.bio" :rows="3" placeholder="Full-Stack Developer based in Nigeria..." class="w-full sm:w-72" />
-      </UFormField>
-    </UPageCard>
+      <template #footer>
+        <div class="flex justify-end">
+          <UButton
+            type="submit"
+            color="primary"
+            :loading="isSubmitting"
+            label="Save Profile Changes"
+            icon="i-lucide-check"
+          />
+        </div>
+      </template>
+    </UCard>
   </UForm>
 </template>

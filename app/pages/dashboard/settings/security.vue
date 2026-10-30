@@ -28,12 +28,19 @@ const validate = (state: Partial<PasswordSchema>): FormError[] => {
 
 const isSubmitting = ref(false)
 
+const { getStoredToken, clearSession } = useUserSession()
+
 async function onSubmit(event: FormSubmitEvent<PasswordSchema>) {
   isSubmitting.value = true
+  const token = getStoredToken()
   try {
     const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/user/password`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${useCookie('auth_token').value}` },
+      headers: { 
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      credentials: 'include',
       body: {
         current_password: event.data.current,
         new_password: event.data.new
@@ -58,14 +65,17 @@ async function onSubmit(event: FormSubmitEvent<PasswordSchema>) {
 async function handleDeleteAccount() {
   if (!confirm("Are you absolutely sure you want to delete your account? This will revoke access to all paid downloads permanently.")) return
 
+  const token = getStoredToken()
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/user`, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${useCookie('auth_token').value}` }
+      headers: { 
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      credentials: 'include'
     })
-    useCookie('auth_token').value = null
-    toast.add({ title: 'Account Deleted', description: 'Your account and data have been permanently removed.' })
-    router.push('/')
+    await clearSession()
   } catch (e) {
     toast.add({ title: 'Error', description: 'Could not delete account at this time.', color: 'error' })
   }
