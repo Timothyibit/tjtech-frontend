@@ -22,7 +22,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'
+      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'https://foul-broomstick-ww7pqjqx94j2gqvv-8000.app.github.dev/api'
     }
   },
 
