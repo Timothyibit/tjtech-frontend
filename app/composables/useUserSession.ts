@@ -5,7 +5,6 @@ export function useUserSession() {
   const config = useRuntimeConfig()
   
   // Single standard persistent cookie for the bearer token
-  // Use path: '/' so the cookie is visible across all routes and subdomains
   const token = useCookie<string | null>('auth_token', { 
     maxAge: 60 * 60 * 24 * 7,
     path: '/',
@@ -13,26 +12,66 @@ export function useUserSession() {
     secure: true
   })
   
-  // Single shared reactive user state across the entire Nuxt tree
-  const user = useState<Record<string, any> | null>('auth_user', () => null)
-  
-  // Reliable authentication state: logged in if user exists OR token is present
-  const loggedIn = computed(() => !!user.value || !!token.value)
-  
+  // Persist user profile across reloads in a cookie so it never flashes or disappears
+  const userCookie = useCookie<Record<string, any> | null>('auth_user_profile', {
+    maxAge: 60 * 60 * 24 * 7,
+    path: '/',
+    sameSite: 'lax',
+    secure: true
+  })
+
+  // Shared reactive user state initialized from cookie or localStorage
+  const user = useState<Record<string, any> | null>('auth_user', () => {
+    if (userCookie.value) return userCookie.value
+    if (import.meta.client) {
+      try {
+        const stored = localStorage.getItem('tjtech_auth_user')
+        if (stored) return JSON.parse(stored)
+      } catch (e) {}
+    }
+    return null
+  })
+
+  // Synchronize state changes to userCookie and localStorage
+  const setUser = (userData: Record<string, any> | null) => {
+    user.value = userData
+    userCookie.value = userData
+    if (import.meta.client) {
+      try {
+        if (userData) {
+          localStorage.setItem('tjtech_auth_user', JSON.stringify(userData))
+        } else {
+          localStorage.removeItem('tjtech_auth_user')
+        }
+      } catch (e) {}
+    }
+  }
+
+  const setAuthToken = (tokenValue: string | null) => {
+    token.value = tokenValue
+    if (import.meta.client) {
+      try {
+        if (tokenValue) {
+          localStorage.setItem('tjtech_auth_token', tokenValue)
+        } else {
+          localStorage.removeItem('tjtech_auth_token')
+        }
+      } catch (e) {}
+    }
+  }
+
+  // Reliable authentication state: logged in if token exists OR user is present
+  const loggedIn = computed(() => !!token.value || !!user.value || (import.meta.client && !!localStorage.getItem('tjtech_auth_token')))
+
   // Standardized admin role check
   const isAdmin = computed(() => {
     if (!user.value) return false
-    
-    // Check direct role property
     if (user.value.role === 'admin') return true
-    
-    // Check Spatie roles array
     if (Array.isArray(user.value.roles)) {
       return user.value.roles.some((r: any) => 
         r === 'admin' || r?.name === 'admin'
       )
     }
-    
     return false
   })
 
@@ -44,7 +83,7 @@ export function useUserSession() {
     return user.value.permission_list.includes(permissionName)
   }
 
-  // Helper to read current token from either cookie or localStorage fallback
+  // Read current token
   const getStoredToken = (): string | null => {
     if (token.value) return token.value
     if (import.meta.client) {
@@ -59,15 +98,11 @@ export function useUserSession() {
     return null
   }
 
-  // Fetch the full user profile from the backend
+  // Fetch user profile from backend (without auto-logging out on network hiccups)
   async function fetchUser() {
-    if (user.value) {
-      return user.value
-    }
-
     const activeToken = getStoredToken()
     if (!activeToken) {
-      return null
+      return user.value
     }
 
     try {
@@ -80,20 +115,13 @@ export function useUserSession() {
       })
 
       if (data && (data.id || data.email)) {
-        user.value = data
+        setUser(data)
         return data
       }
-      return null
+      return user.value
     } catch (error: any) {
-      const status = error.response?.status || error.statusCode
-      if (status === 401) {
-        token.value = null
-        if (import.meta.client) {
-          try { localStorage.removeItem('tjtech_auth_token') } catch (e) {}
-        }
-        user.value = null
-      }
-      return null
+      // Do not clear user or token on transient errors
+      return user.value
     }
   }
 
@@ -106,11 +134,8 @@ export function useUserSession() {
     })
     
     const authToken = response.token || response.access_token
-    token.value = authToken
-    if (import.meta.client && authToken) {
-      try { localStorage.setItem('tjtech_auth_token', authToken) } catch (e) {}
-    }
-    user.value = response.user
+    setAuthToken(authToken)
+    setUser(response.user)
     
     return response.user
   }
@@ -124,16 +149,13 @@ export function useUserSession() {
     })
     
     const authToken = response.token || response.access_token
-    token.value = authToken
-    if (import.meta.client && authToken) {
-      try { localStorage.setItem('tjtech_auth_token', authToken) } catch (e) {}
-    }
-    user.value = response.user
+    setAuthToken(authToken)
+    setUser(response.user)
     
     return response.user
   }
 
-  // Unified logout action
+  // Explicit user logout action
   async function clearSession() {
     const activeToken = getStoredToken()
     try {
@@ -148,11 +170,8 @@ export function useUserSession() {
         }).catch(() => {}) 
       }
     } finally {
-      token.value = null
-      if (import.meta.client) {
-        try { localStorage.removeItem('tjtech_auth_token') } catch (e) {}
-      }
-      user.value = null
+      setAuthToken(null)
+      setUser(null)
       await navigateTo('/login')
     }
   }
