@@ -85,16 +85,16 @@ const links = [
   ],
   [
     {
-      label: "Feedback",
-      icon: "i-lucide-message-circle",
-      to: "https://github.com/nuxt-ui-templates/dashboard",
-      target: "_blank"
+      label: "Customer Dashboard",
+      icon: "i-lucide-layout-dashboard",
+      to: "/dashboard",
+      onSelect: () => { open.value = false; }
     },
     {
-      label: "Help & Support",
-      icon: "i-lucide-info",
-      to: "https://github.com/nuxt-ui-templates/dashboard",
-      target: "_blank"
+      label: "Storefront",
+      icon: "i-lucide-shopping-bag",
+      to: "/products",
+      onSelect: () => { open.value = false; }
     }
   ]
 ] satisfies NavigationMenuItem[][];

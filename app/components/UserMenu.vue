@@ -7,12 +7,7 @@ defineProps<{
 }>()
 
 const colorMode = useColorMode()
-const appConfig = useAppConfig()
-
 const { user, isAdmin, clearSession } = useUserSession()
-
-const colors = ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose']
-const neutrals = ['slate', 'gray', 'zinc', 'neutral', 'stone']
 
 // Extracts initials from the user's name (e.g., "John Doe" -> "JD", "Timothy" -> "TI")
 const userInitials = computed(() => {
@@ -25,136 +20,87 @@ const userInitials = computed(() => {
 })
 
 const items = computed<DropdownMenuItem[][]>(() => [
+  // 1. User Identity Header
   [{
     type: 'label',
-    label: user.value?.name || user.value?.username || 'Account',
+    label: user.value?.name || user.value?.username || 'My Account',
     avatar: {
       src: user.value?.avatar || undefined,
       alt: user.value?.name || user.value?.username || 'User',
       text: !user.value?.avatar ? userInitials.value : undefined
     }
   }],
+
+  // 2. Core App Navigation (Dashboard & Orders)
+  [
+    {
+      label: 'Dashboard',
+      icon: 'i-lucide-layout-dashboard',
+      to: '/dashboard'
+    },
+    {
+      label: 'My Orders',
+      icon: 'i-lucide-shopping-bag',
+      to: '/dashboard/orders'
+    },
+    {
+      label: 'Profile & Settings',
+      icon: 'i-lucide-settings',
+      to: '/dashboard/settings'
+    }
+  ],
+
+  // 3. Admin Panel (Conditionally visible to administrators only)
   ...(isAdmin.value ? [[{
-    label: 'System Admin Panel',
+    label: 'Admin Control Panel',
     icon: 'i-lucide-shield-alert',
     to: '/admin',
     color: 'primary' as const
   }]] : []),
+
+  // 4. Clean Theme Switcher
   [{
-    label: 'Theme',
-    icon: 'i-lucide-palette',
-    children: [{
-      label: 'Primary',
-      slot: 'chip',
-      chip: appConfig.ui.colors.primary,
-      content: {
-        align: 'center',
-        collisionPadding: 16
-      },
-      children: colors.map(color => ({
-        label: color,
-        chip: color,
-        slot: 'chip',
-        checked: appConfig.ui.colors.primary === color,
-        type: 'checkbox',
-        onSelect: (e) => {
-          e.preventDefault()
-          appConfig.ui.colors.primary = color
-        }
-      }))
-    }, {
-      label: 'Neutral',
-      slot: 'chip',
-      chip: appConfig.ui.colors.neutral === 'neutral' ? 'old-neutral' : appConfig.ui.colors.neutral,
-      content: {
-        align: 'end',
-        collisionPadding: 16
-      },
-      children: neutrals.map(color => ({
-        label: color,
-        chip: color === 'neutral' ? 'old-neutral' : color,
-        slot: 'chip',
-        type: 'checkbox',
-        checked: appConfig.ui.colors.neutral === color,
-        onSelect: (e) => {
-          e.preventDefault()
-          appConfig.ui.colors.neutral = color
-        }
-      }))
-    }]
-  }, {
     label: 'Appearance',
-    icon: 'i-lucide-sun-moon',
-    children: [{
-      label: 'Light',
-      icon: 'i-lucide-sun',
-      type: 'checkbox',
-      checked: colorMode.value === 'light',
-      onSelect(e: Event) {
-        e.preventDefault()
-        colorMode.preference = 'light'
-      }
-    }, {
-      label: 'Dark',
-      icon: 'i-lucide-moon',
-      type: 'checkbox',
-      checked: colorMode.value === 'dark',
-      onUpdateChecked(checked: boolean) {
-        if (checked) {
+    icon: colorMode.value === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun',
+    children: [
+      {
+        label: 'Light Mode',
+        icon: 'i-lucide-sun',
+        type: 'checkbox',
+        checked: colorMode.value === 'light',
+        onSelect(e: Event) {
+          e.preventDefault()
+          colorMode.preference = 'light'
+        }
+      },
+      {
+        label: 'Dark Mode',
+        icon: 'i-lucide-moon',
+        type: 'checkbox',
+        checked: colorMode.value === 'dark',
+        onSelect(e: Event) {
+          e.preventDefault()
           colorMode.preference = 'dark'
         }
       },
-      onSelect(e: Event) {
-        e.preventDefault()
+      {
+        label: 'System Preference',
+        icon: 'i-lucide-laptop',
+        type: 'checkbox',
+        checked: colorMode.preference === 'system',
+        onSelect(e: Event) {
+          e.preventDefault()
+          colorMode.preference = 'system'
+        }
       }
-    }]
+    ]
   }],
-  [{
-    label: 'Templates',
-    icon: 'i-lucide-layout-template',
-    children: [{
-      label: 'Starter',
-      to: 'https://starter-template.nuxt.dev/'
-    }, {
-      label: 'Landing',
-      to: 'https://landing-template.nuxt.dev/'
-    }, {
-      label: 'Docs',
-      to: 'https://docs-template.nuxt.dev/'
-    }, {
-      label: 'SaaS',
-      to: 'https://saas-template.nuxt.dev/'
-    }, {
-      label: 'Dashboard',
-      to: 'https://dashboard-template.nuxt.dev/'
-    }, {
-      label: 'Chat',
-      to: 'https://chat-template.nuxt.dev/',
-      color: 'primary',
-      checked: true,
-      type: 'checkbox'
-    }, {
-      label: 'Portfolio',
-      to: 'https://portfolio-template.nuxt.dev/'
-    }, {
-      label: 'Changelog',
-      to: 'https://changelog-template.nuxt.dev/'
-    }]
-  }],
-  [{
-    label: 'Documentation',
-    icon: 'i-lucide-book-open',
-    to: 'https://ui.nuxt.com/docs/getting-started/installation/nuxt',
-    target: '_blank'
-  }, {
-    label: 'GitHub repository',
-    icon: 'i-simple-icons-github',
-    to: 'https://github.com/nuxt-ui-templates/chat',
-    target: '_blank'
-  }],
+
+  // 5. Sign Out
   [{
     label: 'Log out',
     icon: 'i-lucide-log-out',
+    color: 'error' as const,
     onSelect() {
       clearSession()
     }
@@ -165,13 +111,13 @@ const items = computed<DropdownMenuItem[][]>(() => [
 <template>
   <UDropdownMenu
     :items="items"
-    :content="{ align: 'center', collisionPadding: 12 }"
-    :ui="{ content: collapsed ? 'w-48' : 'w-(--reka-dropdown-menu-trigger-width)' }"
+    :content="{ align: 'end', collisionPadding: 12 }"
+    :ui="{ content: collapsed ? 'w-48' : 'w-56' }"
   >
     <UButton
       v-bind="{
         label: collapsed ? undefined : (user?.name || user?.username || 'Account'),
-        trailingIcon: collapsed ? undefined : 'i-lucide-chevrons-up-down'
+        trailingIcon: collapsed ? undefined : 'i-lucide-chevron-down'
       }"
       :avatar="{
         src: user?.avatar || undefined,
@@ -184,21 +130,9 @@ const items = computed<DropdownMenuItem[][]>(() => [
       :square="collapsed"
       class="data-[state=open]:bg-elevated w-auto lg:w-full px-1.5 lg:px-2.5 shrink-0"
       :ui="{
-        label: 'hidden lg:block truncate',
-        trailingIcon: 'hidden lg:inline-flex text-dimmed'
+        label: 'hidden lg:block truncate max-w-[100px] text-left text-sm font-medium',
+        trailingIcon: 'hidden lg:inline-flex text-muted text-xs'
       }"
     />
-
-    <template #chip-leading="{ item }">
-      <div class="inline-flex items-center justify-center shrink-0 size-5">
-        <span
-          class="rounded-full ring ring-bg bg-(--chip-light) dark:bg-(--chip-dark) size-2"
-          :style="{
-            '--chip-light': `var(--color-${(item as any).chip}-500)`,
-            '--chip-dark': `var(--color-${(item as any).chip}-400)`
-          }"
-        />
-      </div>
-    </template>
   </UDropdownMenu>
 </template>

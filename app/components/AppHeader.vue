@@ -3,41 +3,43 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const { user, loggedIn, isAdmin } = useUserSession()
+const { loggedIn, isAdmin } = useUserSession()
 
-const items = computed(() => [{
-  label: 'Products',
-  to: '/products'
-}, {
-  label: 'AI Chat',
-  to: '/chat'
-}, {
-  label: 'Docs',
-  to: '/docs',
-  active: route.path.startsWith('/docs')
-}, {
-  label: 'Pricing',
-  to: '/pricing'
-}, {
-  label: 'Portfolio',
-  to: '/portfolio'
-}, {
-  label: 'Blog',
-  to: '/blog'
-}, {
-  label: 'Changelog',
-  to: '/changelog'
-}])
+const items = computed(() => [
+  {
+    label: 'Products',
+    to: '/products'
+  },
+  {
+    label: 'AI Chat',
+    to: '/chat'
+  },
+  {
+    label: 'Pricing',
+    to: '/pricing'
+  },
+  {
+    label: 'Docs',
+    to: '/docs',
+    active: route.path.startsWith('/docs')
+  },
+  {
+    label: 'Blog',
+    to: '/blog'
+  },
+  {
+    label: 'Changelog',
+    to: '/changelog'
+  }
+])
 </script>
 
 <template>
   <UHeader>
     <template #left>
-      <NuxtLink to="/">
+      <NuxtLink to="/" class="focus:outline-none">
         <AppLogo class="w-auto h-6 shrink-0" />
       </NuxtLink>
-      <!-- Preserved Template Switcher Menu -->
-      <TemplateMenu class="hidden lg:inline-flex" />
     </template>
 
     <UNavigationMenu
@@ -49,69 +51,52 @@ const items = computed(() => [{
       <UColorModeButton class="shrink-0" />
 
       <ClientOnly>
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Render Auth Buttons for Guest Users -->
+        <div class="flex items-center gap-2">
+          <!-- Guest State: Clean Sign In / Sign Up -->
           <template v-if="!loggedIn">
-            <UButton
-              icon="i-lucide-log-in"
-              color="neutral"
-              variant="ghost"
-              to="/login"
-              class="lg:hidden shrink-0"
-              aria-label="Sign in"
-            />
             <UButton
               label="Sign in"
               color="neutral"
-              variant="outline"
+              variant="ghost"
               to="/login"
-              class="hidden lg:inline-flex shrink-0"
+              class="shrink-0 text-sm"
             />
             <UButton
-              label="Sign up"
-              color="neutral"
-              trailing-icon="i-lucide-arrow-right"
-              class="hidden lg:inline-flex shrink-0"
+              label="Get Started"
+              color="primary"
               to="/signup"
+              class="hidden sm:inline-flex shrink-0 text-sm"
             />
           </template>
 
-          <!-- Render Account Navigation for Authenticated Users -->
+          <!-- Authenticated State: Unified Profile Dropdown (Contains Dashboard, Admin, Profile & Logout) -->
           <template v-else>
+            <!-- Direct shortcut to dashboard on desktop -->
             <UButton
-              v-if="isAdmin"
-              label="Admin"
-              icon="i-lucide-shield-alert"
-              color="primary"
-              variant="subtle"
-              size="sm"
-              to="/admin"
-              class="hidden lg:inline-flex shrink-0"
-            />
-
-            <!-- Desktop-only full Dashboard button -->
-            <UButton
+              v-if="!isAdmin"
               label="Dashboard"
               icon="i-lucide-layout-dashboard"
               color="neutral"
               variant="outline"
               size="sm"
               to="/dashboard"
-              class="hidden lg:inline-flex shrink-0"
+              class="hidden sm:inline-flex shrink-0"
             />
 
-            <!-- Mobile & Tablet Icon-only Dashboard button -->
+            <!-- Direct shortcut to admin for administrators -->
             <UButton
-              icon="i-lucide-layout-dashboard"
-              color="neutral"
-              variant="ghost"
-              to="/dashboard"
-              class="lg:hidden shrink-0"
-              aria-label="Dashboard"
+              v-else
+              label="Admin Panel"
+              icon="i-lucide-shield-alert"
+              color="primary"
+              variant="subtle"
+              size="sm"
+              to="/admin"
+              class="hidden sm:inline-flex shrink-0"
             />
 
-            <!-- Auto-width on mobile/tablet, fixed width only on desktop -->
-            <UserMenu class="w-auto lg:w-44 shrink-0" />
+            <!-- Single Consolidated User Menu -->
+            <UserMenu class="w-auto shrink-0" />
           </template>
         </div>
 
@@ -121,6 +106,7 @@ const items = computed(() => [{
       </ClientOnly>
     </template>
 
+    <!-- Mobile Hamburger Drawer -->
     <template #body>
       <UNavigationMenu
         :items="items"
@@ -128,22 +114,22 @@ const items = computed(() => [{
         class="-mx-2.5"
       />
 
-      <USeparator class="my-6" />
+      <USeparator class="my-5" />
 
       <ClientOnly>
-        <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-2.5">
           <!-- Mobile Drawer: Guest State -->
           <template v-if="!loggedIn">
             <UButton
               label="Sign in"
               color="neutral"
-              variant="subtle"
+              variant="outline"
               to="/login"
               block
             />
             <UButton
-              label="Sign up"
-              color="neutral"
+              label="Get Started"
+              color="primary"
               to="/signup"
               block
             />
@@ -161,11 +147,27 @@ const items = computed(() => [{
               block
             />
             <UButton
-              label="Go to Dashboard"
+              label="Dashboard"
               icon="i-lucide-layout-dashboard"
               color="neutral"
               variant="outline"
               to="/dashboard"
+              block
+            />
+            <UButton
+              label="My Orders"
+              icon="i-lucide-shopping-bag"
+              color="neutral"
+              variant="ghost"
+              to="/dashboard/orders"
+              block
+            />
+            <UButton
+              label="Settings & Profile"
+              icon="i-lucide-settings"
+              color="neutral"
+              variant="ghost"
+              to="/dashboard/settings"
               block
             />
           </template>
@@ -173,8 +175,7 @@ const items = computed(() => [{
 
         <template #fallback>
           <div class="flex flex-col gap-3">
-            <div class="h-8 w-full bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
-            <div class="h-8 w-full bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
+            <div class="h-9 w-full bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
           </div>
         </template>
       </ClientOnly>
