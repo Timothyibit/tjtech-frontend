@@ -18,7 +18,10 @@ const page = computed(() => {
 });
 
 // 3. Derived metadata using the 'page' variable
-const title = computed(() => page.value?.seo?.title || page.value?.title);
+const title = computed(() => {
+  const t = page.value?.seo?.title || page.value?.title || ''
+  return t.replace(/\[([^\]]+)\]\{[^}]+\}/g, '$1')
+})
 const description = computed(
   () => page.value?.seo?.description || page.value?.description
 );

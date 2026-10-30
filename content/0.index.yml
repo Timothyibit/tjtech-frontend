@@ -2,7 +2,7 @@ title: Scale Your Enterprise with [T-J Technologies]{class="text-primary"}
 description: High-performance decoupled web applications, NVIDIA-certified RAG AI customer agents, continental EdTech systems, and cloud infrastructure engineered for longevity. Built for you.
 seo:
   title: T-J Technologies Limited - Enterprise Software, RAG AI & Cloud Infrastructure
-  description: T-J Technologies Limited (RC: 9232247) delivers production-grade Vue.js frontends, Laravel APIs, RAG AI agents, and secure cloud infrastructure.
+  description: T-J Technologies Limited delivers production-grade Vue.js frontends, Laravel APIs, RAG AI agents, and secure cloud infrastructure. Built for you.
 navigation: false
 hero:
   links:
@@ -65,8 +65,8 @@ features:
     - title: Strict Role-Based Access (RBAC)
       description: Database-enforced multi-tiered separation of concerns between Super Admins, Managers, Support Agents, and Customers.
       icon: i-lucide-users
-    - title: Fully Incorporated & Certified
-      description: Officially incorporated under CAMA 2020 with the Corporate Affairs Commission (RC: 9232247), Federal Capital Territory - Abuja, Nigeria.
+    - title: Enterprise Grade & Certified
+      description: Built to rigorous industry standards with battle-tested security, robust automated testing, and guaranteed uptime.
       icon: i-lucide-badge-check
 testimonials:
   headline: Trusted by Partners & Enterprises

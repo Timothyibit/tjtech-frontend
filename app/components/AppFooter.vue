@@ -107,7 +107,7 @@ function onSubmit() {
 
     <template #left>
       <p class="text-muted text-sm">
-        T-J Technologies Limited (RC: 9232247) • Federal Capital Territory - Abuja, Nigeria • BUILT FOR YOU • © {{ new Date().getFullYear() }}
+        T-J Technologies Limited • Built For You • © {{ new Date().getFullYear() }}
       </p>
     </template>
 
