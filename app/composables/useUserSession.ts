@@ -5,8 +5,10 @@ export function useUserSession() {
   const config = useRuntimeConfig()
   
   // Single standard persistent cookie for the bearer token
-  const token = useCookie('auth_token', { 
+  // Use path: '/' so the cookie is visible across all routes and subdomains
+  const token = useCookie<string | null>('auth_token', { 
     maxAge: 60 * 60 * 24 * 7,
+    path: '/',
     sameSite: 'lax',
     secure: true
   })
@@ -42,13 +44,29 @@ export function useUserSession() {
     return user.value.permission_list.includes(permissionName)
   }
 
+  // Helper to read current token from either cookie or localStorage fallback
+  const getStoredToken = (): string | null => {
+    if (token.value) return token.value
+    if (import.meta.client) {
+      try {
+        const local = localStorage.getItem('tjtech_auth_token')
+        if (local) {
+          token.value = local
+          return local
+        }
+      } catch (e) {}
+    }
+    return null
+  }
+
   // Fetch the full user profile from the backend
   async function fetchUser() {
     if (user.value) {
       return user.value
     }
 
-    if (!token.value) {
+    const activeToken = getStoredToken()
+    if (!activeToken) {
       return null
     }
 
@@ -56,7 +74,7 @@ export function useUserSession() {
       const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
         headers: { 
           Accept: 'application/json',
-          Authorization: `Bearer ${token.value}`
+          Authorization: `Bearer ${activeToken}`
         },
         credentials: 'include' 
       })
@@ -70,6 +88,9 @@ export function useUserSession() {
       const status = error.response?.status || error.statusCode
       if (status === 401) {
         token.value = null
+        if (import.meta.client) {
+          try { localStorage.removeItem('tjtech_auth_token') } catch (e) {}
+        }
         user.value = null
       }
       return null
@@ -86,6 +107,9 @@ export function useUserSession() {
     
     const authToken = response.token || response.access_token
     token.value = authToken
+    if (import.meta.client && authToken) {
+      try { localStorage.setItem('tjtech_auth_token', authToken) } catch (e) {}
+    }
     user.value = response.user
     
     return response.user
@@ -101,6 +125,9 @@ export function useUserSession() {
     
     const authToken = response.token || response.access_token
     token.value = authToken
+    if (import.meta.client && authToken) {
+      try { localStorage.setItem('tjtech_auth_token', authToken) } catch (e) {}
+    }
     user.value = response.user
     
     return response.user
@@ -108,19 +135,23 @@ export function useUserSession() {
 
   // Unified logout action
   async function clearSession() {
+    const activeToken = getStoredToken()
     try {
-      if (token.value) {
+      if (activeToken) {
         await $fetch(`${config.public.apiBaseUrl}/logout`, {
           method: 'POST',
           headers: { 
             Accept: 'application/json',
-            Authorization: `Bearer ${token.value}` 
+            Authorization: `Bearer ${activeToken}` 
           },
           credentials: 'include'
         }).catch(() => {}) 
       }
     } finally {
       token.value = null
+      if (import.meta.client) {
+        try { localStorage.removeItem('tjtech_auth_token') } catch (e) {}
+      }
       user.value = null
       await navigateTo('/login')
     }

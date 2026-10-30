@@ -3,8 +3,8 @@ import { useUserSession } from '#imports'
 export default defineNuxtPlugin(async () => {
   const { user, loggedIn, fetchUser, clearSession: clear } = useUserSession()
 
-  // 1. INITIAL LOAD CHECK 
-  if (!loggedIn.value || !user.value) {
+  // 1. INITIAL LOAD CHECK: Only fetch once if token exists and user is not hydrated
+  if (loggedIn.value && !user.value) {
     await fetchUser()
   }
 
@@ -17,9 +17,15 @@ export default defineNuxtPlugin(async () => {
     const headers = { ...options.headers }
     headers['Accept'] = 'application/json'
 
-    const authToken = useCookie('auth_token')
-    if (authToken.value && !headers['Authorization'] && !headers['authorization']) {
-      headers['Authorization'] = `Bearer ${authToken.value}`
+    // Read token from cookie or localStorage fallback
+    const authToken = useCookie('auth_token', { path: '/' })
+    let tokenValue = authToken.value
+    if (!tokenValue && typeof window !== 'undefined') {
+      try { tokenValue = localStorage.getItem('tjtech_auth_token') } catch (e) {}
+    }
+
+    if (tokenValue && !headers['Authorization'] && !headers['authorization']) {
+      headers['Authorization'] = `Bearer ${tokenValue}`
     }
 
     const xsrfToken = useCookie('XSRF-TOKEN')
@@ -33,17 +39,22 @@ export default defineNuxtPlugin(async () => {
       return await originalFetch(request, options)
     } catch (error: any) {
       const status = error.response?.status || error.statusCode
-      const isAuthRoute = window.location.pathname.startsWith('/login') || window.location.pathname.startsWith('/signup') || window.location.pathname.startsWith('/auth')
+      const isAuthRoute = typeof window !== 'undefined' && (
+        window.location.pathname.startsWith('/login') || 
+        window.location.pathname.startsWith('/signup') || 
+        window.location.pathname.startsWith('/auth')
+      )
       
       // Only wipe session if the server explicitly rejected the bearer token (401) on a protected page
-      if (status === 401 && !isAuthRoute && authToken.value) {
-        // If the error message is just an unverified email (409 or specific message), do not kill the token
+      if (status === 401 && !isAuthRoute && tokenValue) {
         const msg = error.response?._data?.message || ''
         if (!msg.toLowerCase().includes('email') && !msg.toLowerCase().includes('verify')) {
-          console.warn('Session expired. Wiping frontend state and redirecting...')
+          console.warn('Session token rejected by backend. Clearing session...')
           authToken.value = null
+          if (typeof window !== 'undefined') {
+            try { localStorage.removeItem('tjtech_auth_token') } catch (e) {}
+          }
           await clear()
-          window.location.href = '/login?error=session_expired'
         }
       }
       
