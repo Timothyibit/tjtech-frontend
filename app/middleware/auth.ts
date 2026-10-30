@@ -2,10 +2,16 @@ import { defineNuxtRouteMiddleware, navigateTo } from '#imports'
 import { useUserSession } from '../composables/useUserSession'
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
+  // During SSR initial HTML render, allow client hydration to evaluate auth
+  // This prevents premature server-side 302 redirects when localStorage or client cookies hydrate
+  if (import.meta.server) {
+    return
+  }
+
   const { loggedIn, isAdmin, user, fetchUser, token } = useUserSession()
 
-  // 1. If we have a token but no user profile yet, hydrate the user profile
-  if (token.value && !user.value) {
+  // 1. If a token exists in cookie or localStorage, hydrate the user profile
+  if (!user.value) {
     await fetchUser()
   }
 
@@ -15,14 +21,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   }
 
   // 3. Admin Authorization
-  if (to.path.startsWith('/admin')) {
-    // If user profile is not loaded yet, fetch it to check admin role
-    if (!user.value) {
-      await fetchUser()
-    }
-    
-    if (!isAdmin.value) {
-      return navigateTo('/dashboard')
-    }
+  if (to.path.startsWith('/admin') && !isAdmin.value) {
+    return navigateTo('/dashboard')
   }
 })
