@@ -32,15 +32,19 @@ export default defineNuxtPlugin(async () => {
     try {
       return await originalFetch(request, options)
     } catch (error: any) {
-      if (error.response && (error.response.status === 401 || error.response.status === 419)) {
-        console.warn('Session expired. Wiping frontend state and redirecting...')
-        
-        // Wipe the stale auth_token cookie from the browser natively
-        if (authToken.value) {
+      const status = error.response?.status || error.statusCode
+      const isAuthRoute = window.location.pathname.startsWith('/login') || window.location.pathname.startsWith('/signup') || window.location.pathname.startsWith('/auth')
+      
+      // Only wipe session if the server explicitly rejected the bearer token (401) on a protected page
+      if (status === 401 && !isAuthRoute && authToken.value) {
+        // If the error message is just an unverified email (409 or specific message), do not kill the token
+        const msg = error.response?._data?.message || ''
+        if (!msg.toLowerCase().includes('email') && !msg.toLowerCase().includes('verify')) {
+          console.warn('Session expired. Wiping frontend state and redirecting...')
           authToken.value = null
+          await clear()
+          window.location.href = '/login?error=session_expired'
         }
-        await clear()
-        window.location.href = '/login'
       }
       
       throw error
