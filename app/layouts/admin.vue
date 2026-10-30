@@ -3,11 +3,6 @@ import type { NavigationMenuItem } from "@nuxt/ui";
 import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 
-definePageMeta({
-  layout: 'admin',
-  middleware: ['auth', 'admin']
-});
-
 const route = useRoute();
 const toast = useToast();
 const open = ref(false);

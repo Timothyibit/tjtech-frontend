@@ -4,34 +4,37 @@ import { useRuntimeConfig, navigateTo, useState, useCookie } from '#imports'
 export function useUserSession() {
   const config = useRuntimeConfig()
   
-  // Token is used primarily for standard email/pass login
+  // Single standard persistent cookie for the bearer token
   const token = useCookie('auth_token', { 
     maxAge: 60 * 60 * 24 * 7,
     sameSite: 'lax',
     secure: true
   })
   
-  // Single shared reactive state key across the entire application
+  // Single shared reactive user state across the entire Nuxt tree
   const user = useState<Record<string, any> | null>('auth_user', () => null)
   
-  // If user state is set OR token cookie is present, consider logged in
+  // Reliable authentication state: logged in if user exists OR token is present
   const loggedIn = computed(() => !!user.value || !!token.value)
   
-  // Dynamically checks the Spatie roles array instead of a hardcoded string
+  // Standardized admin role check
   const isAdmin = computed(() => {
     if (!user.value) return false
     
+    // Check direct role property
+    if (user.value.role === 'admin') return true
+    
+    // Check Spatie roles array
     if (Array.isArray(user.value.roles)) {
-      return user.value.roles.some((r: any) => r.name === 'admin' || (typeof r === 'string' && r === 'admin'))
+      return user.value.roles.some((r: any) => 
+        r === 'admin' || r?.name === 'admin'
+      )
     }
     
-    // Fallback for standard login if Spatie array isn't loaded
-    return user.value.role === 'admin'
+    return false
   })
 
-  /**
-   * Evaluates if the authenticated user holds a specific permission string via Spatie.
-   */
+  // Permission check
   const can = (permissionName: string): boolean => {
     if (!user.value || !Array.isArray(user.value.permission_list)) {
       return false
@@ -39,8 +42,8 @@ export function useUserSession() {
     return user.value.permission_list.includes(permissionName)
   }
 
+  // Fetch the full user profile from the backend
   async function fetchUser() {
-    // 1. THE CIRCUIT BREAKER: If we already have the user, stop here!
     if (user.value) {
       return user.value
     }
@@ -50,20 +53,22 @@ export function useUserSession() {
     }
 
     try {
-      const options: any = {
+      const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
         headers: { 
           Accept: 'application/json',
           Authorization: `Bearer ${token.value}`
         },
         credentials: 'include' 
-      }
+      })
 
-      // 2. Fetch it from Laravel and cache it
-      const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, options)
-      user.value = data
-      return data
+      if (data && (data.id || data.email)) {
+        user.value = data
+        return data
+      }
+      return null
     } catch (error: any) {
-      if (error.response?.status === 401 || error.statusCode === 401) {
+      const status = error.response?.status || error.statusCode
+      if (status === 401) {
         token.value = null
         user.value = null
       }
@@ -71,23 +76,53 @@ export function useUserSession() {
     }
   }
 
+  // Unified login action
+  async function login(credentials: object) {
+    const response: any = await $fetch(`${config.public.apiBaseUrl}/login`, {
+      method: 'POST',
+      body: credentials,
+      headers: { Accept: 'application/json' }
+    })
+    
+    const authToken = response.token || response.access_token
+    token.value = authToken
+    user.value = response.user
+    
+    return response.user
+  }
+
+  // Unified register action
+  async function register(credentials: object) {
+    const response: any = await $fetch(`${config.public.apiBaseUrl}/register`, {
+      method: 'POST',
+      body: credentials,
+      headers: { Accept: 'application/json' }
+    })
+    
+    const authToken = response.token || response.access_token
+    token.value = authToken
+    user.value = response.user
+    
+    return response.user
+  }
+
+  // Unified logout action
   async function clearSession() {
     try {
-      const options: any = {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        credentials: 'include' // Ensures OAuth sessions are destroyed on the backend
-      }
-      
       if (token.value) {
-        options.headers.Authorization = `Bearer ${token.value}`
+        await $fetch(`${config.public.apiBaseUrl}/logout`, {
+          method: 'POST',
+          headers: { 
+            Accept: 'application/json',
+            Authorization: `Bearer ${token.value}` 
+          },
+          credentials: 'include'
+        }).catch(() => {}) 
       }
-      
-      await $fetch(`${config.public.apiBaseUrl}/logout`, options).catch(() => {}) 
     } finally {
       token.value = null
       user.value = null
-      navigateTo('/login')
+      await navigateTo('/login')
     }
   }
 
@@ -98,6 +133,8 @@ export function useUserSession() {
     isAdmin,
     can,
     fetchUser, 
+    login,
+    register,
     clearSession 
   }
 }
