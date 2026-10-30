@@ -2,13 +2,24 @@
 import { onMounted } from 'vue'
 
 const router = useRouter()
+const route = useRoute()
 const config = useRuntimeConfig()
-const token = useCookie('auth_token')
 
-const { fetchUser } = useUserSession()
+const { fetchUser, getStoredToken } = useUserSession()
 
 onMounted(async () => {
   try {
+    // 1. If backend passed bearer token in URL query (?token=...), persist it to cookie and localStorage
+    const queryToken = route.query.token as string | undefined
+    if (queryToken) {
+      const cookie = useCookie('auth_token', { path: '/', maxAge: 60 * 60 * 24 * 7, secure: true, sameSite: 'lax' })
+      cookie.value = queryToken
+      try {
+        localStorage.setItem('tjtech_auth_token', queryToken)
+      } catch (e) {}
+    }
+
+    // 2. Hydrate user profile from backend
     const profile = await fetchUser()
     if (!profile) throw new Error('No profile returned')
     

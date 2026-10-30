@@ -41,13 +41,25 @@ const providers = [{
   label: 'Google',
   icon: 'i-simple-icons-google',
   onClick: () => {
-    window.location.href = `${config.public.apiBaseUrl}/auth/google`
+    // Escape iframe if inside preview or open directly
+    const targetUrl = `${config.public.apiBaseUrl}/auth/google`
+    if (window.top && window.top !== window) {
+      window.top.location.href = targetUrl
+    } else {
+      window.location.href = targetUrl
+    }
   }
 }, {
   label: 'GitHub',
   icon: 'i-simple-icons-github',
   onClick: () => {
-    window.location.href = `${config.public.apiBaseUrl}/auth/github`
+    // Escape iframe if inside preview or open directly
+    const targetUrl = `${config.public.apiBaseUrl}/auth/github`
+    if (window.top && window.top !== window) {
+      window.top.location.href = targetUrl
+    } else {
+      window.location.href = targetUrl
+    }
   }
 }]
 
