@@ -1,17 +1,17 @@
-title: Technological Solutions [Built For You]{class="text-primary"}
-description: T-J Technologies Limited (RC: 9232247) is a diversified technology conglomerate bridging the gap between advanced technology and human needs through strategic engineering, AI advisory, and sustainable infrastructure.
+title: Scale Your Enterprise with [T-J Technologies]{class="text-primary"}
+description: High-performance decoupled web applications, NVIDIA-certified RAG AI customer agents, continental EdTech systems, and cloud infrastructure engineered for longevity. Built for you.
 seo:
-  title: T-J Technologies Limited - Built For You
-  description: Enterprise software architecture, NVIDIA-certified RAG AI implementations, PropTech solutions, and digital capacity building across Africa and globally.
+  title: T-J Technologies Limited - Enterprise Software, RAG AI & Cloud Infrastructure
+  description: T-J Technologies Limited (RC: 9232247) delivers production-grade Vue.js frontends, Laravel APIs, RAG AI agents, and secure cloud infrastructure.
 navigation: false
 hero:
   links:
-    - label: Explore Store & Solutions
-      icon: i-lucide-shopping-bag
+    - label: Explore Products & Pricing
+      icon: i-lucide-arrow-right
       trailing: true
-      to: /products
+      to: /pricing
       size: xl
-    - label: Chat with AI Assistant
+    - label: Chat with AI Support
       icon: i-lucide-bot
       size: xl
       color: neutral
@@ -32,8 +32,8 @@ sections:
       - name: Cloud Infrastructure & Security
         description: Certified cloud computing (Huawei HCIA) and Microsoft security frameworks ensuring 99.99% uptime and zero-vulnerability deployments.
         icon: i-lucide-shield-check
-  - title: Multi-Sector Conglomerate Infrastructure
-    description: Operating across diverse technological landscapes—from continental education systems to modern real estate logistics and supply chain procurement.
+  - title: Built for High-Impact Enterprises
+    description: Everything you need to launch, scale, and automate your operations. From customer-facing marketing portals to multi-gateway payment ledgers, ship faster with production-ready patterns.
     orientation: horizontal
     reverse: true
     features:
@@ -43,12 +43,12 @@ sections:
       - name: PropTech & Smart Real Estate
         description: Advanced Laravel-based platforms powering digital property management, smart-home integration, and real estate logistics.
         icon: i-lucide-building-2
-      - name: Global Scale, Local Touch
-        description: Multi-currency commerce in USD and NGN with localized, high-speed payment processing via Paystack, Flutterwave, and Squad.
+      - name: Multi-Gateway Pan-African Commerce
+        description: Multi-currency checkout in USD and NGN with high-speed automated processing via Paystack, Flutterwave, and Squad.
         icon: i-lucide-globe
 features:
-  title: Engineered for Longevity & Scalability
-  description: Every solution built by T-J Technologies adheres to strict enterprise standards, modular service classes, and cloud-native resilience.
+  title: Everything You Need to Scale
+  description: Stop rebuilding infrastructure from scratch. Focus on your unique business goals while T-J Technologies handles the architectural foundations with battle-tested patterns.
   items:
     - title: Unique & Lasting Solutions
       description: Tailored architecture engineered from first principles to solve exact business bottlenecks without technical debt.
@@ -69,9 +69,9 @@ features:
       description: Officially incorporated under CAMA 2020 with the Corporate Affairs Commission (RC: 9232247), Federal Capital Territory - Abuja, Nigeria.
       icon: i-lucide-badge-check
 testimonials:
-  headline: Trusted Excellence
-  title: Delivering High-Impact Engineering
-  description: How T-J Technologies bridges technical complexity with business outcomes across Africa and international markets.
+  headline: Trusted by Partners & Enterprises
+  title: Delivering High-Impact Engineering Globally
+  description: See how corporate clients, founders, and educational institutions leverage T-J Technologies to build and scale with confidence.
   items:
     - quote: T-J Technologies brought architectural clarity to our LMS infrastructure. Their mastery of decoupled frontends and high-throughput APIs allowed us to scale without performance hiccups.
       user:
@@ -80,7 +80,7 @@ testimonials:
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=1
     - quote: The RAG customer support agent developed for our platform cut query response times to zero while strictly keeping our core financial database firewalled. Remarkable engineering.
       user:
         name: Enterprise FinTech Client
@@ -88,7 +88,7 @@ testimonials:
         to: https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=7
     - quote: From system design to production deployment, Timothy and T-J Technologies deliver world-class code with zero fluff. Every deadline was beaten, and the system runs effortlessly.
       user:
         name: Real Estate Logistics Firm
@@ -96,7 +96,7 @@ testimonials:
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=3
     - quote: The digital skills modules and Cloudflare R2 video delivery system are lightning fast. Our students across Nigeria and Ghana stream technical lectures with zero buffering.
       user:
         name: Dr. Aisha Bello
@@ -104,7 +104,7 @@ testimonials:
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=5
     - quote: TrendNarra needed a high-performance content hub capable of handling sudden traffic spikes during major tech breaking news. T-J Technologies engineered exactly that.
       user:
         name: Michael Okonjo
@@ -112,7 +112,7 @@ testimonials:
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=8
     - quote: Bank-grade security and zero technical debt. Timothy structured our Laravel API and Sanctum authentication to pass our corporate compliance audit on day one.
       user:
         name: David Adeyemi
@@ -120,7 +120,7 @@ testimonials:
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=9
     - quote: Integrating Paystack, Flutterwave, and Squad into a single automated payment ledger with background invoice generation saved our accounting team 20 hours a week.
       user:
         name: Sarah Mensah
@@ -128,7 +128,7 @@ testimonials:
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=10
     - quote: Professionalism from consultation to deployment. T-J Technologies is our go-to engineering partner for custom system design and hardware procurement.
       user:
         name: Emmanuel Chinedu
@@ -136,10 +136,42 @@ testimonials:
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
-          src: https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=120
+          src: https://i.pravatar.cc/120?img=11
+    - quote: The Nuxt 4 architecture and clean API contracts made onboarding our internal development team effortless. We were shipping new features in days.
+      user:
+        name: Marcus Adebayo
+        description: VP of Engineering
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://i.pravatar.cc/120?img=12
+    - quote: Their technical advisory sprint saved us months of wasted R&D. The architecture report clearly pinpointed our database bottlenecks and security holes.
+      user:
+        name: Rachel Zimmerman
+        description: Operations Director
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://i.pravatar.cc/120?img=14
+    - quote: Exceptional execution speed and deep cloud knowledge. The deployment pipelines on Vercel and Render run seamlessly with zero downtime.
+      user:
+        name: Thomas Weber
+        description: Infrastructure Lead
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://i.pravatar.cc/120?img=13
+    - quote: Having a dedicated RAG agent trained strictly on our product docs reduced our level-1 customer support tickets by over 60% within the first month.
+      user:
+        name: Sophia Martinez
+        description: Head of Customer Experience
+        to: https://github.com/Timothyibit
+        target: _blank
+        avatar:
+          src: https://i.pravatar.cc/120?img=15
 cta:
   title: Ready to Build Something Extraordinary?
-  description: Partner with T-J Technologies Limited for software advisory, enterprise full-stack development, or explore our digital products.
+  description: Partner with T-J Technologies Limited for software advisory, enterprise full-stack engineering, or explore our digital products.
   links:
     - label: View Solutions & Pricing
       to: /pricing
