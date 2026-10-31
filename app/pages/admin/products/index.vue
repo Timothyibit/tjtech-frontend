@@ -222,6 +222,10 @@ const formatPrice = (price: number, currency: string) => {
   <UDashboardPanel grow>
     
     <UDashboardNavbar badge="Products">
+      <template #leading>
+        <UDashboardSidebarCollapse />
+      </template>
+
       <template #title>
         <span class="sm:hidden">Catalog</span>
         <span class="hidden sm:inline">Product Catalog</span>
