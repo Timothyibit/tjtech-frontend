@@ -9,6 +9,9 @@ defineProps<{
 const colorMode = useColorMode()
 const { user, isAdmin, clearSession } = useUserSession()
 
+const userName = computed(() => user.value?.name || user.value?.username || 'User')
+const userAvatarUrl = computed(() => user.value?.avatar || null)
+
 const items = computed<DropdownMenuItem[][]>(() => {
   if (!user.value) {
     return [[{ label: 'Loading...', type: 'label' }]]
@@ -18,10 +21,10 @@ const items = computed<DropdownMenuItem[][]>(() => {
     [
       {
         type: 'label',
-        label: user.value.name || user.value.username || 'My Account',
+        label: userName.value,
         avatar: {
-          src: user.value.avatar || undefined,
-          alt: user.value.name || 'User'
+          src: userAvatarUrl.value || undefined,
+          alt: userName.value
         }
       }
     ],
@@ -38,8 +41,8 @@ const items = computed<DropdownMenuItem[][]>(() => {
         to: '/dashboard/orders'
       },
       {
-        label: 'Settings',
-        icon: 'i-lucide-settings',
+        label: 'Edit Profile & Avatar',
+        icon: 'i-lucide-user-pen',
         to: '/dashboard/settings'
       }
     ],
@@ -103,22 +106,25 @@ const items = computed<DropdownMenuItem[][]>(() => {
     }"
   >
     <UButton
-      v-bind="{
-        label: collapsed ? undefined : (user?.name || user?.username || 'User'),
-        trailingIcon: collapsed ? undefined : 'i-lucide-chevrons-up-down'
-      }"
-      :avatar="{
-        src: user?.avatar || undefined,
-        alt: user?.name || user?.username || 'User'
-      }"
       color="neutral"
       variant="ghost"
       block
       :square="collapsed"
-      class="data-[state=open]:bg-elevated"
-      :ui="{
-        trailingIcon: 'text-dimmed'
-      }"
-    />
+      class="data-[state=open]:bg-elevated flex items-center gap-2"
+    >
+      <UserAvatar
+        :src="userAvatarUrl"
+        :name="userName"
+        size="sm"
+      />
+      <span v-if="!collapsed" class="truncate text-left text-sm font-medium">
+        {{ userName }}
+      </span>
+      <UIcon
+        v-if="!collapsed"
+        name="i-lucide-chevrons-up-down"
+        class="text-dimmed ms-auto text-xs"
+      />
+    </UButton>
   </UDropdownMenu>
 </template>

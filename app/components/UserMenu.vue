@@ -9,25 +9,17 @@ defineProps<{
 const colorMode = useColorMode()
 const { user, isAdmin, clearSession } = useUserSession()
 
-// Extracts initials from the user's name (e.g., "John Doe" -> "JD", "Timothy" -> "TI")
-const userInitials = computed(() => {
-  const name = user.value?.name || user.value?.username || 'U'
-  const parts = name.trim().split(' ')
-  if (parts.length > 1) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-  }
-  return name.substring(0, 2).toUpperCase()
-})
+const userName = computed(() => user.value?.name || user.value?.username || 'User')
+const userAvatarUrl = computed(() => user.value?.avatar || null)
 
 const items = computed<DropdownMenuItem[][]>(() => [
-  // 1. User Identity Header
+  // 1. User Identity Header with Profile Details
   [{
     type: 'label',
-    label: user.value?.name || user.value?.username || 'My Account',
+    label: userName.value,
     avatar: {
-      src: user.value?.avatar || undefined,
-      alt: user.value?.name || user.value?.username || 'User',
-      text: !user.value?.avatar ? userInitials.value : undefined
+      src: userAvatarUrl.value || undefined,
+      alt: userName.value
     }
   }],
 
@@ -44,8 +36,8 @@ const items = computed<DropdownMenuItem[][]>(() => [
       to: '/dashboard/orders'
     },
     {
-      label: 'Profile & Settings',
-      icon: 'i-lucide-settings',
+      label: 'Edit Profile & Avatar',
+      icon: 'i-lucide-user-pen',
       to: '/dashboard/settings'
     }
   ],
@@ -115,24 +107,28 @@ const items = computed<DropdownMenuItem[][]>(() => [
     :ui="{ content: collapsed ? 'w-48' : 'w-56' }"
   >
     <UButton
-      v-bind="{
-        label: collapsed ? undefined : (user?.name || user?.username || 'Account'),
-        trailingIcon: collapsed ? undefined : 'i-lucide-chevron-down'
-      }"
-      :avatar="{
-        src: user?.avatar || undefined,
-        alt: user?.name || user?.username || 'User',
-        text: !user?.avatar ? userInitials : undefined
-      }"
       color="neutral"
       variant="ghost"
       block
       :square="collapsed"
-      class="data-[state=open]:bg-elevated w-auto lg:w-full px-1.5 lg:px-2.5 shrink-0"
-      :ui="{
-        label: 'hidden lg:block truncate max-w-[100px] text-left text-sm font-medium',
-        trailingIcon: 'hidden lg:inline-flex text-muted text-xs'
-      }"
-    />
+      class="data-[state=open]:bg-elevated w-auto lg:w-full px-1.5 lg:px-2.5 shrink-0 flex items-center gap-2"
+    >
+      <!-- Real OAuth Avatar (Google/GitHub/Uploaded) with Fancy Initials/Digits Fallback -->
+      <UserAvatar
+        :src="userAvatarUrl"
+        :name="userName"
+        size="sm"
+      />
+
+      <span v-if="!collapsed" class="hidden lg:block truncate max-w-[100px] text-left text-sm font-medium">
+        {{ userName }}
+      </span>
+
+      <UIcon
+        v-if="!collapsed"
+        name="i-lucide-chevron-down"
+        class="hidden lg:inline-flex text-muted text-xs shrink-0"
+      />
+    </UButton>
   </UDropdownMenu>
 </template>
