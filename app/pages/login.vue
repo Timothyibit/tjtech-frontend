@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { useRouter } from 'vue-router'
-import { ref } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 
 definePageMeta({
   layout: 'auth'
 })
 
 useSeoMeta({
-  title: 'Login',
-  description: 'Login to your account to continue'
+  title: 'Sign in to your account',
+  description: 'Enter your credentials to access your account.'
 })
 
 const toast = useToast()
 const router = useRouter()
-const { login } = useAuth()
+const { login, setUser, token: authToken } = useUserSession()
 const isLoading = ref(false)
 
 const fields = [{
@@ -37,30 +36,81 @@ const fields = [{
 
 const config = useRuntimeConfig()
 
+// Open clean OAuth popup flow complying with cross-origin iframe security
+const openOAuthPopup = (provider: 'google' | 'github') => {
+  const url = `${config.public.apiBaseUrl}/auth/${provider}`
+  const width = 600
+  const height = 700
+  const left = window.screenX + (window.outerWidth - width) / 2
+  const top = window.screenY + (window.outerHeight - height) / 2
+
+  const popup = window.open(
+    url,
+    `${provider}_oauth_popup`,
+    `width=${width},height=${height},left=${left},top=${top},toolbar=0,scrollbars=1,status=1,resizable=1`
+  )
+
+  if (!popup) {
+    // If popup blocker triggers, fallback to direct top-level navigation
+    window.open(url, '_blank')
+  }
+}
+
+// Listen for postMessage handshake from the popup window
+const handleOAuthMessage = (event: MessageEvent) => {
+  if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+    const { token, user } = event.data
+    if (token) {
+      authToken.value = token
+      try {
+        localStorage.setItem('tjtech_auth_token', token)
+      } catch (e) {}
+    }
+    if (user) {
+      setUser(user)
+    }
+
+    toast.add({
+      title: 'Success',
+      description: `Welcome back, ${user?.name || 'User'}!`,
+      color: 'success'
+    })
+
+    const hasAdminRole = user && (
+      user.role === 'admin' ||
+      (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
+    )
+
+    if (hasAdminRole) {
+      router.push('/admin')
+    } else {
+      router.push('/dashboard')
+    }
+  } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
+    toast.add({
+      title: 'Authentication Failed',
+      description: event.data.error || 'Could not authenticate with provider.',
+      color: 'error'
+    })
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('message', handleOAuthMessage)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('message', handleOAuthMessage)
+})
+
 const providers = [{
   label: 'Google',
   icon: 'i-simple-icons-google',
-  onClick: () => {
-    // Escape iframe if inside preview or open directly
-    const targetUrl = `${config.public.apiBaseUrl}/auth/google`
-    if (window.top && window.top !== window) {
-      window.top.location.href = targetUrl
-    } else {
-      window.location.href = targetUrl
-    }
-  }
+  onClick: () => openOAuthPopup('google')
 }, {
   label: 'GitHub',
   icon: 'i-simple-icons-github',
-  onClick: () => {
-    // Escape iframe if inside preview or open directly
-    const targetUrl = `${config.public.apiBaseUrl}/auth/github`
-    if (window.top && window.top !== window) {
-      window.top.location.href = targetUrl
-    } else {
-      window.location.href = targetUrl
-    }
-  }
+  onClick: () => openOAuthPopup('github')
 }]
 
 const schema = z.object({
@@ -70,7 +120,7 @@ const schema = z.object({
 
 type Schema = z.output<typeof schema>
 
-  async function onSubmit(payload: FormSubmitEvent<Schema>) {
+async function onSubmit(payload: FormSubmitEvent<Schema>) {
   isLoading.value = true
   
   try {
@@ -83,7 +133,7 @@ type Schema = z.output<typeof schema>
     toast.add({ 
       title: 'Success', 
       description: 'Welcome back to the platform.', 
-      color: 'green' 
+      color: 'success' 
     })
     
     const hasAdminRole = user && (
@@ -99,7 +149,7 @@ type Schema = z.output<typeof schema>
   } catch (error: any) {
     const errorMsg = error.data?.message || error.message || (error.statusCode ? `Server returned HTTP ${error.statusCode}` : 'Unable to connect to the backend API server. Please check that your API server is running.')
     toast.add({ 
-      title: 'Authentication Failed', 
+      title: 'Login Failed', 
       description: errorMsg, 
       color: 'error' 
     })
@@ -110,35 +160,29 @@ type Schema = z.output<typeof schema>
 </script>
 
 <template>
-  <UAuthForm
-    :fields="fields"
-    :schema="schema"
-    :providers="providers"
-    title="Welcome back"
-    icon="i-lucide-lock"
-    :loading="isLoading"
-    @submit="onSubmit"
-  >
-    <template #description>
-      Don't have an account? <ULink
-        to="/signup"
-        class="text-primary font-medium"
-      >Sign up</ULink>.
-    </template>
+  <div class="flex flex-col items-center justify-center gap-4 p-4 min-h-[calc(100vh-4rem)]">
+    <UAuthForm
+      :fields="fields"
+      :schema="schema"
+      :providers="providers"
+      title="Welcome back"
+      icon="i-lucide-lock"
+      :loading="isLoading"
+      @submit="onSubmit"
+    >
+      <template #description>
+        Don't have an account? <NuxtLink to="/signup" class="text-primary font-medium hover:underline">Sign up</NuxtLink>.
+      </template>
 
-    <template #password-hint>
-      <ULink
-        to="/"
-        class="text-primary font-medium"
-        tabindex="-1"
-      >Forgot password?</ULink>
-    </template>
+      <template #password-hint>
+        <NuxtLink to="/forgot-password" class="text-primary text-xs font-medium hover:underline">Forgot password?</NuxtLink>
+      </template>
 
-    <template #footer>
-      By signing in, you agree to our <ULink
-        to="/"
-        class="text-primary font-medium"
-      >Terms of Service</ULink>.
-    </template>
-  </UAuthForm>
+      <template #footer>
+        <p class="text-xs text-center text-gray-500 dark:text-gray-400">
+          By signing in, you agree to our <NuxtLink to="/terms" class="underline hover:text-gray-700">Terms of Service</NuxtLink> and <NuxtLink to="/privacy" class="underline hover:text-gray-700">Privacy Policy</NuxtLink>.
+        </p>
+      </template>
+    </UAuthForm>
+  </div>
 </template>

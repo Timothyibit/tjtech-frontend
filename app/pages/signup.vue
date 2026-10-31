@@ -2,7 +2,7 @@
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { useRouter } from 'vue-router'
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 
 definePageMeta({
   layout: 'auth'
@@ -15,7 +15,7 @@ useSeoMeta({
 
 const toast = useToast()
 const router = useRouter()
-const { register } = useAuth()
+const { register, setUser, token: authToken } = useUserSession()
 const isLoading = ref(false)
 
 const fields = [{
@@ -42,28 +42,80 @@ const fields = [{
 
 const config = useRuntimeConfig()
 
+// Open clean OAuth popup flow complying with cross-origin iframe security
+const openOAuthPopup = (provider: 'google' | 'github') => {
+  const url = `${config.public.apiBaseUrl}/auth/${provider}`
+  const width = 600
+  const height = 700
+  const left = window.screenX + (window.outerWidth - width) / 2
+  const top = window.screenY + (window.outerHeight - height) / 2
+
+  const popup = window.open(
+    url,
+    `${provider}_oauth_popup`,
+    `width=${width},height=${height},left=${left},top=${top},toolbar=0,scrollbars=1,status=1,resizable=1`
+  )
+
+  if (!popup) {
+    window.open(url, '_blank')
+  }
+}
+
+// Listen for postMessage handshake from the popup window
+const handleOAuthMessage = (event: MessageEvent) => {
+  if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+    const { token, user } = event.data
+    if (token) {
+      authToken.value = token
+      try {
+        localStorage.setItem('tjtech_auth_token', token)
+      } catch (e) {}
+    }
+    if (user) {
+      setUser(user)
+    }
+
+    toast.add({
+      title: 'Welcome aboard!',
+      description: `Account ready for ${user?.name || 'User'}`,
+      color: 'success'
+    })
+
+    const hasAdminRole = user && (
+      user.role === 'admin' ||
+      (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
+    )
+
+    if (hasAdminRole) {
+      router.push('/admin')
+    } else {
+      router.push('/dashboard')
+    }
+  } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
+    toast.add({
+      title: 'Authentication Failed',
+      description: event.data.error || 'Could not authenticate with provider.',
+      color: 'error'
+    })
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('message', handleOAuthMessage)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('message', handleOAuthMessage)
+})
+
 const providers = [{
   label: 'Google',
   icon: 'i-simple-icons-google',
-  onClick: () => {
-    const targetUrl = `${config.public.apiBaseUrl}/auth/google`
-    if (window.top && window.top !== window) {
-      window.top.location.href = targetUrl
-    } else {
-      window.location.href = targetUrl
-    }
-  }
+  onClick: () => openOAuthPopup('google')
 }, {
   label: 'GitHub',
   icon: 'i-simple-icons-github',
-  onClick: () => {
-    const targetUrl = `${config.public.apiBaseUrl}/auth/github`
-    if (window.top && window.top !== window) {
-      window.top.location.href = targetUrl
-    } else {
-      window.location.href = targetUrl
-    }
-  }
+  onClick: () => openOAuthPopup('github')
 }]
 
 const schema = z.object({
@@ -78,7 +130,7 @@ const schema = z.object({
 
 type Schema = z.output<typeof schema>
 
-  async function onSubmit(payload: FormSubmitEvent<Schema>) {
+async function onSubmit(payload: FormSubmitEvent<Schema>) {
   isLoading.value = true
   
   try {
@@ -89,9 +141,7 @@ type Schema = z.output<typeof schema>
       password_confirmation: payload.data.password_confirmation
     })
     
-    toast.add({ title: 'Welcome aboard!', description: 'Your account has been created.', color: 'green' })
-    
-    // New registrants are always assigned the 'customer' role by our backend
+    toast.add({ title: 'Welcome aboard!', description: 'Your account has been created.', color: 'success' })
     router.push('/dashboard')
     
   } catch (error: any) {
@@ -108,27 +158,25 @@ type Schema = z.output<typeof schema>
 </script>
 
 <template>
-  <UAuthForm
-    :fields="fields"
-    :schema="schema"
-    :providers="providers"
-    title="Create an account"
-    :submit="{ label: 'Create account' }"
-    :loading="isLoading"
-    @submit="onSubmit"
-  >
-    <template #description>
-      Already have an account? <ULink
-        to="/login"
-        class="text-primary font-medium"
-      >Login</ULink>.
-    </template>
+  <div class="flex flex-col items-center justify-center gap-4 p-4 min-h-[calc(100vh-4rem)]">
+    <UAuthForm
+      :fields="fields"
+      :schema="schema"
+      :providers="providers"
+      title="Create an account"
+      :submit="{ label: 'Create account' }"
+      :loading="isLoading"
+      @submit="onSubmit"
+    >
+      <template #description>
+        Already have an account? <NuxtLink to="/login" class="text-primary font-medium hover:underline">Log in</NuxtLink>.
+      </template>
 
-    <template #footer>
-      By signing up, you agree to our <ULink
-        to="/"
-        class="text-primary font-medium"
-      >Terms of Service</ULink>.
-    </template>
-  </UAuthForm>
+      <template #footer>
+        <p class="text-xs text-center text-gray-500 dark:text-gray-400">
+          By signing up, you agree to our <NuxtLink to="/terms" class="underline hover:text-gray-700">Terms of Service</NuxtLink> and <NuxtLink to="/privacy" class="underline hover:text-gray-700">Privacy Policy</NuxtLink>.
+        </p>
+      </template>
+    </UAuthForm>
+  </div>
 </template>
