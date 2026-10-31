@@ -256,7 +256,7 @@ const columns: TableColumn<User>[] = [
     <template #header>
       <UDashboardNavbar title="Customers">
         <template #leading>
-          <UDashboardSidebarCollapse />
+          <UDashboardSidebarToggle />
         </template>
         <template #right>
           <CustomersAddModal />

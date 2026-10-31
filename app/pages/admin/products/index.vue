@@ -223,7 +223,7 @@ const formatPrice = (price: number, currency: string) => {
     
     <UDashboardNavbar badge="Products">
       <template #leading>
-        <UDashboardSidebarCollapse />
+        <UDashboardSidebarToggle />
       </template>
 
       <template #title>

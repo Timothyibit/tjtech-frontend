@@ -121,7 +121,7 @@ const executeDelete = async () => {
   <UDashboardPanel grow>
     <UDashboardNavbar badge="Support">
       <template #leading>
-        <UDashboardSidebarCollapse />
+        <UDashboardSidebarToggle />
       </template>
 
       <template #title>

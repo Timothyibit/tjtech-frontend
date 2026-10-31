@@ -28,7 +28,7 @@ const links = [
     <template #header>
       <UDashboardNavbar title="Settings">
         <template #leading>
-          <UDashboardSidebarCollapse />
+          <UDashboardSidebarToggle />
         </template>
       </UDashboardNavbar>
 

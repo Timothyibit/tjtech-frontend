@@ -37,7 +37,7 @@ const period = ref<Period>("daily");
     <template #header>
       <UDashboardNavbar title="Home" :ui="{ right: 'gap-3' }">
         <template #leading>
-          <UDashboardSidebarCollapse />
+          <UDashboardSidebarToggle />
         </template>
 
         <template #right>
