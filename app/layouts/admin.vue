@@ -142,7 +142,7 @@ onMounted(() => {
 <template>
   <UDashboardGroup unit="rem">
     <UDashboardSidebar
-      id="admin-sidebar"
+      id="default"
       v-model:open="open"
       collapsible
       resizable
