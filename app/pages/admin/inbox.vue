@@ -61,9 +61,6 @@ const isMobile = breakpoints.smaller("lg");
     resizable
   >
     <UDashboardNavbar title="Inbox">
-      <template #leading>
-        <UDashboardSidebarToggle />
-      </template>
       <template #trailing>
         <UBadge :label="filteredMails.length" variant="subtle" />
       </template>

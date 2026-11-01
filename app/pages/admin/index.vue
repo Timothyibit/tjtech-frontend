@@ -8,7 +8,7 @@ import { sub } from "date-fns";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { Period, Range } from "~/types";
 
-const { isNotificationsSlideoverOpen } = useDashboard();
+const { isNotificationsSlideoverOpen } = useAdminDashboard();
 
 const items = [
   [
@@ -36,9 +36,6 @@ const period = ref<Period>("daily");
   <UDashboardPanel id="home">
     <template #header>
       <UDashboardNavbar title="Home" :ui="{ right: 'gap-3' }">
-        <template #leading>
-          <UDashboardSidebarToggle />
-        </template>
 
         <template #right>
           <UTooltip text="Notifications" :shortcuts="['N']">

@@ -1,15 +1,15 @@
 import { createSharedComposable } from '@vueuse/core'
 
-const _useDashboard = () => {
+const _useAdminDashboard = () => {
   const route = useRoute()
   const router = useRouter()
   const isNotificationsSlideoverOpen = ref(false)
 
   defineShortcuts({
     'g-h': () => router.push('/'),
-    'g-i': () => router.push('admin/inbox'),
-    'g-c': () => router.push('admin/customers'),
-    'g-s': () => router.push('admin/settings'),
+    'g-i': () => router.push('/admin/inbox'),
+    'g-c': () => router.push('/admin/customers'),
+    'g-s': () => router.push('/admin/settings'),
     'n': () => isNotificationsSlideoverOpen.value = !isNotificationsSlideoverOpen.value
   })
 
@@ -22,4 +22,4 @@ const _useDashboard = () => {
   }
 }
 
-export const useDashboard = createSharedComposable(_useDashboard)
+export const useAdminDashboard = createSharedComposable(_useAdminDashboard)

@@ -50,9 +50,6 @@ const formatPrice = (price: number) => {
     
     <template #header>
       <UDashboardNavbar title="Account Overview">
-        <template #leading>
-          <UDashboardSidebarToggle />
-        </template>
         <template #right>
           <UButton label="Browse Store" icon="i-lucide-shopping-bag" to="/products" color="neutral" variant="ghost" />
         </template>

@@ -76,9 +76,7 @@ const formatDate = (dateString: string) => {
   <UDashboardPanel grow class="overflow-hidden flex flex-col h-full">
     
     <UDashboardNavbar :title="user?.name ? `${user.name}'s Profile` : 'Loading...'" class="shrink-0">
-      <template #leading>
         <UButton color="gray" variant="ghost" icon="i-lucide-arrow-left" to="/admin/customers" />
-      </template>
     </UDashboardNavbar>
 
     <UDashboardToolbar class="py-0 px-1.5 overflow-x-auto shrink-0 border-b border-gray-200 dark:border-gray-800">

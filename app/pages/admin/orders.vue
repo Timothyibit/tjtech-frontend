@@ -104,9 +104,6 @@ const overrideActions = (orderId: number) => [
     
     <template #header>
       <UDashboardNavbar title="Orders & Revenue">
-        <template #leading>
-          <UDashboardSidebarToggle />
-        </template>
         <template #right>
           <UButton label="Refresh Ledger" icon="i-lucide-refresh-cw" color="neutral" variant="ghost" :loading="ordersPending" @click="refreshOrders" />
         </template>

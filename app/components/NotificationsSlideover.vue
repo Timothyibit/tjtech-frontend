@@ -2,7 +2,7 @@
 import { formatTimeAgo } from '@vueuse/core'
 import type { Notification } from '~/types'
 
-const { isNotificationsSlideoverOpen } = useDashboard()
+const { isNotificationsSlideoverOpen } = useAdminDashboard()
 
 const { data: notifications } = await useFetch<Notification[]>('/api/notifications')
 </script>

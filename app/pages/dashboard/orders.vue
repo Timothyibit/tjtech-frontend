@@ -75,9 +75,6 @@ const downloadAsset = async (productId: number) => {
     <template #header>
       <UDashboardNavbar title="My Orders & Downloads">
         <!-- This is what was missing for mobile responsiveness! -->
-        <template #leading>
-          <UDashboardSidebarToggle />
-        </template>
       </UDashboardNavbar>
       
       <UDashboardToolbar>

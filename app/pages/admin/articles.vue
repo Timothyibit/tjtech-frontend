@@ -205,9 +205,6 @@ const formatDate = (dateString: string) => {
 <template>
   <UDashboardPanel grow>
     <UDashboardNavbar badge="Articles">
-      <template #leading>
-        <UDashboardSidebarToggle />
-      </template>
 
       <template #title>
         <span class="sm:hidden">Blog</span>
