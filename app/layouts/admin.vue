@@ -194,15 +194,15 @@ onMounted(() => {
       </template>
     </UDashboardSidebar>
 
-    <!-- Mobile Slideover Drawer -->
+    <!-- Mobile Slideover Navigation Drawer -->
     <USlideover
       v-model:open="isSidebarOpen"
       side="left"
-      class="lg:hidden"
-      :ui="{ content: 'max-w-xs w-full p-4 flex flex-col gap-4' }"
+      title="Admin Navigation"
+      :ui="{ content: 'max-w-xs w-full' }"
     >
-      <template #content>
-        <div class="flex items-center justify-between pb-3 border-b border-default">
+      <template #header>
+        <div class="flex items-center justify-between w-full">
           <TeamsMenu :collapsed="false" />
           <UButton
             color="neutral"
@@ -213,8 +213,10 @@ onMounted(() => {
             @click="closeSidebar"
           />
         </div>
+      </template>
 
-        <div class="flex-1 overflow-y-auto space-y-4">
+      <template #body>
+        <div class="space-y-4">
           <UNavigationMenu
             :collapsed="false"
             :items="links[0]"
@@ -228,8 +230,10 @@ onMounted(() => {
             class="mt-6 pt-4 border-t border-default"
           />
         </div>
+      </template>
 
-        <div class="pt-3 border-t border-default">
+      <template #footer>
+        <div class="w-full">
           <UserMenu :collapsed="false" />
         </div>
       </template>
