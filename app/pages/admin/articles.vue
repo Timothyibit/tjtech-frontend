@@ -204,10 +204,7 @@ const formatDate = (dateString: string) => {
 
 <template>
   <UDashboardPanel grow>
-    <UDashboardNavbar :toggle="false" badge="Articles">
-      <template #leading>
-        <AdminSidebarToggle />
-      </template>
+    <UDashboardNavbar  badge="Articles">
 
       <template #title>
         <span class="sm:hidden">Blog</span>

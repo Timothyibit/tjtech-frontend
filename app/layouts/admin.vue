@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from "@nuxt/ui";
-import { computed, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
 const toast = useToast();
-const { isOpen: isSidebarOpen, close: closeSidebar } = useAdminSidebar();
-
-// Close mobile drawer when route changes
-watch(() => route.fullPath, () => {
-  closeSidebar();
-});
+const open = ref(false);
 
 const links = [
   [
@@ -18,44 +13,44 @@ const links = [
       label: "Home",
       icon: "i-lucide-house",
       to: "/admin",
-      onSelect: () => closeSidebar()
+      onSelect: () => { open.value = false; }
     },
     {
       label: "Inbox",
       icon: "i-lucide-inbox",
       to: "/admin/inbox",
       badge: "4",
-      onSelect: () => closeSidebar()
+      onSelect: () => { open.value = false; }
     },
     {
       label: "Customers",
       icon: "i-lucide-users",
       to: "/admin/customers",
-      onSelect: () => closeSidebar()
+      onSelect: () => { open.value = false; }
     },
     {
       label: "Articles",
       icon: "i-lucide-book-open",
       to: "/admin/articles",
-      onSelect: () => closeSidebar()
+      onSelect: () => { open.value = false; }
     },
     {
       label: "Orders",
       icon: "i-lucide-store",
       to: "/admin/orders",
-      onSelect: () => closeSidebar()
+      onSelect: () => { open.value = false; }
     },
     {
       label: "Products",
       icon: "i-lucide-package",
       to: "/admin/products",
-      onSelect: () => closeSidebar()
+      onSelect: () => { open.value = false; }
     },
     {
       label: "FAQs",
       icon: "i-lucide-help-circle",
       to: "/admin/faqs",
-      onSelect: () => closeSidebar()
+      onSelect: () => { open.value = false; }
     },
     {
       label: "Settings",
@@ -68,22 +63,22 @@ const links = [
           label: "General",
           to: "/admin/settings",
           exact: true,
-          onSelect: () => closeSidebar()
+          onSelect: () => { open.value = false; }
         },
         {
           label: "Members",
           to: "/admin/settings/members",
-          onSelect: () => closeSidebar()
+          onSelect: () => { open.value = false; }
         },
         {
           label: "Notifications",
           to: "/admin/settings/notifications",
-          onSelect: () => closeSidebar()
+          onSelect: () => { open.value = false; }
         },
         {
           label: "Security",
           to: "/admin/settings/security",
-          onSelect: () => closeSidebar()
+          onSelect: () => { open.value = false; }
         }
       ]
     }
@@ -146,12 +141,12 @@ onMounted(() => {
 
 <template>
   <UDashboardGroup unit="rem">
-    <!-- Desktop Collapsible Sidebar -->
     <UDashboardSidebar
-      id="admin-desktop-sidebar"
+      id="admin-sidebar"
+      v-model:open="open"
       collapsible
       resizable
-      class="bg-elevated/25 hidden lg:flex"
+      class="bg-elevated/25"
       :ui="{ footer: 'lg:border-t lg:border-default' }"
     >
       <template #header="{ collapsed }">
@@ -193,51 +188,6 @@ onMounted(() => {
         </ClientOnly>
       </template>
     </UDashboardSidebar>
-
-    <!-- Mobile Slideover Navigation Drawer -->
-    <USlideover
-      v-model:open="isSidebarOpen"
-      side="left"
-      title="Admin Navigation"
-      :ui="{ content: 'max-w-xs w-full' }"
-    >
-      <template #header>
-        <div class="flex items-center justify-between w-full">
-          <TeamsMenu :collapsed="false" />
-          <UButton
-            color="neutral"
-            variant="ghost"
-            icon="i-lucide-x"
-            square
-            aria-label="Close navigation"
-            @click="closeSidebar"
-          />
-        </div>
-      </template>
-
-      <template #body>
-        <div class="space-y-4">
-          <UNavigationMenu
-            :collapsed="false"
-            :items="links[0]"
-            orientation="vertical"
-          />
-
-          <UNavigationMenu
-            :collapsed="false"
-            :items="links[1]"
-            orientation="vertical"
-            class="mt-6 pt-4 border-t border-default"
-          />
-        </div>
-      </template>
-
-      <template #footer>
-        <div class="w-full">
-          <UserMenu :collapsed="false" />
-        </div>
-      </template>
-    </USlideover>
 
     <UDashboardSearch :groups="groups" />
 

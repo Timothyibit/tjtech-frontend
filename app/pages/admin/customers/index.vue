@@ -254,10 +254,7 @@ const columns: TableColumn<User>[] = [
 <template>
   <UDashboardPanel id="customers">
     <template #header>
-      <UDashboardNavbar :toggle="false" title="Customers">
-      <template #leading>
-        <AdminSidebarToggle />
-      </template>
+      <UDashboardNavbar  title="Customers">
         <template #right>
           <CustomersAddModal />
         </template>

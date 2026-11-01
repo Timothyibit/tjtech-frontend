@@ -43,10 +43,7 @@ const links = [
 <template>
   <UDashboardPanel id="settings" :ui="{ body: 'lg:py-12' }">
     <template #header>
-      <UDashboardNavbar :toggle="false" title="Settings">
-      <template #leading>
-        <AdminSidebarToggle />
-      </template>
+      <UDashboardNavbar  title="Settings">
       </UDashboardNavbar>
 
       <UDashboardToolbar>
