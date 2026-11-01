@@ -60,7 +60,10 @@ const isMobile = breakpoints.smaller("lg");
     :max-size="30"
     resizable
   >
-    <UDashboardNavbar title="Inbox">
+    <UDashboardNavbar :toggle="false" title="Inbox">
+      <template #leading>
+        <AdminSidebarToggle />
+      </template>
       <template #trailing>
         <UBadge :label="filteredMails.length" variant="subtle" />
       </template>

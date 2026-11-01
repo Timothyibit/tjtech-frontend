@@ -119,7 +119,10 @@ const executeDelete = async () => {
 
 <template>
   <UDashboardPanel grow>
-    <UDashboardNavbar badge="Support">
+    <UDashboardNavbar :toggle="false" badge="Support">
+      <template #leading>
+        <AdminSidebarToggle />
+      </template>
 
       <template #title>
         <span class="sm:hidden">FAQs</span>

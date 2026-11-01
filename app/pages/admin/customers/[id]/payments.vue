@@ -93,7 +93,10 @@ const columns: TableColumn<any>[] = [
 <template>
   <UDashboardPanel grow class="overflow-hidden flex flex-col h-full">
     
-    <UDashboardNavbar :title="user?.name ? `${user.name}'s Ledger` : 'Loading...'" class="shrink-0">
+    <UDashboardNavbar :toggle="false" :title="user?.name ? `${user.name}'s Ledger` : 'Loading...'" class="shrink-0">
+      <template #leading>
+        <AdminSidebarToggle />
+      </template>
         <UButton color="gray" variant="ghost" icon="i-lucide-arrow-left" to="/admin/customers" />
     </UDashboardNavbar>
 

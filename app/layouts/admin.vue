@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from "@nuxt/ui";
-import { ref, computed, onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
 const toast = useToast();
-const open = ref(false);
+const { isOpen: isSidebarOpen, close: closeSidebar } = useAdminSidebar();
+
+// Close mobile drawer when route changes
+watch(() => route.fullPath, () => {
+  closeSidebar();
+});
 
 const links = [
   [
@@ -13,44 +18,44 @@ const links = [
       label: "Home",
       icon: "i-lucide-house",
       to: "/admin",
-      onSelect: () => { open.value = false; }
+      onSelect: () => closeSidebar()
     },
     {
       label: "Inbox",
       icon: "i-lucide-inbox",
       to: "/admin/inbox",
       badge: "4",
-      onSelect: () => { open.value = false; }
+      onSelect: () => closeSidebar()
     },
     {
       label: "Customers",
       icon: "i-lucide-users",
       to: "/admin/customers",
-      onSelect: () => { open.value = false; }
+      onSelect: () => closeSidebar()
     },
     {
       label: "Articles",
       icon: "i-lucide-book-open",
       to: "/admin/articles",
-      onSelect: () => { open.value = false; }
+      onSelect: () => closeSidebar()
     },
     {
       label: "Orders",
       icon: "i-lucide-store",
       to: "/admin/orders",
-      onSelect: () => { open.value = false; }
+      onSelect: () => closeSidebar()
     },
     {
       label: "Products",
       icon: "i-lucide-package",
       to: "/admin/products",
-      onSelect: () => { open.value = false; }
+      onSelect: () => closeSidebar()
     },
     {
       label: "FAQs",
       icon: "i-lucide-help-circle",
       to: "/admin/faqs",
-      onSelect: () => { open.value = false; }
+      onSelect: () => closeSidebar()
     },
     {
       label: "Settings",
@@ -63,38 +68,38 @@ const links = [
           label: "General",
           to: "/admin/settings",
           exact: true,
-          onSelect: () => { open.value = false; }
+          onSelect: () => closeSidebar()
         },
         {
           label: "Members",
           to: "/admin/settings/members",
-          onSelect: () => { open.value = false; }
+          onSelect: () => closeSidebar()
         },
         {
           label: "Notifications",
           to: "/admin/settings/notifications",
-          onSelect: () => { open.value = false; }
+          onSelect: () => closeSidebar()
         },
         {
           label: "Security",
           to: "/admin/settings/security",
-          onSelect: () => { open.value = false; }
+          onSelect: () => closeSidebar()
         }
       ]
     }
   ],
   [
     {
-      label: "Customer Dashboard",
-      icon: "i-lucide-layout-dashboard",
-      to: "/dashboard",
-      onSelect: () => { open.value = false; }
+      label: "Documentation",
+      icon: "i-lucide-book",
+      to: "https://ui.nuxt.com/pro/getting-started",
+      target: "_blank"
     },
     {
-      label: "Storefront",
-      icon: "i-lucide-shopping-bag",
-      to: "/products",
-      onSelect: () => { open.value = false; }
+      label: "Help & Support",
+      icon: "i-lucide-circle-help",
+      to: "https://github.com/nuxt/ui",
+      target: "_blank"
     }
   ]
 ] satisfies NavigationMenuItem[][];
@@ -102,35 +107,17 @@ const links = [
 const groups = computed(() => [
   {
     id: "links",
-    label: "Go to",
+    label: "Navigation",
     items: links.flat()
-  },
-  {
-    id: "code",
-    label: "Code",
-    items: [
-      {
-        id: "source",
-        label: "View page source",
-        icon: "i-simple-icons-github",
-        to: `https://github.com/nuxt-ui-templates/dashboard/blob/main/app/pages${
-          route.path === "/" ? "/index" : route.path
-        }.vue`,
-        target: "_blank"
-      }
-    ]
   }
 ]);
 
 onMounted(() => {
-  const cookie = useCookie("cookie-consent", { maxAge: 60 * 60 * 24 * 365 });
-  
-  if (cookie.value === "accepted" || cookie.value === "opted-out") {
-    return;
-  }
+  const cookie = useCookie("cookie-consent");
+  if (cookie.value) return;
 
   const consentToast = toast.add({
-    title: "We use first-party cookies to enhance your experience on our website.",
+    title: "We use cookies to improve your experience.",
     duration: 0,
     close: false,
     actions: [
@@ -159,12 +146,12 @@ onMounted(() => {
 
 <template>
   <UDashboardGroup unit="rem">
+    <!-- Desktop Collapsible Sidebar -->
     <UDashboardSidebar
-      id="default"
-      v-model:open="open"
+      id="admin-desktop-sidebar"
       collapsible
       resizable
-      class="bg-elevated/25"
+      class="bg-elevated/25 hidden lg:flex"
       :ui="{ footer: 'lg:border-t lg:border-default' }"
     >
       <template #header="{ collapsed }">
@@ -206,6 +193,47 @@ onMounted(() => {
         </ClientOnly>
       </template>
     </UDashboardSidebar>
+
+    <!-- Mobile Slideover Drawer -->
+    <USlideover
+      v-model:open="isSidebarOpen"
+      side="left"
+      class="lg:hidden"
+      :ui="{ content: 'max-w-xs w-full p-4 flex flex-col gap-4' }"
+    >
+      <template #content>
+        <div class="flex items-center justify-between pb-3 border-b border-default">
+          <TeamsMenu :collapsed="false" />
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-x"
+            square
+            aria-label="Close navigation"
+            @click="closeSidebar"
+          />
+        </div>
+
+        <div class="flex-1 overflow-y-auto space-y-4">
+          <UNavigationMenu
+            :collapsed="false"
+            :items="links[0]"
+            orientation="vertical"
+          />
+
+          <UNavigationMenu
+            :collapsed="false"
+            :items="links[1]"
+            orientation="vertical"
+            class="mt-6 pt-4 border-t border-default"
+          />
+        </div>
+
+        <div class="pt-3 border-t border-default">
+          <UserMenu :collapsed="false" />
+        </div>
+      </template>
+    </USlideover>
 
     <UDashboardSearch :groups="groups" />
 

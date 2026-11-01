@@ -35,7 +35,10 @@ const period = ref<Period>("daily");
 <template>
   <UDashboardPanel id="home">
     <template #header>
-      <UDashboardNavbar title="Home" :ui="{ right: 'gap-3' }">
+      <UDashboardNavbar :toggle="false" title="Home" :ui="{ right: 'gap-3' }">
+      <template #leading>
+        <AdminSidebarToggle />
+      </template>
 
         <template #right>
           <UTooltip text="Notifications" :shortcuts="['N']">
