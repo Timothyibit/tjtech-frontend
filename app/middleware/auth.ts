@@ -14,25 +14,25 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   // 1. Ensure token is read from cookies or localStorage
   const activeToken = getStoredToken()
 
-  // If no token exists at all, redirect to login
+  // If no token exists at all and no user in state, redirect to login
   if (!activeToken && !user.value) {
     return navigateTo('/login')
   }
 
-  // 2. If user profile is not yet in memory, fetch it now with the token
+  // 2. Hydrate user profile if not yet in state
   if (!user.value && activeToken) {
     await fetchUser()
   }
 
-  // If still not logged in after attempting fetch, redirect to login
+  // If session is definitively invalid, redirect to login
   if (!loggedIn.value) {
     return navigateTo('/login')
   }
 
   // 3. Admin authorization check:
-  // If a regular authenticated customer attempts to access /admin, redirect them safely to /dashboard!
-  // Do NOT send them back to /login because they ARE logged in!
-  if (isProtectedAdmin && !isAdmin.value) {
+  // If attempting to access /admin, verify if user has admin privileges.
+  // If profile is loaded and is not admin, redirect to customer dashboard.
+  if (isProtectedAdmin && user.value && !isAdmin.value) {
     return navigateTo('/dashboard')
   }
 })

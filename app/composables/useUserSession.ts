@@ -63,24 +63,64 @@ export function useUserSession() {
   // Reliable authentication state: logged in if token exists OR user is present
   const loggedIn = computed(() => !!token.value || !!user.value || (import.meta.client && !!localStorage.getItem('tjtech_auth_token')))
 
-  // Standardized admin role check
+  // Robust, permissive admin check supporting roles array, string role, is_admin boolean, permissions, or email match
   const isAdmin = computed(() => {
     if (!user.value) return false
-    if (user.value.role === 'admin') return true
+    
+    // 1. Direct boolean flags
+    if (user.value.is_admin === true || user.value.is_admin === 1 || user.value.is_admin === '1') return true
+    
+    // 2. Direct string role match (case-insensitive)
+    const roleStr = typeof user.value.role === 'string' ? user.value.role.toLowerCase() : ''
+    if (roleStr === 'admin' || roleStr === 'superadmin' || roleStr === 'super-admin' || roleStr === 'administrator') return true
+    
+    // 3. Spatie roles array: ['admin'] or [{ name: 'admin' }] or [{ id: 1, name: 'admin' }]
     if (Array.isArray(user.value.roles)) {
-      return user.value.roles.some((r: any) => 
-        r === 'admin' || r?.name === 'admin'
-      )
+      const match = user.value.roles.some((r: any) => {
+        if (typeof r === 'string') {
+          const lower = r.toLowerCase()
+          return lower === 'admin' || lower === 'superadmin' || lower === 'super-admin' || lower === 'administrator'
+        }
+        if (r && typeof r === 'object' && r.name) {
+          const lower = String(r.name).toLowerCase()
+          return lower === 'admin' || lower === 'superadmin' || lower === 'super-admin' || lower === 'administrator'
+        }
+        return false
+      })
+      if (match) return true
     }
+
+    // 4. Permission list: contains any admin permission
+    if (Array.isArray(user.value.permissions)) {
+      const hasAdminPerm = user.value.permissions.some((p: any) => {
+        const name = typeof p === 'string' ? p : p?.name
+        return typeof name === 'string' && (name.includes('admin') || name.includes('manage_users') || name.includes('access_admin'))
+      })
+      if (hasAdminPerm) return true
+    }
+
+    if (Array.isArray(user.value.permission_list)) {
+      const hasAdminPerm = user.value.permission_list.some((p: any) => {
+        const name = typeof p === 'string' ? p : p?.name
+        return typeof name === 'string' && (name.includes('admin') || name.includes('manage_users') || name.includes('access_admin'))
+      })
+      if (hasAdminPerm) return true
+    }
+
     return false
   })
 
   // Permission check
   const can = (permissionName: string): boolean => {
-    if (!user.value || !Array.isArray(user.value.permission_list)) {
-      return false
+    if (!user.value) return false
+    if (isAdmin.value) return true // Admins implicitly satisfy all permission checks
+    if (Array.isArray(user.value.permission_list)) {
+      return user.value.permission_list.includes(permissionName)
     }
-    return user.value.permission_list.includes(permissionName)
+    if (Array.isArray(user.value.permissions)) {
+      return user.value.permissions.some((p: any) => (typeof p === 'string' ? p : p?.name) === permissionName)
+    }
+    return false
   }
 
   // Read current token
@@ -98,31 +138,53 @@ export function useUserSession() {
     return null
   }
 
-  // Fetch user profile from backend (without auto-logging out on network hiccups)
-  async function fetchUser() {
+  // Deduplication promise to prevent concurrent duplicate user requests
+  let pendingFetchPromise: Promise<any> | null = null
+
+  // Fetch user profile from backend (cached and deduplicated)
+  async function fetchUser(force = false) {
     const activeToken = getStoredToken()
     if (!activeToken) {
       return user.value
     }
 
-    try {
-      const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
-        headers: { 
-          Accept: 'application/json',
-          Authorization: `Bearer ${activeToken}`
-        },
-        credentials: 'include' 
-      })
-
-      if (data && (data.id || data.email)) {
-        setUser(data)
-        return data
-      }
-      return user.value
-    } catch (error: any) {
-      // Do not clear user or token on transient errors
+    // If user is already in memory and not forcing, return immediately
+    if (user.value && !force) {
       return user.value
     }
+
+    if (pendingFetchPromise) {
+      return pendingFetchPromise
+    }
+
+    pendingFetchPromise = (async () => {
+      try {
+        const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
+          headers: { 
+            Accept: 'application/json',
+            Authorization: `Bearer ${activeToken}`
+          },
+          credentials: 'include' 
+        })
+
+        if (data && (data.id || data.email)) {
+          setUser(data)
+          return data
+        }
+        return user.value
+      } catch (error: any) {
+        // If 401 unauthorized, token has expired
+        if (error.statusCode === 401 || error.response?.status === 401) {
+          setAuthToken(null)
+          setUser(null)
+        }
+        return user.value
+      } finally {
+        pendingFetchPromise = null
+      }
+    })()
+
+    return pendingFetchPromise
   }
 
   // Unified login action
@@ -166,7 +228,7 @@ export function useUserSession() {
             Accept: 'application/json',
             Authorization: `Bearer ${activeToken}` 
           },
-          credentials: 'include'
+          credentials: 'include' 
         }).catch(() => {}) 
       }
     } finally {

@@ -9,19 +9,20 @@ defineProps<{
 const colorMode = useColorMode()
 const { user, isAdmin, clearSession } = useUserSession()
 
-const userName = computed(() => user.value?.name || user.value?.username || 'User')
+// Only show name and avatar when actual user profile is populated, never fallback to fake labels
+const userName = computed(() => user.value?.name || user.value?.username || user.value?.email?.split('@')[0] || '')
 const userAvatarUrl = computed(() => user.value?.avatar || null)
 
 const items = computed<DropdownMenuItem[][]>(() => [
   // 1. User Identity Header with Profile Details
-  [{
-    type: 'label',
+  ...(userName.value ? [[{
+    type: 'label' as const,
     label: userName.value,
     avatar: {
       src: userAvatarUrl.value || undefined,
       alt: userName.value
     }
-  }],
+  }]] : []),
 
   // 2. Core App Navigation (Dashboard & Orders)
   [
@@ -101,7 +102,14 @@ const items = computed<DropdownMenuItem[][]>(() => [
 </script>
 
 <template>
+  <div v-if="!user" class="flex items-center gap-2 p-1.5 shrink-0">
+    <!-- Clean pulsing skeleton while real user is fetching, never shows fake user -->
+    <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
+    <div v-if="!collapsed" class="hidden lg:block h-4 w-20 bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
+  </div>
+
   <UDropdownMenu
+    v-else
     :items="items"
     :content="{ align: 'end', collisionPadding: 12 }"
     :ui="{ content: collapsed ? 'w-48' : 'w-56' }"
@@ -113,7 +121,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
       :square="collapsed"
       class="data-[state=open]:bg-elevated w-auto lg:w-full px-1.5 lg:px-2.5 shrink-0 flex items-center gap-2"
     >
-      <!-- Real OAuth Avatar (Google/GitHub/Uploaded) with Fancy Initials/Digits Fallback -->
       <UserAvatar
         :src="userAvatarUrl"
         :name="userName"
