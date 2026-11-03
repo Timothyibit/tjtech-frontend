@@ -1,16 +1,26 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 
 defineProps<{
   collapsed?: boolean
 }>()
 
 const colorMode = useColorMode()
-const { user, isAdmin, clearSession } = useUserSession()
+const { user, isAdmin, clearSession, fetchUser, token, getStoredToken } = useUserSession()
 
-// Only show name and avatar when actual user profile is populated, never fallback to fake labels
-const userName = computed(() => user.value?.name || user.value?.username || user.value?.email?.split('@')[0] || '')
+// On mount, if a token exists but user profile is not yet in memory, trigger fetch
+onMounted(() => {
+  if (!user.value && getStoredToken()) {
+    fetchUser()
+  }
+})
+
+// Safe, authentic username without any hardcoded mock fallback
+const userName = computed(() => {
+  if (!user.value) return ''
+  return user.value.name || user.value.username || user.value.email?.split('@')[0] || 'User'
+})
 const userAvatarUrl = computed(() => user.value?.avatar || null)
 
 const items = computed<DropdownMenuItem[][]>(() => [
@@ -103,7 +113,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
 
 <template>
   <div v-if="!user" class="flex items-center gap-2 p-1.5 shrink-0">
-    <!-- Clean pulsing skeleton while real user is fetching, never shows fake user -->
     <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
     <div v-if="!collapsed" class="hidden lg:block h-4 w-20 bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
   </div>
@@ -119,7 +128,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
       variant="ghost"
       block
       :square="collapsed"
-      class="data-[state=open]:bg-elevated w-auto lg:w-full px-1.5 lg:px-2.5 shrink-0 flex items-center gap-2"
+      class="data-[state=open]:bg-elevated w-auto lg:w-full px-1.5 lg:px-2.5 shrink-0 flex items-center gap-2 cursor-pointer"
     >
       <UserAvatar
         :src="userAvatarUrl"
