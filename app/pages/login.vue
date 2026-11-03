@@ -99,13 +99,13 @@ const handleOAuthMessage = async (event: MessageEvent) => {
     const hasAdminRole = user && (
       user.role === 'admin' ||
       user.is_admin === true ||
-      (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
+      (Array.isArray(user.roles) && user.roles.some((r: any) => (typeof r === 'string' ? r : r?.name) === 'admin'))
     )
 
     if (hasAdminRole) {
-      await navigateTo('/admin')
+      await router.push('/admin')
     } else {
-      await navigateTo('/dashboard')
+      await router.push('/dashboard')
     }
   } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
     toast.add({
@@ -189,12 +189,14 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     const hasAdminRole = user && (
       user.role === 'admin' ||
       user.is_admin === true ||
-      (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
+      (Array.isArray(user.roles) && user.roles.some((r: any) => (typeof r === 'string' ? r : r?.name) === 'admin'))
     )
+
+    // Direct, immediate client routing
     if (hasAdminRole) {
-      await navigateTo('/admin')
+      await router.push('/admin')
     } else {
-      await navigateTo('/dashboard')
+      await router.push('/dashboard')
     }
 
   } catch (error: any) {
