@@ -5,10 +5,16 @@ const router = useRouter()
 const route = useRoute()
 const config = useRuntimeConfig()
 
-const { fetchUser, getStoredToken } = useUserSession()
+const { fetchUser, getStoredToken, clearSession } = useUserSession()
 
 onMounted(async () => {
   try {
+    // 0. Check if backend returned an error parameter directly in OAuth callback
+    if (route.query.error) {
+      await navigateTo(`/login?error=${encodeURIComponent(String(route.query.error))}`)
+      return
+    }
+
     // 1. If backend passed bearer token in URL query (?token=...), persist it to cookie and localStorage
     const queryToken = route.query.token as string | undefined
     if (queryToken) {
@@ -20,19 +26,26 @@ onMounted(async () => {
     }
 
     // 2. Hydrate user profile from backend
-    const profile = await fetchUser()
+    const profile = await fetchUser(true)
     if (!profile) throw new Error('No profile returned')
     
+    // Security check: verify if the authenticated account has been suspended or banned
+    if (profile.status === 'suspended' || profile.status === 'banned' || profile.is_active === false || profile.is_active === 0) {
+      await clearSession()
+      await navigateTo('/login?error=account_suspended')
+      return
+    }
+
     // Check if admin or standard customer
-    const isAdmin = profile.role === 'admin' || (Array.isArray(profile.roles) && profile.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
+    const isAdmin = profile.role === 'admin' || profile.is_admin === true || (Array.isArray(profile.roles) && profile.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
     if (isAdmin) {
-      router.push('/admin')
+      await navigateTo('/admin')
     } else {
-      router.push('/dashboard')
+      await navigateTo('/dashboard')
     }
   } catch (error) {
     console.error('Failed to hydrate session:', error)
-    router.push('/login?error=auth_failed')
+    await navigateTo('/login?error=auth_failed')
   }
 })
 </script>

@@ -14,6 +14,7 @@ useSeoMeta({
 
 const toast = useToast()
 const router = useRouter()
+const route = useRoute()
 const { login, setUser, token: authToken } = useUserSession()
 const isLoading = ref(false)
 
@@ -56,10 +57,29 @@ const openOAuthPopup = (provider: 'google' | 'github') => {
   }
 }
 
+// Security protocol: check if user account is suspended or blocked
+const verifyAccountSecurity = (user: any): boolean => {
+  if (user && (user.status === 'suspended' || user.status === 'banned' || user.is_active === false || user.is_active === 0)) {
+    toast.add({
+      title: 'Account Suspended',
+      description: 'Your account has been suspended by an administrator. Please contact support.',
+      color: 'error'
+    })
+    return false
+  }
+  return true
+}
+
 // Listen for postMessage handshake from the popup window
-const handleOAuthMessage = (event: MessageEvent) => {
+const handleOAuthMessage = async (event: MessageEvent) => {
   if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
     const { token, user } = event.data
+    
+    // Security check on OAuth user status
+    if (!verifyAccountSecurity(user)) {
+      return
+    }
+
     if (token) {
       authToken.value = token
       try {
@@ -78,13 +98,14 @@ const handleOAuthMessage = (event: MessageEvent) => {
 
     const hasAdminRole = user && (
       user.role === 'admin' ||
+      user.is_admin === true ||
       (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
     )
 
     if (hasAdminRole) {
-      router.push('/admin')
+      await navigateTo('/admin')
     } else {
-      router.push('/dashboard')
+      await navigateTo('/dashboard')
     }
   } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
     toast.add({
@@ -97,6 +118,30 @@ const handleOAuthMessage = (event: MessageEvent) => {
 
 onMounted(() => {
   window.addEventListener('message', handleOAuthMessage)
+
+  // Handle URL query errors (e.g., when redirected back from socialite with error=...)
+  if (route.query.error) {
+    const err = String(route.query.error)
+    if (err === 'account_suspended') {
+      toast.add({
+        title: 'Account Suspended',
+        description: 'This account has been suspended across all login channels. Please contact support.',
+        color: 'error'
+      })
+    } else if (err === 'admin_channel_restricted') {
+      toast.add({
+        title: 'Access Restricted',
+        description: 'Administrators must log in directly with their primary credentials.',
+        color: 'error'
+      })
+    } else if (err === 'auth_failed') {
+      toast.add({
+        title: 'Sign In Failed',
+        description: 'The authentication process could not be completed. Please try again.',
+        color: 'error'
+      })
+    }
+  }
 })
 
 onUnmounted(() => {
@@ -129,6 +174,11 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       password: payload.data.password,
       remember: payload.data.remember
     })
+
+    // Security protocol check on normal login
+    if (!verifyAccountSecurity(user)) {
+      return
+    }
     
     toast.add({ 
       title: 'Success', 
@@ -138,6 +188,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     
     const hasAdminRole = user && (
       user.role === 'admin' ||
+      user.is_admin === true ||
       (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
     )
     if (hasAdminRole) {
