@@ -1,45 +1,57 @@
 <script setup lang="ts">
+const toast = useToast()
+
 const state = reactive<{ [key: string]: boolean }>({
   email: true,
-  desktop: false,
-  product_updates: true,
-  weekly_digest: false,
-  important_updates: true
+  desktop: true,
+  sms: false,
+  order_alerts: true,
+  system_security: true,
+  weekly_digest: false
 })
 
 const sections = [{
-  title: 'Notification channels',
-  description: 'Where can we notify you?',
+  title: 'Notification Channels',
+  description: 'Where should T-J Tech system alerts and customer inquiries be dispatched?',
   fields: [{
     name: 'email',
-    label: 'Email',
-    description: 'Receive a daily email digest.'
+    label: 'Email Dispatch',
+    description: 'Receive real-time notifications to your verified administrator email.'
   }, {
     name: 'desktop',
-    label: 'Desktop',
-    description: 'Receive desktop notifications.'
+    label: 'Desktop Browser Push',
+    description: 'Show in-app and browser popup notifications when active in the dashboard.'
+  }, {
+    name: 'sms',
+    label: 'SMS / Urgent Alert',
+    description: 'Send high-priority hardware alerts or payment issues via SMS.'
   }]
 }, {
-  title: 'Account updates',
-  description: 'Receive updates about Nuxt UI.',
+  title: 'Platform Events & Auditing',
+  description: 'Configure automated notification triggers for store and system events.',
   fields: [{
+    name: 'order_alerts',
+    label: 'Orders & Payments',
+    description: 'Immediate alert whenever a customer orders hardware or digital courses.'
+  }, {
+    name: 'system_security',
+    label: 'Security & Access Audits',
+    description: 'Alert when customer roles are promoted, demoted, or API credentials modified.'
+  }, {
     name: 'weekly_digest',
-    label: 'Weekly digest',
-    description: 'Receive a weekly digest of news.'
-  }, {
-    name: 'product_updates',
-    label: 'Product updates',
-    description: 'Receive a monthly email with all new features and updates.'
-  }, {
-    name: 'important_updates',
-    label: 'Important updates',
-    description: 'Receive emails about important updates like security fixes, maintenance, etc.'
+    label: 'Executive Weekly Report',
+    description: 'Receive a Monday morning digest summarizing sales, active users, and system uptime.'
   }]
 }]
 
-async function onChange() {
-  // Do something with data
-  console.log(state)
+async function onChange(fieldName: string) {
+  const isEnabled = state[fieldName]
+  toast.add({
+    title: 'Notification Preference Updated',
+    description: `Preference for ${fieldName.replace(/_/g, ' ')} set to ${isEnabled ? 'ENABLED' : 'DISABLED'}.`,
+    color: 'success',
+    icon: 'i-lucide-check'
+  })
 }
 </script>
 
@@ -63,7 +75,7 @@ async function onChange() {
       >
         <USwitch
           v-model="state[field.name]"
-          @update:model-value="onChange"
+          @update:model-value="() => onChange(field.name)"
         />
       </UFormField>
     </UPageCard>

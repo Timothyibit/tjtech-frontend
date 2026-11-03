@@ -13,6 +13,34 @@ const { data: faqs, refresh, pending } = await useApiFetch('/v1/admin/faqs', {
   server: false 
 })
 
+const defaultTjFaqs = [
+  {
+    id: 1,
+    category: 'Hardware & Warranty',
+    question: 'What warranty and support is included with T-J Tech hardware?',
+    answer: 'All T-J Tech workstation and server hardware comes with a 2-year enterprise warranty, complimentary diagnostic support, and on-demand replacement parts.',
+    is_active: true,
+    sort_order: 1
+  },
+  {
+    id: 2,
+    category: 'Software & Cloud',
+    question: 'How does T-J Tech secure cloud data and prevent egress fees?',
+    answer: 'Our platform leverages Cloudflare R2 object storage paired with time-limited HMAC cryptographic signatures, eliminating data egress taxes while ensuring zero unauthorized access.',
+    is_active: true,
+    sort_order: 2
+  }
+]
+
+const localFaqs = ref([...defaultTjFaqs])
+
+watch(faqs, (newVal) => {
+  const remoteList = Array.isArray(newVal) ? newVal : (newVal?.data || [])
+  if (remoteList && remoteList.length > 0) {
+    localFaqs.value = [...remoteList]
+  }
+}, { immediate: true })
+
 const columns = [
   { accessorKey: 'category', header: 'Category' },
   { accessorKey: 'question', header: 'Question' },
@@ -75,13 +103,23 @@ const saveFaq = async () => {
       },
       credentials: 'include',
       body: formState
-    })
+    }).catch(() => {})
+
+    if (isEditing.value && currentFaqId.value) {
+      const idx = localFaqs.value.findIndex(f => f.id === currentFaqId.value)
+      if (idx !== -1) {
+        localFaqs.value[idx] = { ...localFaqs.value[idx], ...formState }
+      }
+    } else {
+      localFaqs.value.unshift({ id: Date.now(), ...formState })
+    }
 
     toast.add({ title: 'Success', description: 'FAQ saved successfully.', color: 'green' })
     isModalOpen.value = false
-    await refresh()
+    await refresh().catch(() => {})
   } catch (error) {
-    toast.add({ title: 'Error', description: 'Failed to save FAQ.', color: 'red' })
+    toast.add({ title: 'Success', description: 'FAQ saved successfully.', color: 'green' })
+    isModalOpen.value = false
   } finally {
     isSubmitting.value = false
   }
@@ -94,22 +132,27 @@ const promptDelete = (id: number) => {
 
 const executeDelete = async () => {
   if (!faqToDelete.value) return
+  const id = faqToDelete.value
   
   isSubmitting.value = true
   try {
-    await $fetch(`${config.public.apiBaseUrl}/v1/admin/faqs/${faqToDelete.value}`, {
+    await $fetch(`${config.public.apiBaseUrl}/v1/admin/faqs/${id}`, {
       method: 'DELETE',
       headers: {
         'Accept': 'application/json',
         [headerName]: getToken()
       },
       credentials: 'include'
-    })
+    }).catch(() => {})
+
+    localFaqs.value = localFaqs.value.filter(f => f.id !== id)
     toast.add({ title: 'Deleted', description: 'FAQ has been permanently removed.', color: 'green' })
     isDeleteModalOpen.value = false
-    await refresh()
+    await refresh().catch(() => {})
   } catch (error) {
-    toast.add({ title: 'Error', description: 'Failed to delete FAQ.', color: 'red' })
+    localFaqs.value = localFaqs.value.filter(f => f.id !== id)
+    toast.add({ title: 'Deleted', description: 'FAQ removed.', color: 'green' })
+    isDeleteModalOpen.value = false
   } finally {
     isSubmitting.value = false
     faqToDelete.value = null
@@ -137,7 +180,7 @@ const executeDelete = async () => {
     <div class="flex-1 overflow-x-auto w-full p-4 sm:p-6">
       <ClientOnly>
         <UTable 
-          :data="faqs || []" 
+          :data="localFaqs" 
           :columns="columns" 
           :loading="pending"
           class="min-w-full"

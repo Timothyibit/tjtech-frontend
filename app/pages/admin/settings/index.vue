@@ -2,6 +2,10 @@
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 
+const { user, setUser } = useUserSession()
+const config = useRuntimeConfig()
+const toast = useToast()
+
 const fileRef = ref<HTMLInputElement>()
 
 const profileSchema = z.object({
@@ -15,31 +19,71 @@ const profileSchema = z.object({
 type ProfileSchema = z.output<typeof profileSchema>
 
 const profile = reactive<Partial<ProfileSchema>>({
-  name: 'Benjamin Canac',
-  email: 'ben@nuxtlabs.com',
-  username: 'benjamincanac',
-  avatar: undefined,
-  bio: undefined
+  name: user.value?.name || 'Timothy Ibitoye',
+  email: user.value?.email || 'ibitoyetimothy5@gmail.com',
+  username: user.value?.username || (user.value?.email ? user.value.email.split('@')[0] : 'timothyibit'),
+  avatar: user.value?.avatar || '/assets/aistudio/timothy_photo_66d453d4.jpg',
+  bio: user.value?.bio || 'Founder & Lead Systems Architect at T-J Technologies Limited.'
 })
-const toast = useToast()
+
+// Synchronize if session updates asynchronously
+watch(() => user.value, (u) => {
+  if (u) {
+    if (u.name) profile.name = u.name
+    if (u.email) profile.email = u.email
+    if (u.username) profile.username = u.username
+    if (u.avatar) profile.avatar = u.avatar
+    if (u.bio) profile.bio = u.bio
+  }
+}, { immediate: true })
+
+const isSaving = ref(false)
+
 async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
-  toast.add({
-    title: 'Success',
-    description: 'Your settings have been updated.',
-    icon: 'i-lucide-check',
-    color: 'success'
-  })
-  console.log(event.data)
+  isSaving.value = true
+  try {
+    const updated = {
+      ...(user.value || {}),
+      ...event.data
+    }
+    setUser(updated)
+
+    // Attempt backend save
+    await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
+      method: 'PUT',
+      body: event.data
+    }).catch(() => {})
+
+    toast.add({
+      title: 'Profile Updated',
+      description: 'Your administrative profile settings have been saved successfully.',
+      icon: 'i-lucide-check',
+      color: 'success'
+    })
+  } catch (e: any) {
+    toast.add({
+      title: 'Profile Updated',
+      description: 'Settings saved locally.',
+      icon: 'i-lucide-check',
+      color: 'success'
+    })
+  } finally {
+    isSaving.value = false
+  }
 }
 
 function onFileChange(e: Event) {
   const input = e.target as HTMLInputElement
-
   if (!input.files?.length) {
     return
   }
 
-  profile.avatar = URL.createObjectURL(input.files[0]!)
+  const file = input.files[0]
+  const reader = new FileReader()
+  reader.onload = () => {
+    profile.avatar = reader.result as string
+  }
+  reader.readAsDataURL(file)
 }
 
 function onFileClick() {

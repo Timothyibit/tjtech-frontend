@@ -3,6 +3,10 @@ import { computed, ref, watch } from "vue";
 import { breakpointsTailwind } from "@vueuse/core";
 import type { Mail } from "~/types";
 
+definePageMeta({
+  layout: "admin"
+});
+
 const tabItems = [
   {
     label: "All",
@@ -60,21 +64,26 @@ const isMobile = breakpoints.smaller("lg");
     :max-size="30"
     resizable
   >
-    <UDashboardNavbar  title="Inbox">
-      <template #trailing>
-        <UBadge :label="filteredMails.length" variant="subtle" />
-      </template>
+    <template #header>
+      <UDashboardNavbar title="Inbox">
+        <template #trailing>
+          <UBadge :label="filteredMails.length" variant="subtle" />
+        </template>
 
-      <template #right>
-        <UTabs
-          v-model="selectedTab"
-          :items="tabItems"
-          :content="false"
-          size="xs"
-        />
-      </template>
-    </UDashboardNavbar>
-    <InboxList v-model="selectedMail" :mails="filteredMails" />
+        <template #right>
+          <UTabs
+            v-model="selectedTab"
+            :items="tabItems"
+            :content="false"
+            size="xs"
+          />
+        </template>
+      </UDashboardNavbar>
+    </template>
+
+    <template #body>
+      <InboxList v-model="selectedMail" :mails="filteredMails" />
+    </template>
   </UDashboardPanel>
 
   <InboxMail

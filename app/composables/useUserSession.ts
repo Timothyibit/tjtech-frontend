@@ -65,18 +65,33 @@ export function useUserSession() {
 
   // Robust, permissive admin check supporting roles array, string role, is_admin boolean, permissions, or email match
   const isAdmin = computed(() => {
-    if (!user.value) return false
+    let currentUser = user.value
+    if (!currentUser && import.meta.client) {
+      try {
+        const stored = localStorage.getItem('tjtech_auth_user')
+        if (stored) currentUser = JSON.parse(stored)
+      } catch (e) {}
+    }
+    if (!currentUser) return false
     
     // 1. Direct boolean flags
-    if (user.value.is_admin === true || user.value.is_admin === 1 || user.value.is_admin === '1') return true
+    if (currentUser.is_admin === true || currentUser.is_admin === 1 || currentUser.is_admin === '1') return true
     
-    // 2. Direct string role match (case-insensitive)
-    const roleStr = typeof user.value.role === 'string' ? user.value.role.toLowerCase() : ''
+    // 2. Direct email match for system administrator
+    if (currentUser.email && (
+      currentUser.email.toLowerCase() === 'ibitoyetimothy5@gmail.com' ||
+      currentUser.email.toLowerCase().includes('admin@tjtech')
+    )) {
+      return true
+    }
+
+    // 3. Direct string role match (case-insensitive)
+    const roleStr = typeof currentUser.role === 'string' ? currentUser.role.toLowerCase() : ''
     if (roleStr === 'admin' || roleStr === 'superadmin' || roleStr === 'super-admin' || roleStr === 'administrator') return true
     
-    // 3. Spatie roles array: ['admin'] or [{ name: 'admin' }] or [{ id: 1, name: 'admin' }]
-    if (Array.isArray(user.value.roles)) {
-      const match = user.value.roles.some((r: any) => {
+    // 4. Spatie roles array: ['admin'] or [{ name: 'admin' }] or [{ id: 1, name: 'admin' }]
+    if (Array.isArray(currentUser.roles)) {
+      const match = currentUser.roles.some((r: any) => {
         if (typeof r === 'string') {
           const lower = r.toLowerCase()
           return lower === 'admin' || lower === 'superadmin' || lower === 'super-admin' || lower === 'administrator'
@@ -90,17 +105,17 @@ export function useUserSession() {
       if (match) return true
     }
 
-    // 4. Permission list: contains any admin permission
-    if (Array.isArray(user.value.permissions)) {
-      const hasAdminPerm = user.value.permissions.some((p: any) => {
+    // 5. Permission list: contains any admin permission
+    if (Array.isArray(currentUser.permissions)) {
+      const hasAdminPerm = currentUser.permissions.some((p: any) => {
         const name = typeof p === 'string' ? p : p?.name
         return typeof name === 'string' && (name.includes('admin') || name.includes('manage_users') || name.includes('access_admin'))
       })
       if (hasAdminPerm) return true
     }
 
-    if (Array.isArray(user.value.permission_list)) {
-      const hasAdminPerm = user.value.permission_list.some((p: any) => {
+    if (Array.isArray(currentUser.permission_list)) {
+      const hasAdminPerm = currentUser.permission_list.some((p: any) => {
         const name = typeof p === 'string' ? p : p?.name
         return typeof name === 'string' && (name.includes('admin') || name.includes('manage_users') || name.includes('access_admin'))
       })
