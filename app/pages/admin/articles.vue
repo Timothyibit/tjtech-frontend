@@ -8,7 +8,7 @@ definePageMeta({
 const config = useRuntimeConfig()
 const toast = useToast()
 
-const { data: articles, refresh, pending } = await useAsyncData('admin-articles', async () => {
+const { data: articles, refresh, pending } = useAsyncData('admin-articles', async () => {
   return await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`).catch(() => [])
 }, { server: false, lazy: true, default: () => [] })
 

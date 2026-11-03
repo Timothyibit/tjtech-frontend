@@ -11,14 +11,14 @@ const props = defineProps<{
 const config = useRuntimeConfig()
 const UBadge = resolveComponent('UBadge')
 
-const { data, pending } = await useAsyncData('dashboard-sales', async () => {
+const { data, pending } = useAsyncData('dashboard-sales', async () => {
   return await $fetch(`${config.public.apiBaseUrl}/v1/dashboard/sales`, {
     query: {
       period: props.period,
       start: props.range.start,
       end: props.range.end
     }
-  })
+  }).catch(() => [])
 }, {
   watch: [() => props.period, () => props.range],
   server: false, 

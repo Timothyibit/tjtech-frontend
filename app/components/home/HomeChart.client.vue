@@ -20,14 +20,14 @@ type DataRecord = {
 const { width } = useElementSize(cardRef)
 
 // Switched to useAsyncData for instant load and secure cookie attachment
-const { data: apiResponse, pending } = await useAsyncData('dashboard-chart', async () => {
+const { data: apiResponse, pending } = useAsyncData('dashboard-chart', async () => {
   return await $fetch(`${config.public.apiBaseUrl}/v1/dashboard/chart`, {
     query: {
       period: props.period,
       start: props.range.start,
       end: props.range.end
     }
-  })
+  }).catch(() => [])
 }, {
   watch: [() => props.period, () => props.range],
   server: false,

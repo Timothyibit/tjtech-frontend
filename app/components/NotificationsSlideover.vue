@@ -4,7 +4,10 @@ import type { Notification } from '~/types'
 
 const { isNotificationsSlideoverOpen } = useAdminDashboard()
 
-const { data: notifications } = await useFetch<Notification[]>('/api/notifications')
+const { data: notifications } = useFetch<Notification[]>('/api/notifications', {
+  lazy: true,
+  default: () => []
+})
 </script>
 
 <template>

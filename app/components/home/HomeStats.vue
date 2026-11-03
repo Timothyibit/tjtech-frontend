@@ -19,14 +19,14 @@ function formatCurrency(value: number, currencyCode: string = 'NGN'): string {
 }
 
 // Switched to useAsyncData with lazy: true so the page renders instantly!
-const { data: apiResponse, pending } = await useAsyncData('dashboard-stats', async () => {
+const { data: apiResponse, pending } = useAsyncData('dashboard-stats', async () => {
   return await $fetch(`${config.public.apiBaseUrl}/v1/dashboard/stats`, {
     query: {
       period: props.period,
       start: props.range.start,
       end: props.range.end
     }
-  })
+  }).catch(() => ({}))
 }, {
   watch: [() => props.period, () => props.range],
   server: false,

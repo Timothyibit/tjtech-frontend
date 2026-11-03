@@ -3,7 +3,8 @@ import type { Member } from '~/types'
 
 const toast = useToast()
 
-const { data: remoteMembers } = await useApiFetch<Member[]>('/api/members', { 
+const { data: remoteMembers } = useFetch<Member[]>('/api/members', { 
+  lazy: true,
   default: () => [] 
 })
 

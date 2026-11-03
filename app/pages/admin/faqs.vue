@@ -9,8 +9,9 @@ const config = useRuntimeConfig()
 const { getToken, headerName } = useSanctumToken()
 const toast = useToast()
 
-const { data: faqs, refresh, pending } = await useApiFetch('/v1/admin/faqs', { 
-  server: false 
+const { data: faqs, refresh, pending } = useApiFetch('/v1/admin/faqs', { 
+  server: false,
+  lazy: true
 })
 
 const defaultTjFaqs = [

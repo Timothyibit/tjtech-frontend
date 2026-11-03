@@ -23,8 +23,9 @@ const currentProductId = ref<number | null>(null)
 const productToDelete = ref<number | null>(null)
 
 // useApiFetch completely replaces useAsyncData + $fetch and handles all the headers internally
-const { data: products, refresh, pending } = await useApiFetch('/v1/admin/products', {
-  server: false
+const { data: products, refresh, pending } = useApiFetch('/v1/admin/products', {
+  server: false,
+  lazy: true
 })
 
 const defaultTjProducts = [

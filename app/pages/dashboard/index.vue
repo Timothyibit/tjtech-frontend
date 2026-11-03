@@ -8,7 +8,7 @@ const config = useRuntimeConfig()
 const toast = useToast()
 const { isAdmin } = useUserSession()
 
-const { data: orders, pending, error } = await useAsyncData('user-orders-summary', async () => {
+const { data: orders, pending, error } = useAsyncData('user-orders-summary', async () => {
   try {
     const token = useCookie('auth_token').value
     
@@ -20,18 +20,12 @@ const { data: orders, pending, error } = await useAsyncData('user-orders-summary
       credentials: 'include' // Ensures your GitHub OAuth Sanctum cookies are sent
     })
     
-    console.log("Fetched orders successfully:", res)
     return res
   } catch (err: any) {
-    console.error("Failed to fetch orders:", err)
-    toast.add({ 
-      title: 'Could not load orders', 
-      description: err.response?._data?.message || 'Check browser console for details.', 
-      color: 'error' 
-    })
+    console.warn("Could not fetch orders:", err)
     return []
   }
-})
+}, { server: false, lazy: true, default: () => [] })
 
 const totalSpent = computed(() => {
   if (!orders.value || !Array.isArray(orders.value)) return 0

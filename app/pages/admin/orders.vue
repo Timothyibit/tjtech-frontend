@@ -14,11 +14,11 @@ const isUpdating = ref<number | null>(null)
 
 // 1. Removed 'await' and added 'lazy: true'. This allows the page to load instantly!
 const { data: stats, pending: statsPending, refresh: refreshStats } = useAsyncData('admin-order-stats', async () => {
-  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/stats`)
+  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/stats`).catch(() => null)
 }, { server: false, lazy: true, default: () => null })
 
 const { data: orders, pending: ordersPending, refresh: refreshOrders } = useAsyncData('admin-orders', async () => {
-  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`)
+  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`).catch(() => [])
 }, { server: false, lazy: true, default: () => [] })
 
 const filteredOrders = computed(() => {

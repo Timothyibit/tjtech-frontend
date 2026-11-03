@@ -11,17 +11,21 @@ const toast = useToast()
 const search = ref('')
 const isDownloading = ref<number | null>(null)
 
-  const { data: orders, pending } = await useAsyncData('user-orders', () => {
-  const token = useCookie('auth_token').value
-  
-  return $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
-    headers: {
-      'Accept': 'application/json',
-      ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-    },
-    credentials: 'include'
-  })
-})
+const { data: orders, pending } = useAsyncData('user-orders', async () => {
+  try {
+    const token = useCookie('auth_token').value
+    
+    return await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
+      headers: {
+        'Accept': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      },
+      credentials: 'include'
+    })
+  } catch (err) {
+    return []
+  }
+}, { server: false, lazy: true, default: () => [] })
 
 const filteredOrders = computed(() => {
   if (!orders.value) return []
