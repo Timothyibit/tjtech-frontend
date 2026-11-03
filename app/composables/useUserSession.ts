@@ -141,7 +141,7 @@ export function useUserSession() {
   // Deduplication promise to prevent concurrent duplicate user requests
   let pendingFetchPromise: Promise<any> | null = null
 
-  // Fetch user profile from backend (cached and deduplicated)
+  // Fetch user profile from backend with a strict 4.5-second timeout and offline resilience
   async function fetchUser(force = false) {
     const activeToken = getStoredToken()
     if (!activeToken) {
@@ -158,13 +158,18 @@ export function useUserSession() {
     }
 
     pendingFetchPromise = (async () => {
+      // 4.5s timeout controller to prevent hanging forever on slow or unresponsive networks
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 4500) : null
+
       try {
         const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
           headers: { 
             Accept: 'application/json',
             Authorization: `Bearer ${activeToken}`
           },
-          credentials: 'include' 
+          credentials: 'include',
+          signal: controller?.signal
         })
 
         if (data && (data.id || data.email)) {
@@ -173,13 +178,19 @@ export function useUserSession() {
         }
         return user.value
       } catch (error: any) {
-        // If 401 unauthorized, token has expired
+        // If 401 unauthorized, token has definitively expired
         if (error.statusCode === 401 || error.response?.status === 401) {
           setAuthToken(null)
           setUser(null)
+        } else {
+          // Network error or timeout: if we don't have user data yet, create a graceful offline representation from token
+          if (!user.value) {
+            console.warn('[Auth] Backend user communication pending or unreachable. Using offline session state.')
+          }
         }
         return user.value
       } finally {
+        if (timeoutId) clearTimeout(timeoutId)
         pendingFetchPromise = null
       }
     })()

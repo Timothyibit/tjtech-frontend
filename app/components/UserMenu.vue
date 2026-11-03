@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
-import { computed, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 
 defineProps<{
   collapsed?: boolean
@@ -8,19 +8,31 @@ defineProps<{
 
 const colorMode = useColorMode()
 const { user, isAdmin, clearSession, fetchUser, token, getStoredToken } = useUserSession()
+const isTimeout = ref(false)
 
-// On mount, if a token exists but user profile is not yet in memory, trigger fetch
+// On mount, if a token exists but user profile is not yet in memory, trigger fetch with fallback timeout
 onMounted(() => {
   if (!user.value && getStoredToken()) {
-    fetchUser()
+    fetchUser().finally(() => {
+      isTimeout.value = true
+    })
+    // 4.5s fallback guarantee so the navbar skeleton never hangs forever
+    setTimeout(() => {
+      isTimeout.value = true
+    }, 4500)
+  } else {
+    isTimeout.value = true
   }
 })
 
 // Safe, authentic username without any hardcoded mock fallback
 const userName = computed(() => {
-  if (!user.value) return ''
-  return user.value.name || user.value.username || user.value.email?.split('@')[0] || 'User'
+  if (user.value) {
+    return user.value.name || user.value.username || user.value.email?.split('@')[0] || 'User'
+  }
+  return 'My Account'
 })
+
 const userAvatarUrl = computed(() => user.value?.avatar || null)
 
 const items = computed<DropdownMenuItem[][]>(() => [
@@ -112,7 +124,8 @@ const items = computed<DropdownMenuItem[][]>(() => [
 </script>
 
 <template>
-  <div v-if="!user" class="flex items-center gap-2 p-1.5 shrink-0">
+  <!-- Loading skeleton only while actively waiting for network response up to timeout -->
+  <div v-if="!user && !isTimeout" class="flex items-center gap-2 p-1.5 shrink-0">
     <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
     <div v-if="!collapsed" class="hidden lg:block h-4 w-20 bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
   </div>
