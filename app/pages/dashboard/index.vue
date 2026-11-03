@@ -6,6 +6,7 @@ definePageMeta({
 
 const config = useRuntimeConfig()
 const toast = useToast()
+const { isAdmin } = useUserSession()
 
 const { data: orders, pending, error } = await useAsyncData('user-orders-summary', async () => {
   try {
@@ -51,13 +52,39 @@ const formatPrice = (price: number) => {
     <template #header>
       <UDashboardNavbar title="Account Overview">
         <template #right>
-          <UButton label="Browse Store" icon="i-lucide-shopping-bag" to="/products" color="neutral" variant="ghost" />
+          <UButton
+            v-if="isAdmin"
+            label="Open Admin Control Panel"
+            icon="i-lucide-shield-alert"
+            to="/admin"
+            color="primary"
+            variant="subtle"
+            size="sm"
+          />
+          <UButton
+            label="Browse Store"
+            icon="i-lucide-shopping-bag"
+            to="/products"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+          />
         </template>
       </UDashboardNavbar>
     </template>
 
     <template #body>
       <div class="space-y-6">
+        <!-- Admin Alert Notice Card -->
+        <UAlert
+          v-if="isAdmin"
+          title="Administrator Privileges Active"
+          description="You are currently viewing the customer portal. Switch to the Admin Control Panel to manage products, customers, orders, and system settings."
+          icon="i-lucide-shield-check"
+          color="primary"
+          variant="subtle"
+          :actions="[{ label: 'Go to Admin Panel', to: '/admin', color: 'primary' }]"
+        />
         
         <!-- Error Banner if API Fails -->
         <UAlert 

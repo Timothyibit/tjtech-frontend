@@ -178,6 +178,15 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
         <NuxtLink to="/forgot-password" class="text-primary text-xs font-medium hover:underline">Forgot password?</NuxtLink>
       </template>
 
+      <template #separator>
+        <div class="relative flex items-center justify-center my-4">
+          <div class="absolute inset-0 flex items-center">
+            <span class="w-full border-t border-default" />
+          </div>
+          <span class="relative bg-white dark:bg-gray-900 px-3 text-xs uppercase text-muted font-medium">or</span>
+        </div>
+      </template>
+
       <template #footer>
         <p class="text-xs text-center text-gray-500 dark:text-gray-400">
           By signing in, you agree to our <NuxtLink to="/terms" class="underline hover:text-gray-700">Terms of Service</NuxtLink> and <NuxtLink to="/privacy" class="underline hover:text-gray-700">Privacy Policy</NuxtLink>.

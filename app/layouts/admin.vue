@@ -85,6 +85,18 @@ const links = [
   ],
   [
     {
+      label: "Customer Dashboard",
+      icon: "i-lucide-layout-dashboard",
+      to: "/dashboard",
+      onSelect: () => { open.value = false; }
+    },
+    {
+      label: "Home Storefront",
+      icon: "i-lucide-house",
+      to: "/",
+      onSelect: () => { open.value = false; }
+    },
+    {
       label: "Documentation",
       icon: "i-lucide-book",
       to: "https://ui.nuxt.com/pro/getting-started",

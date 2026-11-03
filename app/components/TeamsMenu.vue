@@ -1,44 +1,56 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
+import { ref, computed } from 'vue'
 
 defineProps<{
   collapsed?: boolean
 }>()
 
+const router = useRouter()
+
 const teams = ref([{
-  label: 'Nuxt',
+  label: 'T-J Tech Admin',
   avatar: {
-    src: 'https://github.com/nuxt.png',
-    alt: 'Nuxt'
+    src: '/assets/aistudio/T-J_Technologies_Logo__Silver_-removebg-preview_3d9d91d1.png',
+    alt: 'T-J Tech Admin'
   }
 }, {
-  label: 'NuxtHub',
+  label: 'Main Storefront',
   avatar: {
-    src: 'https://github.com/nuxt-hub.png',
-    alt: 'NuxtHub'
-  }
-}, {
-  label: 'NuxtLabs',
-  avatar: {
-    src: 'https://github.com/nuxtlabs.png',
-    alt: 'NuxtLabs'
+    src: '/assets/aistudio/T-J_Technologies_Logo__Silver_-removebg-preview_3d9d91d1.png',
+    alt: 'Storefront'
   }
 }])
+
 const selectedTeam = ref(teams.value[0])
 
 const items = computed<DropdownMenuItem[][]>(() => {
-  return [teams.value.map(team => ({
-    ...team,
-    onSelect() {
-      selectedTeam.value = team
-    }
-  })), [{
-    label: 'Create team',
-    icon: 'i-lucide-circle-plus'
-  }, {
-    label: 'Manage teams',
-    icon: 'i-lucide-cog'
-  }]]
+  return [
+    [
+      {
+        label: 'T-J Tech Admin Panel',
+        avatar: teams.value[0].avatar,
+        onSelect() {
+          selectedTeam.value = teams.value[0]
+          router.push('/admin')
+        }
+      },
+      {
+        label: 'Customer Dashboard',
+        icon: 'i-lucide-layout-dashboard',
+        onSelect() {
+          router.push('/dashboard')
+        }
+      },
+      {
+        label: 'Home Storefront',
+        icon: 'i-lucide-house',
+        onSelect() {
+          router.push('/')
+        }
+      }
+    ]
+  ]
 })
 </script>
 
@@ -46,29 +58,42 @@ const items = computed<DropdownMenuItem[][]>(() => {
   <UDropdownMenu
     :items="items"
     :content="{ align: 'center', collisionPadding: 12 }"
-    :ui="{ content: collapsed ? 'w-40' : 'w-(--reka-dropdown-menu-trigger-width)' }"
+    :ui="{ content: collapsed ? 'w-48' : 'w-(--reka-dropdown-menu-trigger-width)' }"
   >
     <UButton
-      v-bind="{
-        ...selectedTeam,
-        label: collapsed ? undefined : selectedTeam?.label,
-        trailingIcon: collapsed ? undefined : 'i-lucide-chevrons-up-down'
-      }"
       color="neutral"
       variant="ghost"
       block
       :square="collapsed"
-      class="responsive-team-btn data-[state=open]:bg-elevated"
-      :class="[!collapsed && 'py-2']"
+      class="responsive-team-btn data-[state=open]:bg-elevated flex items-center gap-2 cursor-pointer"
+      :class="[!collapsed && 'py-2 px-2.5']"
       :ui="{
         trailingIcon: 'text-dimmed'
       }"
-    />
+    >
+      <img
+        src="/assets/aistudio/T-J_Technologies_Logo__Silver_-removebg-preview_3d9d91d1.png"
+        alt="T-J Tech Logo"
+        class="h-6 w-auto object-contain shrink-0"
+      />
+      <div v-if="!collapsed" class="flex flex-col text-left leading-tight truncate flex-1">
+        <span class="font-bold text-sm tracking-tight text-gray-900 dark:text-white truncate">
+          T-J Tech
+        </span>
+        <span class="text-[9px] font-semibold tracking-wider text-primary uppercase truncate">
+          Admin Control
+        </span>
+      </div>
+      <UIcon
+        v-if="!collapsed"
+        name="i-lucide-chevrons-up-down"
+        class="size-4 shrink-0 text-muted"
+      />
+    </UButton>
   </UDropdownMenu>
 </template>
 
 <style scoped>
-/* Force the button to shrink to just the avatar on screens smaller than 1024px (Tablets & Mobile) */
 @media (max-width: 1023px) {
   .responsive-team-btn :deep(.truncate),
   .responsive-team-btn :deep([class*="i-lucide-chevrons-up-down"]) {

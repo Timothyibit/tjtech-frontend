@@ -10,14 +10,21 @@ const { isAdmin } = useUserSession()
 // Convert links to a computed array so it reacts dynamically when the user logs in
 const links = computed<NavigationMenuItem[][]>(() => [
   [
-    // Inject admin return shortcut if applicable
+    // Inject prominent admin return shortcut if user has administrator privileges
     ...(isAdmin.value ? [{
-      label: 'Switch to Admin Panel',
+      label: 'Admin Control Panel',
       icon: 'i-lucide-shield-alert',
       to: '/admin',
       badge: 'Admin',
+      class: 'text-primary font-semibold',
       onSelect: () => { open.value = false }
     }] : []),
+    {
+      label: 'Home Storefront',
+      icon: 'i-lucide-house',
+      to: '/',
+      onSelect: () => { open.value = false }
+    },
     {
       label: 'Overview',
       icon: 'i-lucide-layout-dashboard',
@@ -53,7 +60,7 @@ const links = computed<NavigationMenuItem[][]>(() => [
   ],
   [
     {
-      label: 'Storefront',
+      label: 'Browse Products',
       icon: 'i-lucide-shopping-bag',
       to: '/products'
     },
@@ -77,11 +84,24 @@ const links = computed<NavigationMenuItem[][]>(() => [
       :ui="{ footer: 'lg:border-t lg:border-default' }"
     >
       <template #header="{ collapsed }">
-        <NuxtLink to="/" class="flex items-center gap-3 px-2 py-1 focus:outline-none">
-          <UIcon name="i-lucide-cpu" class="w-6 h-6 text-primary shrink-0" />
-          <span v-if="!collapsed" class="font-bold text-gray-900 dark:text-white truncate">
-            TJ Tech
-          </span>
+        <NuxtLink
+          to="/"
+          class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-elevated transition-colors cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          title="Return to Home Storefront"
+        >
+          <img
+            src="/assets/aistudio/T-J_Technologies_Logo__Silver_-removebg-preview_3d9d91d1.png"
+            alt="T-J Tech Logo"
+            class="h-7 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
+          />
+          <div v-if="!collapsed" class="flex flex-col justify-center leading-tight">
+            <span class="font-bold text-sm tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">
+              T-J Tech
+            </span>
+            <span class="text-[9px] font-semibold tracking-wider text-muted uppercase">
+              ← Back to Home
+            </span>
+          </div>
         </NuxtLink>
       </template>
 
