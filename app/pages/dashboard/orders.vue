@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 
 definePageMeta({
   layout: 'dashboard',
-  middleware: 'auth'
+  // middleware: 'auth'
 })
 
 const config = useRuntimeConfig()

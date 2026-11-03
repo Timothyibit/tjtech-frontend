@@ -141,9 +141,9 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
     )
     if (hasAdminRole) {
-      router.push('/admin')
+      await navigateTo('/admin')
     } else {
-      router.push('/dashboard')
+      await navigateTo('/dashboard')
     }
 
   } catch (error: any) {

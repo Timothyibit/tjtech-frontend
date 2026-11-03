@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 definePageMeta({
-  middleware: 'auth'
+  // middleware: 'auth'
 })
 
 const { user, clearSession } = useUserSession()

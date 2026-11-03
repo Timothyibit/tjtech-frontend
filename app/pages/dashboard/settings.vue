@@ -3,7 +3,7 @@ import type { NavigationMenuItem } from "@nuxt/ui";
 
 definePageMeta({
   layout: "dashboard",
-  middleware: "auth",
+  // middleware: "auth",
 });
 
 const links = [
