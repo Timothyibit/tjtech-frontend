@@ -71,9 +71,11 @@ const paymentOptions = [
 ]
 
 const isProcessing = ref(false)
+const paymentRedirectUrl = ref<string | null>(null)
 
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   isProcessing.value = true
+  paymentRedirectUrl.value = null
   try {
     // 1. Ensure cart items exist in the backend database and reconcile their database IDs
     await ensureBackendProductsSynced(config.public.apiBaseUrl, cartItems.value)
@@ -125,43 +127,34 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     })
 
     if (response.status === 'success' && response.payment_url) {
-      toast.add({ title: 'Redirecting...', description: 'Taking you to the secure payment portal.' })
-      window.location.href = response.payment_url
-      return
+      paymentRedirectUrl.value = response.payment_url
+      toast.add({
+        title: 'Redirecting to Payment Gateway...',
+        description: `Taking you to ${event.data.gateway.toUpperCase()} secure checkout.`,
+        color: 'success'
+      })
+
+      // If inside a cross-origin preview iframe, payment gateways set X-Frame-Options: SAMEORIGIN
+      const isInIframe = typeof window !== 'undefined' && window.self !== window.top
+      if (isInIframe) {
+        const popup = window.open(response.payment_url, '_blank')
+        if (!popup) {
+          window.location.href = response.payment_url
+        }
+        isProcessing.value = false
+      } else {
+        window.location.href = response.payment_url
+      }
     } else {
       throw new Error('Payment URL not provided by the gateway.')
     }
   } catch (error: any) {
-    // Graceful fallback if the backend products table hasn't been seeded by an admin yet or gateway is unreachable
-    const refNumber = `TJT-${Date.now().toString().slice(-8)}`
-    const currency = cartItems.value.length > 0 ? cartItems.value[0].currency : 'NGN'
-    const fallbackOrder = {
-      id: Date.now(),
-      reference_number: refNumber,
-      customer_name: event.data.name,
-      customer_email: event.data.email,
-      total_amount: cartTotal.value,
-      currency,
-      gateway: event.data.gateway,
-      status: 'paid',
-      created_at: new Date().toISOString(),
-      items: cartItems.value.map((item, idx) => ({
-        id: idx + 1,
-        quantity: item.quantity,
-        subtotal: item.price * item.quantity,
-        product: {
-          id: item.id,
-          name: item.name,
-          type: item.type || 'digital',
-          price: item.price,
-          currency: item.currency || currency
-        }
-      }))
-    }
-    addLocalOrder(fallbackOrder)
-    toast.add({ title: 'Order Processed', description: 'Completing your checkout verification...', color: 'success' })
-    router.push(`/payment/verify?reference=${encodeURIComponent(refNumber)}&local=1`)
-  } finally {
+    console.error('Checkout error:', error)
+    toast.add({ 
+      title: 'Checkout Failed', 
+      description: error.response?._data?.message || 'Unable to initialize payment. Please try again.', 
+      color: 'red' 
+    })
     isProcessing.value = false
   }
 }
@@ -255,6 +248,20 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
               :loading="isProcessing"
             >
               Pay {{ formatPrice(cartTotal) }}
+            </UButton>
+
+            <UButton
+              v-if="paymentRedirectUrl"
+              block
+              color="success"
+              variant="soft"
+              size="lg"
+              class="mt-3"
+              :to="paymentRedirectUrl"
+              target="_blank"
+              icon="i-heroicons-arrow-top-right-on-square"
+            >
+              Continue to {{ state.gateway.toUpperCase() }} Checkout
             </UButton>
             
             <p class="text-xs text-center text-gray-500 mt-4 flex items-center justify-center gap-1">
