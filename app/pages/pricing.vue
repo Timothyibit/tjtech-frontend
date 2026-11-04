@@ -3,21 +3,27 @@ import { ref, computed } from 'vue'
 
 const config = useRuntimeConfig()
 const { addToCart, isInCart, toggleCart } = useCart()
+const { activeProducts, syncProductsFromApi } = useTjStoreData()
 
 // 1. Fetch raw data from CMS
 const { data: rawPage } = await useAsyncData("pricing", () =>
   queryCollection("pricing").first()
 )
 
-// 2. Fetch live store products to integrate real-time products
-const { data: products } = await useAsyncData('pricing-store-products', async () => {
+// 2. Fetch live store products to integrate real-time products with fallback to shared store
+const { data: remoteProducts } = useAsyncData('pricing-store-products', async () => {
   try {
-    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/products`)
-    return Array.isArray(res) ? res : (res?.data || [])
+    return await $fetch(`${config.public.apiBaseUrl}/v1/products`)
   } catch {
-    return []
+    return null
   }
-})
+}, { server: false, lazy: true })
+
+watch(remoteProducts, (val) => {
+  if (val) syncProductsFromApi(val)
+}, { immediate: true })
+
+const products = computed(() => activeProducts.value)
 
 // Flatten the data so the template can see page.plans, page.faq, etc.
 const page = computed(() => {

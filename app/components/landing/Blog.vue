@@ -1,20 +1,37 @@
 <script setup lang="ts">
+import { computed, watch } from "vue";
 import type { IndexCollectionItem } from "@nuxt/content";
 
 defineProps<{
   page: IndexCollectionItem;
 }>();
 
-const { data: posts } = await useAsyncData("posts", () =>
-  queryCollection("posts").order("date", "DESC").limit(3).all()
-);
-if (!posts.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: "blogs posts not found",
-    fatal: true,
-  });
-}
+const config = useRuntimeConfig();
+const { publishedArticles, syncArticlesFromApi } = useTjStoreData();
+
+const { data: rawPosts } = useAsyncData("landing-articles", async () => {
+  try {
+    return await $fetch(`${config.public.apiBaseUrl}/v1/articles`);
+  } catch {
+    return null;
+  }
+}, { server: false, lazy: true });
+
+watch(rawPosts, (val) => {
+  if (val) syncArticlesFromApi(val);
+}, { immediate: true });
+
+const posts = computed(() => {
+  return (publishedArticles.value || []).slice(0, 3).map((post: any) => ({
+    title: post.title,
+    description: post.excerpt || post.description,
+    path: `/blog/${post.slug || post.id}`,
+    date: post.published_at || post.date || new Date().toISOString(),
+    image: post.image,
+    authors: post.authors || [],
+    badge: post.badge
+  }));
+});
 </script>
 
 <template>

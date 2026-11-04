@@ -1,10 +1,21 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
 const { addToCart, removeFromCart, isInCart, toggleCart } = useCart() 
+const { activeProducts, syncProductsFromApi } = useTjStoreData()
 
-const { data: products, pending } = await useAsyncData('public-products', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/products`)
-)
+const { data: remoteProducts, pending } = useAsyncData('public-products', async () => {
+  try {
+    return await $fetch(`${config.public.apiBaseUrl}/v1/products`)
+  } catch {
+    return null
+  }
+}, { server: false, lazy: true })
+
+watch(remoteProducts, (val) => {
+  if (val) syncProductsFromApi(val)
+}, { immediate: true })
+
+const products = computed(() => activeProducts.value)
 
 useSeoMeta({
   title: 'Products & Courses - TJ Tech',
@@ -28,7 +39,7 @@ const handleBuyNow = (product: any) => {
 // FIXED: Checks if the image is already a full Cloudflare URL before prepending local storage
 const getImageUrl = (path: string | null) => {
   if (!path) return 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
-  if (path.startsWith('http')) return path
+  if (path.startsWith('http') || path.startsWith('/')) return path
   return `${config.public.apiBaseUrl}/storage/${path}` 
 }
 </script>
@@ -42,7 +53,7 @@ const getImageUrl = (path: string | null) => {
     />
 
     <UPageBody>
-      <div v-if="pending" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-if="pending && (!products || products.length === 0)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <USkeleton v-for="i in 3" :key="i" class="h-80 w-full rounded-xl" />
       </div>
 
@@ -54,7 +65,7 @@ const getImageUrl = (path: string | null) => {
         <NuxtLink 
           v-for="product in products" 
           :key="product.id" 
-          :to="`/products/${product.slug}`" 
+          :to="`/products/${product.slug || product.id}`" 
           class="group relative block overflow-hidden rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
           <!-- Wishlist Button -->

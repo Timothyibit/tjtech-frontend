@@ -3,41 +3,51 @@ import { computed } from 'vue'
 
 const route = useRoute()
 const config = useRuntimeConfig()
+const { getArticleBySlugOrId, normalizeArticle } = useTjStoreData() as any
 
-// Fetch data on the client side to avoid the Node SSR connection crash
-const { data: rawPost, pending, error } = await useAsyncData(`article-${route.params.slug}`, () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/articles/${route.params.slug}`),
-  { server: false } 
-)
+// Fetch data on the client side with fallback to shared store articles
+const { data: rawPost, pending } = useAsyncData(`article-${route.params.slug}`, async () => {
+  try {
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/articles/${route.params.slug}`)
+    return res?.data || res
+  } catch {
+    return null
+  }
+}, { server: false, lazy: true })
 
-// Safely map data and parse the JSON blocks
+// Safely map data and parse the JSON blocks, falling back to shared store
 const post = computed(() => {
-  if (!rawPost.value) return null
+  const source = (rawPost.value && rawPost.value.title)
+    ? rawPost.value
+    : getArticleBySlugOrId(route.params.slug as string)
 
-  const rawDate = rawPost.value.published_at || rawPost.value.created_at
+  if (!source) return null
+
+  const rawDate = source.published_at || source.created_at || source.date
   
-  // Safety net to parse Laravel JSON strings into Vue Arrays
   let parsedContent = []
-  if (Array.isArray(rawPost.value.content)) {
-    parsedContent = rawPost.value.content
-  } else if (typeof rawPost.value.content === 'string') {
+  if (Array.isArray(source.content)) {
+    parsedContent = source.content
+  } else if (typeof source.content === 'string') {
     try {
-      parsedContent = JSON.parse(rawPost.value.content)
+      parsedContent = JSON.parse(source.content)
     } catch (e) {
-      parsedContent = []
+      parsedContent = [{ id: 'rt-fallback', type: 'rich-text', content: source.content }]
     }
   }
 
   return {
-    ...rawPost.value,
+    ...source,
     content: parsedContent,
-    date: rawDate ? rawDate.replace(' ', 'T') : new Date().toISOString(),
-    description: rawPost.value.excerpt
+    date: rawDate ? String(rawDate).replace(' ', 'T') : new Date().toISOString(),
+    description: source.excerpt || source.description
   }
 })
 
+const error = computed(() => !pending.value && !post.value)
+
 // Derived SEO
-const title = computed(() => post.value?.title || 'Loading...')
+const title = computed(() => post.value?.title || 'Blog Article - TJ Tech')
 const description = computed(() => post.value?.description || '')
 
 useSeoMeta({
@@ -59,7 +69,7 @@ if (post.value?.image?.src) {
     <ClientOnly>
       
       <!-- Loading State -->
-      <div v-if="pending" class="py-12 space-y-8">
+      <div v-if="pending && !post" class="py-12 space-y-8">
         <USkeleton class="h-12 w-3/4 rounded-lg" />
         <USkeleton class="h-6 w-1/2 rounded-lg" />
         <USkeleton class="h-96 w-full rounded-2xl mt-8" />

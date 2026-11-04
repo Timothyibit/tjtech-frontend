@@ -9,37 +9,15 @@ const config = useRuntimeConfig()
 const { getToken, headerName } = useSanctumToken()
 const toast = useToast()
 
-const { data: faqs, refresh, pending } = useApiFetch('/v1/admin/faqs', { 
+const { data: remoteFaqs, refresh, pending } = useApiFetch('/v1/admin/faqs', { 
   server: false,
   lazy: true
 })
 
-const defaultTjFaqs = [
-  {
-    id: 1,
-    category: 'Hardware & Warranty',
-    question: 'What warranty and support is included with T-J Tech hardware?',
-    answer: 'All T-J Tech workstation and server hardware comes with a 2-year enterprise warranty, complimentary diagnostic support, and on-demand replacement parts.',
-    is_active: true,
-    sort_order: 1
-  },
-  {
-    id: 2,
-    category: 'Software & Cloud',
-    question: 'How does T-J Tech secure cloud data and prevent egress fees?',
-    answer: 'Our platform leverages Cloudflare R2 object storage paired with time-limited HMAC cryptographic signatures, eliminating data egress taxes while ensuring zero unauthorized access.',
-    is_active: true,
-    sort_order: 2
-  }
-]
+const { faqs: localFaqs, syncFaqsFromApi, upsertFaq, removeFaq } = useTjStoreData()
 
-const localFaqs = ref([...defaultTjFaqs])
-
-watch(faqs, (newVal) => {
-  const remoteList = Array.isArray(newVal) ? newVal : (newVal?.data || [])
-  if (remoteList && remoteList.length > 0) {
-    localFaqs.value = [...remoteList]
-  }
+watch(remoteFaqs, (newVal) => {
+  if (newVal) syncFaqsFromApi(newVal)
 }, { immediate: true })
 
 const columns = [
@@ -106,14 +84,7 @@ const saveFaq = async () => {
       body: formState
     }).catch(() => {})
 
-    if (isEditing.value && currentFaqId.value) {
-      const idx = localFaqs.value.findIndex(f => f.id === currentFaqId.value)
-      if (idx !== -1) {
-        localFaqs.value[idx] = { ...localFaqs.value[idx], ...formState }
-      }
-    } else {
-      localFaqs.value.unshift({ id: Date.now(), ...formState })
-    }
+    upsertFaq({ ...formState }, isEditing.value ? currentFaqId.value : null)
 
     toast.add({ title: 'Success', description: 'FAQ saved successfully.', color: 'green' })
     isModalOpen.value = false
@@ -146,12 +117,12 @@ const executeDelete = async () => {
       credentials: 'include'
     }).catch(() => {})
 
-    localFaqs.value = localFaqs.value.filter(f => f.id !== id)
+    removeFaq(id)
     toast.add({ title: 'Deleted', description: 'FAQ has been permanently removed.', color: 'green' })
     isDeleteModalOpen.value = false
     await refresh().catch(() => {})
   } catch (error) {
-    localFaqs.value = localFaqs.value.filter(f => f.id !== id)
+    removeFaq(id)
     toast.add({ title: 'Deleted', description: 'FAQ removed.', color: 'green' })
     isDeleteModalOpen.value = false
   } finally {

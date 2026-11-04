@@ -1,21 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 
 const config = useRuntimeConfig()
+const { activeFaqs, syncFaqsFromApi } = useTjStoreData()
 
-// 1. Fetch FAQs directly from the Laravel Database API
-const { data: rawFaqs, pending } = await useAsyncData('landing-faqs', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/faqs`)
-)
+// 1. Fetch FAQs directly from the Laravel Database API with fallback to shared store
+const { data: rawFaqs, pending } = useAsyncData('landing-faqs', async () => {
+  try {
+    return await $fetch(`${config.public.apiBaseUrl}/v1/faqs`)
+  } catch {
+    return null
+  }
+}, { server: false, lazy: true })
+
+watch(rawFaqs, (val) => {
+  if (val) syncFaqsFromApi(val)
+}, { immediate: true })
 
 // 2. Group them by category to power the UTabs
 const items = computed(() => {
-  const list = Array.isArray(rawFaqs.value) ? rawFaqs.value : (rawFaqs.value?.data || [])
+  const list = activeFaqs.value || []
   if (!list.length) return []
   
   const groups = list.reduce((acc: any, faq: any) => {
-    if (!acc[faq.category]) acc[faq.category] = []
-    acc[faq.category].push({ label: faq.question, content: faq.answer })
+    const cat = faq.category || 'General'
+    if (!acc[cat]) acc[cat] = []
+    acc[cat].push({ label: faq.question, content: faq.answer })
     return acc
   }, {})
 
@@ -46,7 +56,7 @@ const ui = {
       description: 'text-left mt-2 text-sm sm:text-md lg:text-sm text-muted'
     }"
   >
-    <div v-if="pending" class="flex justify-center py-8">
+    <div v-if="pending && items.length === 0" class="flex justify-center py-8">
       <UIcon name="i-heroicons-arrow-path" class="w-6 h-6 animate-spin text-primary" />
     </div>
 

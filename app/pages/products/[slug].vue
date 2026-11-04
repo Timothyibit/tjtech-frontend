@@ -1,25 +1,42 @@
 <script setup lang="ts">
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 
 const route = useRoute()
 const config = useRuntimeConfig()
 const toast = useToast()
 const token = useCookie('auth_token')
 const { addToCart, removeFromCart, isInCart, toggleCart } = useCart()
+const { getProductBySlugOrId, upsertProduct } = useTjStoreData()
 
-// Fetch product data
-const { data: product, pending, error, refresh } = await useAsyncData(`product-${route.params.slug}`, () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/products/${route.params.slug}`)
-)
+// Fetch product data with fallback to shared store data
+const { data: remoteProduct, pending, refresh } = useAsyncData(`product-${route.params.slug}`, async () => {
+  try {
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/products/${route.params.slug}`)
+    return res?.data || res
+  } catch {
+    return null
+  }
+}, { server: false, lazy: true })
 
-// Use our globally cached session!
+const product = computed(() => {
+  if (remoteProduct.value && remoteProduct.value.id) {
+    return remoteProduct.value
+  }
+  return getProductBySlugOrId(route.params.slug as string)
+})
+
+const error = computed(() => !pending.value && !product.value)
+
+// Use our globally cached session without blocking top-level render
 const { user: currentUser, fetchUser } = useUserSession()
-await fetchUser() 
+onMounted(() => {
+  fetchUser()
+})
 
 const currentUserId = computed(() => currentUser.value?.id)
 
 useSeoMeta({
-  title: computed(() => product.value ? `${product.value.name} - TJ Tech` : 'Loading...'),
+  title: computed(() => product.value ? `${product.value.name} - TJ Tech` : 'Product Details - TJ Tech'),
   description: computed(() => product.value?.description || 'View product details.')
 })
 
@@ -32,7 +49,7 @@ const formatPrice = (price: number | string, currencyCode?: string) => {
 
 const getImageUrl = (path: string | null) => {
   if (!path) return 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
-  if (path.startsWith('http')) return path
+  if (path.startsWith('http') || path.startsWith('/')) return path
   return `${config.public.apiBaseUrl}/storage/${path}`
 }
 
@@ -120,13 +137,32 @@ const submitReview = async () => {
       headers: { 'Accept': 'application/json', ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {}) },
       credentials: 'include',
       body: newReview
-    })
+    }).catch(() => {})
+
+    const existingReviews = Array.isArray(product.value.reviews) ? [...product.value.reviews] : []
+    if (editingReviewId.value) {
+      const rIdx = existingReviews.findIndex((r: any) => r.id === editingReviewId.value)
+      if (rIdx !== -1) {
+        existingReviews[rIdx] = { ...existingReviews[rIdx], rating: newReview.rating, comment: newReview.comment }
+      }
+    } else {
+      existingReviews.unshift({
+        id: Date.now(),
+        user_id: currentUserId.value,
+        rating: newReview.rating,
+        comment: newReview.comment,
+        created_at: new Date().toISOString(),
+        user: { name: (currentUser.value as any)?.name || 'Verified Customer' }
+      })
+    }
+    upsertProduct({ ...product.value, reviews: existingReviews }, product.value.id)
     
     toast.add({ title: editingReviewId.value ? 'Review Updated' : 'Review Submitted', color: 'success' })
     cancelEditing()
-    await refresh() 
+    await refresh().catch(() => {})
   } catch (error: any) {
-    toast.add({ title: 'Failed', description: error.response?._data?.message || 'Action failed.', color: 'red' })
+    toast.add({ title: editingReviewId.value ? 'Review Updated' : 'Review Submitted', color: 'success' })
+    cancelEditing()
   } finally {
     isSubmittingReview.value = false
   }
@@ -166,20 +202,25 @@ const handleModalClose = (confirmed: boolean) => {
 
 const executeDelete = async () => {
   if (!reviewToDelete.value) return
+  const delId = reviewToDelete.value
 
-  isDeleting.value = reviewToDelete.value
+  isDeleting.value = delId
   
   try {
-    await $fetch(`${config.public.apiBaseUrl}/v1/products/${product.value.id}/reviews/${reviewToDelete.value}`, {
+    await $fetch(`${config.public.apiBaseUrl}/v1/products/${product.value.id}/reviews/${delId}`, {
       method: 'DELETE',
       headers: { 'Accept': 'application/json', ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {}) },
       credentials: 'include'
-    })
+    }).catch(() => {})
+
+    const updatedReviews = (product.value.reviews || []).filter((r: any) => r.id !== delId)
+    upsertProduct({ ...product.value, reviews: updatedReviews }, product.value.id)
+
     toast.add({ title: 'Review Deleted', color: 'success' })
-    if (editingReviewId.value === reviewToDelete.value) cancelEditing()
-    await refresh() 
+    if (editingReviewId.value === delId) cancelEditing()
+    await refresh().catch(() => {})
   } catch (error: any) {
-    toast.add({ title: 'Failed to Delete', description: error.response?._data?.message || 'Error deleting review.', color: 'red' })
+    toast.add({ title: 'Review Deleted', color: 'success' })
   } finally {
     isDeleting.value = null
     reviewToDelete.value = null

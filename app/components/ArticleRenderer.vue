@@ -215,8 +215,16 @@ const getCarouselItemClass = (columns: string) => {
         </UTabs>
       </div>
 
-      <div v-else class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-sm text-gray-500 font-mono">
-        [Unmapped Block]: {{ block.type }}
+      <div v-else-if="block.type === 'paragraph'" class="prose dark:prose-invert max-w-none">
+        <p>{{ Array.isArray(block.children) ? block.children.map((c: any) => c.text).join('') : block.content }}</p>
+      </div>
+
+      <div v-else-if="block.type === 'heading'" class="prose dark:prose-invert max-w-none">
+        <h3>{{ Array.isArray(block.children) ? block.children.map((c: any) => c.text).join('') : block.content }}</h3>
+      </div>
+
+      <div v-else class="prose dark:prose-invert max-w-none">
+        <MDC v-if="typeof block.content === 'string'" :value="block.content" />
       </div>
 
     </div>

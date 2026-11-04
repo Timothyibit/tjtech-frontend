@@ -23,41 +23,15 @@ const currentProductId = ref<number | null>(null)
 const productToDelete = ref<number | null>(null)
 
 // useApiFetch completely replaces useAsyncData + $fetch and handles all the headers internally
-const { data: products, refresh, pending } = useApiFetch('/v1/admin/products', {
+const { data: remoteProducts, refresh, pending } = useApiFetch('/v1/admin/products', {
   server: false,
   lazy: true
 })
 
-const defaultTjProducts = [
-  {
-    id: 1,
-    name: 'T-J Enterprise AI & Cloud Vault Suite',
-    description: 'Zero-egress secure cloud vault with AI-powered document processing, automated indexing, and team collaboration.',
-    type: 'digital',
-    price: 150000,
-    currency: 'NGN',
-    image_path: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=800',
-    is_active: true
-  },
-  {
-    id: 2,
-    name: 'T-J Developer Workstation Pro Core',
-    description: 'Custom engineered high-performance workstation for machine learning, compiling, and engineering workflows.',
-    type: 'hardware',
-    price: 850000,
-    currency: 'NGN',
-    image_path: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&q=80&w=800',
-    is_active: true
-  }
-]
+const { products: localProducts, syncProductsFromApi, upsertProduct, removeProduct } = useTjStoreData()
 
-const localProducts = ref([...defaultTjProducts])
-
-watch(products, (val) => {
-  const remoteList = Array.isArray(val) ? val : (val?.data || [])
-  if (remoteList && remoteList.length > 0) {
-    localProducts.value = [...remoteList]
-  }
+watch(remoteProducts, (val) => {
+  if (val) syncProductsFromApi(val)
 }, { immediate: true })
 
 const columns = [
@@ -207,16 +181,8 @@ const saveProduct = async () => {
       body: formState
     }).catch(() => {})
 
-    // Optimistically update local list
-    if (isEditing.value && currentProductId.value) {
-      const idx = localProducts.value.findIndex(p => p.id === currentProductId.value)
-      if (idx !== -1) {
-        localProducts.value[idx] = { ...localProducts.value[idx], ...formState, price: Number(formState.price) }
-      }
-    } else {
-      const newId = Date.now()
-      localProducts.value.unshift({ id: newId, ...formState, price: Number(formState.price) })
-    }
+    // Update shared store state so public /products and /pricing immediately reflect changes
+    upsertProduct({ ...formState, price: Number(formState.price) }, isEditing.value ? currentProductId.value : null)
 
     toast.add({ title: 'Success', description: 'Product saved successfully.', color: 'green' })
     isSlideoverOpen.value = false
@@ -249,12 +215,12 @@ const executeDelete = async () => {
       credentials: 'include'
     }).catch(() => {})
 
-    localProducts.value = localProducts.value.filter(p => p.id !== id)
+    removeProduct(id)
     toast.add({ title: 'Deleted', description: 'Product removed permanently.', color: 'green' })
     isDeleteModalOpen.value = false
     await refresh().catch(() => {})
   } catch (error) {
-    localProducts.value = localProducts.value.filter(p => p.id !== id)
+    removeProduct(id)
     toast.add({ title: 'Deleted', description: 'Product removed permanently.', color: 'green' })
     isDeleteModalOpen.value = false
   } finally {

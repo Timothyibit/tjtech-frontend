@@ -1,11 +1,18 @@
 <script setup lang="ts">
 const config = useRuntimeConfig();
+const { publishedArticles, syncArticlesFromApi } = useTjStoreData();
 
-// Added { server: false } and a pending state so the UI doesn't render blanks
-const { data: rawPosts, pending } = await useAsyncData("public-articles", () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/articles`),
-  { server: false }
-);
+const { data: rawPosts, pending } = useAsyncData("public-articles", async () => {
+  try {
+    return await $fetch(`${config.public.apiBaseUrl}/v1/articles`);
+  } catch {
+    return null;
+  }
+}, { server: false, lazy: true });
+
+watch(rawPosts, (val) => {
+  if (val) syncArticlesFromApi(val);
+}, { immediate: true });
 
 const page = {
   title: "Blog & News",
@@ -13,17 +20,16 @@ const page = {
 };
 
 const posts = computed(() => {
-  if (!rawPosts.value) return [];
+  const sourceList = publishedArticles.value || [];
   
-  return rawPosts.value.map((post: any) => {
-    // Ensure cross-browser compatibility for the date string before passing it to the UI
-    const rawDate = post.published_at || post.created_at;
-    const formattedDate = rawDate ? rawDate.replace(' ', 'T') : new Date().toISOString();
+  return sourceList.map((post: any) => {
+    const rawDate = post.published_at || post.created_at || post.date;
+    const formattedDate = rawDate ? String(rawDate).replace(' ', 'T') : new Date().toISOString();
 
     return {
       title: post.title,
-      description: post.excerpt,
-      path: `/blog/${post.slug}`,
+      description: post.excerpt || post.description,
+      path: `/blog/${post.slug || post.id}`,
       date: formattedDate,
       image: post.image,
       authors: post.authors || [],
@@ -47,7 +53,7 @@ defineOgImage("Saas", { title: page.title, description: page.description });
     <UPageHeader v-bind="page" class="py-[50px]" />
 
     <UPageBody>
-      <div v-if="pending" class="space-y-8">
+      <div v-if="pending && (!posts || posts.length === 0)" class="space-y-8">
         <USkeleton class="h-[300px] w-full rounded-xl" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
           <USkeleton class="h-[250px] w-full rounded-xl" />

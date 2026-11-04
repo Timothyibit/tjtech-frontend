@@ -1,22 +1,33 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const { activeFaqs, syncFaqsFromApi } = useTjStoreData()
 
-const { data: rawFaqs, pending } = await useAsyncData('public-faqs', () =>
-  $fetch(`${config.public.apiBaseUrl}/v1/faqs`)
-)
+const { data: rawFaqs, pending } = useAsyncData('public-faqs', async () => {
+  try {
+    return await $fetch(`${config.public.apiBaseUrl}/v1/faqs`)
+  } catch {
+    return null
+  }
+}, { server: false, lazy: true })
+
+watch(rawFaqs, (val) => {
+  if (val) syncFaqsFromApi(val)
+}, { immediate: true })
 
 // Group FAQs by Category dynamically
 const groupedFaqs = computed(() => {
-  if (!rawFaqs.value) return []
+  const list = activeFaqs.value || []
+  if (!list.length) return []
   
-  const groups = rawFaqs.value.reduce((acc: any, faq: any) => {
-    if (!acc[faq.category]) acc[faq.category] = []
-    acc[faq.category].push({ label: faq.question, content: faq.answer })
+  const groups = list.reduce((acc: any, faq: any) => {
+    const cat = faq.category || 'General'
+    if (!acc[cat]) acc[cat] = []
+    acc[cat].push({ label: faq.question, content: faq.answer })
     return acc
   }, {})
 
   return Object.keys(groups).map(category => ({
-    label: category.charAt(0).toUpperCase() + category.slice(1), // Capitalize
+    label: category.charAt(0).toUpperCase() + category.slice(1),
     key: category.toLowerCase(),
     questions: groups[category]
   }))
@@ -37,7 +48,7 @@ useSeoMeta({
     />
 
     <UPageBody>
-      <div v-if="pending" class="flex justify-center p-12">
+      <div v-if="pending && groupedFaqs.length === 0" class="flex justify-center p-12">
         <UIcon name="i-heroicons-arrow-path" class="w-8 h-8 animate-spin text-primary" />
       </div>
 
