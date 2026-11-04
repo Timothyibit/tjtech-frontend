@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+
 const config = useRuntimeConfig()
 const { addToCart, removeFromCart, isInCart, toggleCart } = useCart() 
-const { activeProducts, syncProductsFromApi } = useTjStoreData()
+const { activeProducts, syncProductsFromApi, ensureBackendProductsSynced } = useTjStoreData()
 
 const { data: remoteProducts, pending } = useAsyncData('public-products', async () => {
   try {
@@ -14,6 +16,10 @@ const { data: remoteProducts, pending } = useAsyncData('public-products', async 
 watch(remoteProducts, (val) => {
   if (val) syncProductsFromApi(val)
 }, { immediate: true })
+
+onMounted(() => {
+  ensureBackendProductsSynced(config.public.apiBaseUrl)
+})
 
 const products = computed(() => activeProducts.value)
 

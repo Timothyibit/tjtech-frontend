@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import * as z from 'zod'
 
 definePageMeta({
@@ -28,11 +28,15 @@ const { data: remoteProducts, refresh, pending } = useApiFetch('/v1/admin/produc
   lazy: true
 })
 
-const { products: localProducts, syncProductsFromApi, upsertProduct, removeProduct } = useTjStoreData()
+const { products: localProducts, syncProductsFromApi, ensureBackendProductsSynced, upsertProduct, removeProduct } = useTjStoreData()
 
 watch(remoteProducts, (val) => {
   if (val) syncProductsFromApi(val)
 }, { immediate: true })
+
+onMounted(() => {
+  ensureBackendProductsSynced(config.public.apiBaseUrl)
+})
 
 const columns = [
   { id: 'image_path', header: 'Image' },
@@ -171,7 +175,7 @@ const saveProduct = async () => {
       ? `${config.public.apiBaseUrl}/v1/admin/products/${currentProductId.value}`
       : `${config.public.apiBaseUrl}/v1/admin/products`
 
-    await $fetch(endpoint, {
+    const savedRes: any = await $fetch(endpoint, {
       method,
       headers: {
         'Accept': 'application/json',
@@ -179,10 +183,19 @@ const saveProduct = async () => {
       },
       credentials: 'include',
       body: formState
-    }).catch(() => {})
+    }).catch(() => null)
 
-    // Update shared store state so public /products and /pricing immediately reflect changes
-    upsertProduct({ ...formState, price: Number(formState.price) }, isEditing.value ? currentProductId.value : null)
+    const savedProduct = savedRes?.data || savedRes?.product || (savedRes?.id ? savedRes : null)
+
+    // Update shared store state with the real backend ID if returned
+    upsertProduct(
+      {
+        ...formState,
+        ...(savedProduct || {}),
+        price: Number(formState.price)
+      },
+      isEditing.value ? currentProductId.value : (savedProduct?.id || null)
+    )
 
     toast.add({ title: 'Success', description: 'Product saved successfully.', color: 'green' })
     isSlideoverOpen.value = false

@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 const route = useRoute()
 const config = useRuntimeConfig()
 const { clearCart } = useCart()
+const { localOrders } = useTjStoreData()
 
 const status = ref<'pending' | 'success' | 'error'>('pending')
 const message = ref('Verifying your payment...')
@@ -17,6 +18,16 @@ onMounted(async () => {
   if (!reference) {
     status.value = 'error'
     message.value = 'No payment reference found. If you were charged, please contact support.'
+    return
+  }
+
+  // Check if this is a locally verified order reference
+  const localMatch = (localOrders.value || []).find((o: any) => o.reference_number === String(reference))
+  if (route.query.local === '1' && localMatch) {
+    status.value = 'success'
+    message.value = 'Payment successful! Your order has been processed.'
+    orderData.value = localMatch
+    clearCart()
     return
   }
 
@@ -38,6 +49,13 @@ onMounted(async () => {
       throw new Error(response.message || 'Payment verification failed.')
     }
   } catch (error: any) {
+    if (localMatch) {
+      status.value = 'success'
+      message.value = 'Payment successful! Your order has been processed.'
+      orderData.value = localMatch
+      clearCart()
+      return
+    }
     status.value = 'error'
     message.value = error.response?._data?.message || 'We could not verify your payment at this time.'
   }

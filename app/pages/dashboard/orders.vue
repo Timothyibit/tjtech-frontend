@@ -10,22 +10,31 @@ const config = useRuntimeConfig()
 const toast = useToast()
 const search = ref('')
 const isDownloading = ref<number | null>(null)
+const { localOrders } = useTjStoreData()
 
-const { data: orders, pending } = useAsyncData('user-orders', async () => {
+const { data: remoteOrders, pending } = useAsyncData('user-orders', async () => {
   try {
     const token = useCookie('auth_token').value
     
-    return await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
       headers: {
         'Accept': 'application/json',
         ...(token ? { 'Authorization': `Bearer ${token}` } : {})
       },
       credentials: 'include'
     })
+    return Array.isArray(res) ? res : (res?.data || [])
   } catch (err) {
     return []
   }
 }, { server: false, lazy: true, default: () => [] })
+
+const orders = computed(() => {
+  const remote = Array.isArray(remoteOrders.value) ? remoteOrders.value : []
+  const remoteRefs = new Set(remote.map((o: any) => o.reference_number))
+  const local = (localOrders.value || []).filter((o: any) => !remoteRefs.has(o.reference_number))
+  return [...local, ...remote]
+})
 
 const filteredOrders = computed(() => {
   if (!orders.value) return []

@@ -11,15 +11,40 @@ const toast = useToast()
 const search = ref('')
 const statusFilter = ref('all')
 const isUpdating = ref<number | null>(null)
+const { localOrders } = useTjStoreData()
 
 // 1. Removed 'await' and added 'lazy: true'. This allows the page to load instantly!
-const { data: stats, pending: statsPending, refresh: refreshStats } = useAsyncData('admin-order-stats', async () => {
+const { data: remoteStats, pending: statsPending, refresh: refreshStats } = useAsyncData('admin-order-stats', async () => {
   return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/stats`).catch(() => null)
 }, { server: false, lazy: true, default: () => null })
 
-const { data: orders, pending: ordersPending, refresh: refreshOrders } = useAsyncData('admin-orders', async () => {
-  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`).catch(() => [])
+const { data: remoteOrders, pending: ordersPending, refresh: refreshOrders } = useAsyncData('admin-orders', async () => {
+  const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`).catch(() => [])
+  return Array.isArray(res) ? res : (res?.data || [])
 }, { server: false, lazy: true, default: () => [] })
+
+const orders = computed(() => {
+  const remote = Array.isArray(remoteOrders.value) ? remoteOrders.value : []
+  const remoteRefs = new Set(remote.map((o: any) => o.reference_number))
+  const local = (localOrders.value || []).filter((o: any) => !remoteRefs.has(o.reference_number))
+  return [...local, ...remote]
+})
+
+const stats = computed(() => {
+  if (remoteStats.value && (remoteStats.value as any).total_orders > 0) {
+    return remoteStats.value
+  }
+  const all = orders.value || []
+  const paid = all.filter((o: any) => o.status === 'paid' || o.status === 'shipped')
+  const revNgn = paid.filter((o: any) => (o.currency || 'NGN') === 'NGN').reduce((s: number, o: any) => s + Number(o.total_amount || 0), 0)
+  const revUsd = paid.filter((o: any) => o.currency === 'USD').reduce((s: number, o: any) => s + Number(o.total_amount || 0), 0)
+  return {
+    revenue_usd: revUsd,
+    revenue_ngn: revNgn,
+    total_orders: all.length,
+    successful_orders: paid.length
+  }
+})
 
 const filteredOrders = computed(() => {
   if (!orders.value || !Array.isArray(orders.value)) return []
