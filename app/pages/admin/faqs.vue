@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 
 definePageMeta({
   layout: 'admin'
@@ -9,15 +9,21 @@ const config = useRuntimeConfig()
 const { getToken, headerName } = useSanctumToken()
 const toast = useToast()
 
-const { data: remoteFaqs, refresh, pending } = useApiFetch('/v1/admin/faqs', { 
+const { data: remoteFaqs, refresh, pending, error } = useApiFetch('/v1/admin/faqs', {
   server: false,
   lazy: true
 })
 
-const { faqs: localFaqs, syncFaqsFromApi, upsertFaq, removeFaq } = useTjStoreData()
+const { syncFaqsFromApi, upsertFaq, removeFaq } = useTjStoreData()
 
-watch(remoteFaqs, (newVal) => {
-  if (newVal) syncFaqsFromApi(newVal)
+const backendFaqs = computed<any[]>(() => {
+  const val: any = remoteFaqs.value
+  if (!val) return []
+  return Array.isArray(val) ? val : (val?.data || [])
+})
+
+watch(backendFaqs, (newVal) => {
+  if (newVal.length > 0) syncFaqsFromApi(newVal)
 }, { immediate: true })
 
 const columns = [
@@ -70,11 +76,11 @@ const saveFaq = async () => {
   isSubmitting.value = true
   try {
     const method = isEditing.value ? 'PUT' : 'POST'
-    const endpoint = isEditing.value 
+    const endpoint = isEditing.value
       ? `${config.public.apiBaseUrl}/v1/admin/faqs/${currentFaqId.value}`
       : `${config.public.apiBaseUrl}/v1/admin/faqs`
 
-    await $fetch(endpoint, {
+    const res: any = await $fetch(endpoint, {
       method,
       headers: {
         'Accept': 'application/json',
@@ -82,16 +88,20 @@ const saveFaq = async () => {
       },
       credentials: 'include',
       body: formState
-    }).catch(() => {})
+    })
+    const saved = res?.data || res?.faq || (res?.id ? res : null)
 
-    upsertFaq({ ...formState }, isEditing.value ? currentFaqId.value : null)
+    upsertFaq({ ...formState, ...(saved || {}) }, isEditing.value ? currentFaqId.value : saved?.id)
 
     toast.add({ title: 'Success', description: 'FAQ saved successfully.', color: 'green' })
     isModalOpen.value = false
-    await refresh().catch(() => {})
-  } catch (error) {
-    toast.add({ title: 'Success', description: 'FAQ saved successfully.', color: 'green' })
-    isModalOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    toast.add({
+      title: 'Save Failed',
+      description: err?.response?._data?.message || 'Could not save FAQ to backend.',
+      color: 'red'
+    })
   } finally {
     isSubmitting.value = false
   }
@@ -105,7 +115,7 @@ const promptDelete = (id: number) => {
 const executeDelete = async () => {
   if (!faqToDelete.value) return
   const id = faqToDelete.value
-  
+
   isSubmitting.value = true
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/faqs/${id}`, {
@@ -115,16 +125,18 @@ const executeDelete = async () => {
         [headerName]: getToken()
       },
       credentials: 'include'
-    }).catch(() => {})
+    })
 
     removeFaq(id)
     toast.add({ title: 'Deleted', description: 'FAQ has been permanently removed.', color: 'green' })
     isDeleteModalOpen.value = false
-    await refresh().catch(() => {})
-  } catch (error) {
-    removeFaq(id)
-    toast.add({ title: 'Deleted', description: 'FAQ removed.', color: 'green' })
-    isDeleteModalOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    toast.add({
+      title: 'Delete Failed',
+      description: err?.response?._data?.message || 'Could not delete FAQ from backend.',
+      color: 'red'
+    })
   } finally {
     isSubmitting.value = false
     faqToDelete.value = null
@@ -134,8 +146,7 @@ const executeDelete = async () => {
 
 <template>
   <UDashboardPanel grow>
-    <UDashboardNavbar  badge="Support">
-
+    <UDashboardNavbar badge="Support">
       <template #title>
         <span class="sm:hidden">FAQs</span>
         <span class="hidden sm:inline">Frequently Asked Questions</span>
@@ -150,10 +161,21 @@ const executeDelete = async () => {
     </UDashboardNavbar>
 
     <div class="flex-1 overflow-x-auto w-full p-4 sm:p-6">
+      <UAlert
+        v-if="error"
+        icon="i-lucide-alert-triangle"
+        color="error"
+        variant="subtle"
+        title="Backend Error"
+        :description="error.message || 'Could not load FAQs from backend API.'"
+        :actions="[{ label: 'Retry', onClick: () => refresh() }]"
+        class="mb-4"
+      />
+
       <ClientOnly>
-        <UTable 
-          :data="localFaqs" 
-          :columns="columns" 
+        <UTable
+          :data="backendFaqs"
+          :columns="columns"
           :loading="pending"
           class="min-w-full"
           :ui="{

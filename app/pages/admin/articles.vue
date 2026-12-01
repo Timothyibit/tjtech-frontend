@@ -1,21 +1,24 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 
 definePageMeta({
-  layout: 'admin' 
+  layout: 'admin'
 })
 
 const config = useRuntimeConfig()
 const toast = useToast()
 
-const { data: remoteArticles, refresh, pending } = useAsyncData('admin-articles', async () => {
-  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`).catch(() => [])
+const { data: remoteArticles, refresh, pending, error } = useAsyncData('admin-articles', async () => {
+  const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`)
+  return Array.isArray(res) ? res : (res?.data || [])
 }, { server: false, lazy: true, default: () => [] })
 
-const { articles: localArticles, syncArticlesFromApi, upsertArticle, removeArticle } = useTjStoreData()
+const { syncArticlesFromApi, upsertArticle, removeArticle } = useTjStoreData()
 
-watch(remoteArticles, (newVal) => {
-  if (newVal) syncArticlesFromApi(newVal)
+const backendArticles = computed<any[]>(() => Array.isArray(remoteArticles.value) ? remoteArticles.value : [])
+
+watch(backendArticles, (newVal) => {
+  if (newVal.length > 0) syncArticlesFromApi(newVal)
 }, { immediate: true })
 
 const columns = [
@@ -36,7 +39,7 @@ const articleToDelete = ref<number | null>(null)
 const formState = reactive({
   title: '',
   excerpt: '',
-  content: [] as any[], 
+  content: [] as any[],
   status: 'draft',
   image_src: '',
   badge_label: '',
@@ -82,23 +85,23 @@ const handleFileUpload = async (event: Event) => {
     } else {
       throw new Error('No URL returned from server.')
     }
-  } catch (error: any) {
-    toast.add({ 
-      title: 'Upload Failed', 
-      description: error.response?._data?.message || 'Could not process the image.', 
-      color: 'error' 
+  } catch (err: any) {
+    toast.add({
+      title: 'Upload Failed',
+      description: err.response?._data?.message || 'Could not process the image.',
+      color: 'error'
     })
   } finally {
     isUploading.value = null
     uploadTarget.value = null
-    if (fileInput.value) fileInput.value.value = '' 
+    if (fileInput.value) fileInput.value.value = ''
   }
 }
 
 const openCreateForm = () => {
   isEditing.value = false
   currentArticleId.value = null
-  Object.assign(formState, { 
+  Object.assign(formState, {
     title: '', excerpt: '', content: [], status: 'draft',
     image_src: '', badge_label: '', author_name: '', author_to: '', author_avatar: ''
   })
@@ -121,7 +124,7 @@ const openEditForm = (originalData: any) => {
   } else if (typeof originalData.content === 'string') {
     try {
       parsedContent = JSON.parse(originalData.content)
-    } catch (e) {
+    } catch {
       parsedContent = []
     }
   }
@@ -137,7 +140,7 @@ const openEditForm = (originalData: any) => {
     author_to: firstAuthor.to || '',
     author_avatar: firstAuthor.avatar?.src || ''
   })
-  
+
   isSlideoverOpen.value = true
 }
 
@@ -145,7 +148,7 @@ const saveArticle = async () => {
   isSubmitting.value = true
   try {
     const method = isEditing.value ? 'PUT' : 'POST'
-    const endpoint = isEditing.value 
+    const endpoint = isEditing.value
       ? `${config.public.apiBaseUrl}/v1/admin/articles/${currentArticleId.value}`
       : `${config.public.apiBaseUrl}/v1/admin/articles`
 
@@ -163,24 +166,27 @@ const saveArticle = async () => {
       }] : []
     }
 
-    await $fetch(endpoint, {
+    const res: any = await $fetch(endpoint, {
       method,
       body: payload
-    }).catch(() => {})
+    })
+    const saved = res?.data || res?.article || (res?.id ? res : null)
 
     upsertArticle({
       ...payload,
-      published_at: isEditing.value && currentArticleId.value
-        ? (localArticles.value.find((a: any) => a.id === currentArticleId.value)?.published_at || new Date().toISOString())
-        : new Date().toISOString()
-    }, isEditing.value ? currentArticleId.value : null)
+      ...(saved || {}),
+      published_at: saved?.published_at || new Date().toISOString()
+    }, isEditing.value ? currentArticleId.value : saved?.id)
 
     toast.add({ title: 'Success', description: 'Article saved successfully.', color: 'success' })
     isSlideoverOpen.value = false
-    await refresh().catch(() => {})
-  } catch (error) {
-    toast.add({ title: 'Success', description: 'Article saved successfully.', color: 'success' })
-    isSlideoverOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    toast.add({
+      title: 'Save Failed',
+      description: err?.response?._data?.message || err?.data?.message || 'Could not save article to backend.',
+      color: 'error'
+    })
   } finally {
     isSubmitting.value = false
   }
@@ -194,21 +200,23 @@ const promptDelete = (id: number) => {
 const executeDelete = async () => {
   if (!articleToDelete.value) return
   const id = articleToDelete.value
-  
+
   isSubmitting.value = true
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles/${id}`, {
       method: 'DELETE'
-    }).catch(() => {})
+    })
 
     removeArticle(id)
     toast.add({ title: 'Deleted', description: 'Article removed permanently.', color: 'success' })
     isDeleteModalOpen.value = false
-    await refresh().catch(() => {})
-  } catch (error) {
-    removeArticle(id)
-    toast.add({ title: 'Deleted', description: 'Article removed permanently.', color: 'success' })
-    isDeleteModalOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    toast.add({
+      title: 'Delete Failed',
+      description: err?.response?._data?.message || 'Could not delete article from backend.',
+      color: 'error'
+    })
   } finally {
     isSubmitting.value = false
     articleToDelete.value = null
@@ -223,8 +231,7 @@ const formatDate = (dateString: string) => {
 
 <template>
   <UDashboardPanel grow>
-    <UDashboardNavbar  badge="Articles">
-
+    <UDashboardNavbar badge="Articles">
       <template #title>
         <span class="sm:hidden">Blog</span>
         <span class="hidden sm:inline">Blog & Knowledge Base</span>
@@ -239,10 +246,21 @@ const formatDate = (dateString: string) => {
     </UDashboardNavbar>
 
     <div class="flex-1 overflow-x-auto w-full p-4 sm:p-6">
+      <UAlert
+        v-if="error"
+        icon="i-lucide-alert-triangle"
+        color="error"
+        variant="subtle"
+        title="Backend Error"
+        :description="error.message || 'Could not load articles from backend API.'"
+        :actions="[{ label: 'Retry', onClick: () => refresh() }]"
+        class="mb-4"
+      />
+
       <ClientOnly>
-        <UTable 
-          :data="localArticles" 
-          :columns="columns" 
+        <UTable
+          :data="backendArticles"
+          :columns="columns"
           :loading="pending"
           class="min-w-full"
           :ui="{
@@ -261,7 +279,7 @@ const formatDate = (dateString: string) => {
           </template>
 
           <template #status-cell="{ row }">
-            <UBadge 
+            <UBadge
               :color="row.original.status === 'published' ? 'green' : row.original.status === 'archived' ? 'red' : 'yellow'"
               variant="subtle"
               class="capitalize"
@@ -295,13 +313,11 @@ const formatDate = (dateString: string) => {
       </ClientOnly>
     </div>
 
-    <!-- Hidden File Input for Image Uploads -->
     <input type="file" ref="fileInput" class="hidden" accept="image/*" @change="handleFileUpload" />
 
     <USlideover v-model:open="isSlideoverOpen" :ui="{ content: 'max-w-none w-screen sm:w-[85vw] xl:w-[95vw]' }">
       <template #content>
         <div class="flex flex-col h-[100dvh] bg-white dark:bg-gray-900 w-full overflow-hidden shadow-2xl">
-          
           <div class="flex items-center justify-between shrink-0 p-4 sm:p-6 lg:px-8 border-b border-gray-200 dark:border-gray-800">
             <h3 class="text-lg font-semibold leading-6 text-gray-900 dark:text-white">
               {{ isEditing ? 'Edit Article' : 'New Article' }}
@@ -371,7 +387,6 @@ const formatDate = (dateString: string) => {
             <UButton type="button" color="gray" variant="ghost" label="Cancel" @click="isSlideoverOpen = false" />
             <UButton type="submit" color="primary" label="Save Article" form="article-form" :loading="isSubmitting" />
           </div>
-          
         </div>
       </template>
     </USlideover>

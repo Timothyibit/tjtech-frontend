@@ -7,6 +7,9 @@ definePageMeta({
   layout: "admin"
 });
 
+const config = useRuntimeConfig();
+const { getStoredToken } = useUserSession();
+
 const tabItems = [
   {
     label: "All",
@@ -19,12 +22,26 @@ const tabItems = [
 ];
 const selectedTab = ref("all");
 
-const { data: mails } = useFetch<Mail[]>("/api/mails", {
+const { data: mails } = useAsyncData<Mail[]>("admin-inbox", async () => {
+  try {
+    const token = getStoredToken();
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/inbox`, {
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      credentials: "include"
+    });
+    return Array.isArray(res) ? res : (res?.data || []);
+  } catch {
+    return [];
+  }
+}, {
+  server: false,
   lazy: true,
   default: () => [],
 });
 
-// Filter mails based on the selected tab
 const filteredMails = computed(() => {
   if (selectedTab.value === "unread") {
     return mails.value.filter((mail) => !!mail.unread);
@@ -46,7 +63,6 @@ const isMailPanelOpen = computed({
   },
 });
 
-// Reset selected mail if it's not in the filtered mails
 watch(filteredMails, () => {
   if (!filteredMails.value.find((mail) => mail.id === selectedMail.value?.id)) {
     selectedMail.value = null;
@@ -83,7 +99,11 @@ const isMobile = breakpoints.smaller("lg");
     </template>
 
     <template #body>
-      <InboxList v-model="selectedMail" :mails="filteredMails" />
+      <InboxList v-if="filteredMails.length" v-model="selectedMail" :mails="filteredMails" />
+      <div v-else class="flex flex-col items-center justify-center py-16 px-4 text-center text-muted text-sm">
+        <UIcon name="i-lucide-inbox" class="size-10 mb-2 opacity-60" />
+        <p>No messages in inbox.</p>
+      </div>
     </template>
   </UDashboardPanel>
 

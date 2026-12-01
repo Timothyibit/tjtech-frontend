@@ -4,7 +4,7 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 
 const config = useRuntimeConfig()
 const toast = useToast()
-const { user, setUser, getStoredToken, fetchUser } = useUserSession()
+const { user, setUser, getStoredToken } = useUserSession()
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -15,7 +15,6 @@ const profileSchema = z.object({
 
 type ProfileSchema = z.output<typeof profileSchema>
 
-// 2. Populate Reactive Form State
 const profile = reactive<Partial<ProfileSchema>>({
   name: user.value?.name || '',
   email: user.value?.email || '',
@@ -26,28 +25,15 @@ const profile = reactive<Partial<ProfileSchema>>({
 const isUploadingAvatar = ref(false)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 
-// Sync user state into form state once loaded
-watchEffect(() => {
-  if (user.value) {
-    if (!profile.name) profile.name = user.value.name || ''
-    if (!profile.email) profile.email = user.value.email || ''
-    if (!profile.phone && user.value.phone) profile.phone = user.value.phone || ''
-    if (!profile.bio && user.value.bio) profile.bio = user.value.bio || ''
+watch(() => user.value, (u) => {
+  if (u) {
+    profile.name = u.name || ''
+    profile.email = u.email || ''
+    profile.phone = u.phone || ''
+    profile.bio = u.bio || ''
   }
-})
+}, { immediate: true })
 
-// Hydrate fresh profile on mount
-onMounted(async () => {
-  await fetchUser()
-  if (user.value) {
-    profile.name = user.value.name || ''
-    profile.email = user.value.email || ''
-    profile.phone = user.value.phone || ''
-    profile.bio = user.value.bio || ''
-  }
-})
-
-// Avatar upload handler
 const triggerAvatarUpload = () => {
   fileInputRef.value?.click()
 }
@@ -57,7 +43,6 @@ const handleAvatarFileSelected = async (e: Event) => {
   const file = target.files?.[0]
   if (!file) return
 
-  // Validate type and size (max 5MB)
   if (!file.type.startsWith('image/')) {
     toast.add({ title: 'Invalid File', description: 'Please select an image file (PNG, JPG, WebP).', color: 'error' })
     return
@@ -101,11 +86,10 @@ const handleAvatarFileSelected = async (e: Event) => {
   }
 }
 
-// Remove avatar back to fancy initials
 const removeAvatar = async () => {
   const token = getStoredToken()
   try {
-    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
+    await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
       method: 'PUT',
       headers: {
         Accept: 'application/json',
@@ -121,15 +105,18 @@ const removeAvatar = async () => {
       }
     })
     setUser({ ...user.value, avatar: null })
-    toast.add({ title: 'Photo Removed', description: 'Using fancy avatar initials.', color: 'neutral' })
-  } catch (e) {
-    setUser({ ...user.value, avatar: null })
+    toast.add({ title: 'Photo Removed', description: 'Using avatar initials.', color: 'neutral' })
+  } catch (err: any) {
+    toast.add({
+      title: 'Update Failed',
+      description: err.response?._data?.message || 'Could not remove profile photo.',
+      color: 'error'
+    })
   }
 }
 
 const isSubmitting = ref(false)
 
-// 3. Submit Updates to Backend
 async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
   isSubmitting.value = true
   const token = getStoredToken()
@@ -137,7 +124,7 @@ async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
   try {
     const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
       method: 'PUT',
-      headers: { 
+      headers: {
         Accept: 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
@@ -147,14 +134,16 @@ async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
 
     if (res.user) {
       setUser({ ...user.value, ...res.user })
+    } else {
+      setUser({ ...user.value, ...event.data })
     }
 
     toast.add({ title: 'Success', description: res.message || 'Profile updated successfully.', color: 'success' })
   } catch (err: any) {
-    toast.add({ 
-      title: 'Update Failed', 
-      description: err.response?._data?.message || err.message || 'Could not save profile changes.', 
-      color: 'error' 
+    toast.add({
+      title: 'Update Failed',
+      description: err.response?._data?.message || err.message || 'Could not save profile changes.',
+      color: 'error'
     })
   } finally {
     isSubmitting.value = false
@@ -164,7 +153,6 @@ async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
 
 <template>
   <div class="space-y-6">
-    <!-- User Profile Photo Section -->
     <UCard>
       <template #header>
         <div>
@@ -214,7 +202,6 @@ async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
       </div>
     </UCard>
 
-    <!-- Profile Information Form -->
     <UForm
       :schema="profileSchema"
       :state="profile"

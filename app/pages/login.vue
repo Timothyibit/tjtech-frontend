@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 
 definePageMeta({
   layout: 'auth'
@@ -15,7 +15,7 @@ useSeoMeta({
 const toast = useToast()
 const router = useRouter()
 const route = useRoute()
-const { login, setUser, token: authToken } = useUserSession()
+const { login, setUser, setAuthToken, isAdmin, loggedIn, fetchUser, getStoredToken, authStatus } = useUserSession()
 const isLoading = ref(false)
 
 const fields = [{
@@ -37,6 +37,26 @@ const fields = [{
 
 const config = useRuntimeConfig()
 
+const errorBanner = computed(() => {
+  const err = route.query.error ? String(route.query.error) : ''
+  if (err === 'backend_unavailable' || authStatus.value === 'backend_unavailable') {
+    return 'Unable to verify your session because the backend server is currently unreachable. Please try again once the server is online.'
+  }
+  if (err === 'session_expired') {
+    return 'Your session has expired or is no longer valid. Please sign in again.'
+  }
+  if (err === 'account_suspended') {
+    return 'This account has been suspended across all login channels. Please contact support.'
+  }
+  if (err === 'admin_channel_restricted') {
+    return 'Administrators must log in directly with their primary credentials.'
+  }
+  if (err === 'auth_failed') {
+    return 'The authentication process could not be completed. Please try again.'
+  }
+  return ''
+})
+
 // Open clean OAuth popup flow complying with cross-origin iframe security
 const openOAuthPopup = (provider: 'google' | 'github') => {
   const url = `${config.public.apiBaseUrl}/auth/${provider}`
@@ -52,14 +72,12 @@ const openOAuthPopup = (provider: 'google' | 'github') => {
   )
 
   if (!popup) {
-    // If popup blocker triggers, fallback to direct top-level navigation
     window.open(url, '_blank')
   }
 }
 
-// Security protocol: check if user account is suspended or blocked
-const verifyAccountSecurity = (user: any): boolean => {
-  if (user && (user.status === 'suspended' || user.status === 'banned' || user.is_active === false || user.is_active === 0)) {
+const verifyAccountSecurity = (u: any): boolean => {
+  if (u && (u.status === 'suspended' || u.status === 'banned' || u.is_active === false || u.is_active === 0)) {
     toast.add({
       title: 'Account Suspended',
       description: 'Your account has been suspended by an administrator. Please contact support.',
@@ -70,43 +88,47 @@ const verifyAccountSecurity = (user: any): boolean => {
   return true
 }
 
+const navigatePostAuth = async () => {
+  const redirectTarget = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
+    ? route.query.redirect
+    : null
+
+  if (redirectTarget && (!redirectTarget.startsWith('/admin') || isAdmin.value)) {
+    await router.push(redirectTarget)
+    return
+  }
+
+  await router.push(isAdmin.value ? '/admin' : '/dashboard')
+}
+
 // Listen for postMessage handshake from the popup window
 const handleOAuthMessage = async (event: MessageEvent) => {
   if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
     const { token, user } = event.data
-    
-    // Security check on OAuth user status
+
     if (!verifyAccountSecurity(user)) {
       return
     }
 
-    if (token) {
-      authToken.value = token
-      try {
-        localStorage.setItem('tjtech_auth_token', token)
-      } catch (e) {}
+    if (!token || !user) {
+      toast.add({
+        title: 'Authentication Failed',
+        description: 'Incomplete authentication payload received from server.',
+        color: 'error'
+      })
+      return
     }
-    if (user) {
-      setUser(user)
-    }
+
+    setAuthToken(token)
+    setUser(user)
 
     toast.add({
       title: 'Success',
-      description: `Welcome back, ${user?.name || 'User'}!`,
+      description: `Welcome back, ${user.name || 'User'}!`,
       color: 'success'
     })
 
-    const hasAdminRole = user && (
-      user.role === 'admin' ||
-      user.is_admin === true ||
-      (Array.isArray(user.roles) && user.roles.some((r: any) => (typeof r === 'string' ? r : r?.name) === 'admin'))
-    )
-
-    if (hasAdminRole) {
-      await router.push('/admin')
-    } else {
-      await router.push('/dashboard')
-    }
+    await navigatePostAuth()
   } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
     toast.add({
       title: 'Authentication Failed',
@@ -116,10 +138,17 @@ const handleOAuthMessage = async (event: MessageEvent) => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   window.addEventListener('message', handleOAuthMessage)
 
-  // Handle URL query errors (e.g., when redirected back from socialite with error=...)
+  if (!route.query.error && getStoredToken()) {
+    await fetchUser()
+    if (loggedIn.value) {
+      await navigatePostAuth()
+      return
+    }
+  }
+
   if (route.query.error) {
     const err = String(route.query.error)
     if (err === 'account_suspended') {
@@ -139,6 +168,18 @@ onMounted(() => {
         title: 'Sign In Failed',
         description: 'The authentication process could not be completed. Please try again.',
         color: 'error'
+      })
+    } else if (err === 'backend_unavailable') {
+      toast.add({
+        title: 'Backend Unreachable',
+        description: 'Cannot verify session while the backend API server is offline.',
+        color: 'error'
+      })
+    } else if (err === 'session_expired') {
+      toast.add({
+        title: 'Session Expired',
+        description: 'Please sign in again to continue.',
+        color: 'warning'
       })
     }
   }
@@ -167,44 +208,32 @@ type Schema = z.output<typeof schema>
 
 async function onSubmit(payload: FormSubmitEvent<Schema>) {
   isLoading.value = true
-  
+
   try {
-    const user = await login({
+    const authenticatedUser = await login({
       email: payload.data.email,
       password: payload.data.password,
       remember: payload.data.remember
     })
 
-    // Security protocol check on normal login
-    if (!verifyAccountSecurity(user)) {
+    if (!verifyAccountSecurity(authenticatedUser)) {
+      setAuthToken(null)
       return
     }
-    
-    toast.add({ 
-      title: 'Success', 
-      description: 'Welcome back to the platform.', 
-      color: 'success' 
+
+    toast.add({
+      title: 'Success',
+      description: 'Welcome back to the platform.',
+      color: 'success'
     })
-    
-    const hasAdminRole = user && (
-      user.role === 'admin' ||
-      user.is_admin === true ||
-      (Array.isArray(user.roles) && user.roles.some((r: any) => (typeof r === 'string' ? r : r?.name) === 'admin'))
-    )
 
-    // Direct, immediate client routing
-    if (hasAdminRole) {
-      await router.push('/admin')
-    } else {
-      await router.push('/dashboard')
-    }
-
+    await navigatePostAuth()
   } catch (error: any) {
     const errorMsg = error.data?.message || error.message || (error.statusCode ? `Server returned HTTP ${error.statusCode}` : 'Unable to connect to the backend API server. Please check that your API server is running.')
-    toast.add({ 
-      title: 'Login Failed', 
-      description: errorMsg, 
-      color: 'error' 
+    toast.add({
+      title: 'Login Failed',
+      description: errorMsg,
+      color: 'error'
     })
   } finally {
     isLoading.value = false
@@ -214,6 +243,15 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
 
 <template>
   <div class="flex flex-col items-center justify-center gap-4 p-4 min-h-[calc(100vh-4rem)]">
+    <UAlert
+      v-if="errorBanner"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-alert-triangle"
+      :description="errorBanner"
+      class="w-full max-w-md"
+    />
+
     <UAuthForm
       :fields="fields"
       :schema="schema"

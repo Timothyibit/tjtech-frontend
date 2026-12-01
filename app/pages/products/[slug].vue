@@ -4,7 +4,6 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 const route = useRoute()
 const config = useRuntimeConfig()
 const toast = useToast()
-const token = useCookie('auth_token')
 const { addToCart, removeFromCart, isInCart, toggleCart } = useCart()
 const { getProductBySlugOrId, upsertProduct } = useTjStoreData()
 
@@ -27,11 +26,8 @@ const product = computed(() => {
 
 const error = computed(() => !pending.value && !product.value)
 
-// Use our globally cached session without blocking top-level render
-const { user: currentUser, fetchUser } = useUserSession()
-onMounted(() => {
-  fetchUser()
-})
+// Read globally verified session state without firing duplicate /user calls
+const { user: currentUser, getStoredToken } = useUserSession()
 
 const currentUserId = computed(() => currentUser.value?.id)
 
@@ -124,45 +120,34 @@ const submitReview = async () => {
     toast.add({ title: 'Authentication Required', description: 'Please log in.', color: 'amber' })
     return navigateTo('/login')
   }
-  
+
   isSubmittingReview.value = true
   try {
+    const authToken = getStoredToken()
     const method = editingReviewId.value ? 'PUT' : 'POST'
-    const endpoint = editingReviewId.value 
+    const endpoint = editingReviewId.value
       ? `${config.public.apiBaseUrl}/v1/products/${product.value.id}/reviews/${editingReviewId.value}`
       : `${config.public.apiBaseUrl}/v1/products/${product.value.id}/reviews`
 
     await $fetch(endpoint, {
       method,
-      headers: { 'Accept': 'application/json', ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {}) },
+      headers: { 'Accept': 'application/json', ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}) },
       credentials: 'include',
       body: newReview
-    }).catch(() => {})
+    })
 
-    const existingReviews = Array.isArray(product.value.reviews) ? [...product.value.reviews] : []
-    if (editingReviewId.value) {
-      const rIdx = existingReviews.findIndex((r: any) => r.id === editingReviewId.value)
-      if (rIdx !== -1) {
-        existingReviews[rIdx] = { ...existingReviews[rIdx], rating: newReview.rating, comment: newReview.comment }
-      }
-    } else {
-      existingReviews.unshift({
-        id: Date.now(),
-        user_id: currentUserId.value,
-        rating: newReview.rating,
-        comment: newReview.comment,
-        created_at: new Date().toISOString(),
-        user: { name: (currentUser.value as any)?.name || 'Verified Customer' }
-      })
-    }
-    upsertProduct({ ...product.value, reviews: existingReviews }, product.value.id)
-    
     toast.add({ title: editingReviewId.value ? 'Review Updated' : 'Review Submitted', color: 'success' })
     cancelEditing()
     await refresh().catch(() => {})
+    if (remoteProduct.value) {
+      upsertProduct(remoteProduct.value, remoteProduct.value.id)
+    }
   } catch (error: any) {
-    toast.add({ title: editingReviewId.value ? 'Review Updated' : 'Review Submitted', color: 'success' })
-    cancelEditing()
+    toast.add({
+      title: 'Action Failed',
+      description: error?.data?.message || error?.response?._data?.message || 'Unable to save your review. Please try again.',
+      color: 'error'
+    })
   } finally {
     isSubmittingReview.value = false
   }
@@ -205,13 +190,14 @@ const executeDelete = async () => {
   const delId = reviewToDelete.value
 
   isDeleting.value = delId
-  
+
   try {
+    const authToken = getStoredToken()
     await $fetch(`${config.public.apiBaseUrl}/v1/products/${product.value.id}/reviews/${delId}`, {
       method: 'DELETE',
-      headers: { 'Accept': 'application/json', ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {}) },
+      headers: { 'Accept': 'application/json', ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}) },
       credentials: 'include'
-    }).catch(() => {})
+    })
 
     const updatedReviews = (product.value.reviews || []).filter((r: any) => r.id !== delId)
     upsertProduct({ ...product.value, reviews: updatedReviews }, product.value.id)
@@ -220,7 +206,11 @@ const executeDelete = async () => {
     if (editingReviewId.value === delId) cancelEditing()
     await refresh().catch(() => {})
   } catch (error: any) {
-    toast.add({ title: 'Review Deleted', color: 'success' })
+    toast.add({
+      title: 'Delete Failed',
+      description: error?.data?.message || error?.response?._data?.message || 'Unable to delete review.',
+      color: 'error'
+    })
   } finally {
     isDeleting.value = null
     reviewToDelete.value = null

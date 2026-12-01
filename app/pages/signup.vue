@@ -15,7 +15,7 @@ useSeoMeta({
 
 const toast = useToast()
 const router = useRouter()
-const { register, setUser, token: authToken } = useUserSession()
+const { register, setUser, setAuthToken, isAdmin, loggedIn, fetchUser, getStoredToken } = useUserSession()
 const isLoading = ref(false)
 
 const fields = [{
@@ -42,7 +42,6 @@ const fields = [{
 
 const config = useRuntimeConfig()
 
-// Open clean OAuth popup flow complying with cross-origin iframe security
 const openOAuthPopup = (provider: 'google' | 'github') => {
   const url = `${config.public.apiBaseUrl}/auth/${provider}`
   const width = 600
@@ -61,36 +60,28 @@ const openOAuthPopup = (provider: 'google' | 'github') => {
   }
 }
 
-// Listen for postMessage handshake from the popup window
 const handleOAuthMessage = (event: MessageEvent) => {
   if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
     const { token, user } = event.data
-    if (token) {
-      authToken.value = token
-      try {
-        localStorage.setItem('tjtech_auth_token', token)
-      } catch (e) {}
+    if (!token || !user) {
+      toast.add({
+        title: 'Authentication Failed',
+        description: 'Incomplete authentication payload received from server.',
+        color: 'error'
+      })
+      return
     }
-    if (user) {
-      setUser(user)
-    }
+
+    setAuthToken(token)
+    setUser(user)
 
     toast.add({
       title: 'Welcome aboard!',
-      description: `Account ready for ${user?.name || 'User'}`,
+      description: `Account ready for ${user.name || 'User'}`,
       color: 'success'
     })
 
-    const hasAdminRole = user && (
-      user.role === 'admin' ||
-      (Array.isArray(user.roles) && user.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
-    )
-
-    if (hasAdminRole) {
-      router.push('/admin')
-    } else {
-      router.push('/dashboard')
-    }
+    router.push(isAdmin.value ? '/admin' : '/dashboard')
   } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
     toast.add({
       title: 'Authentication Failed',
@@ -100,8 +91,14 @@ const handleOAuthMessage = (event: MessageEvent) => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   window.addEventListener('message', handleOAuthMessage)
+  if (getStoredToken()) {
+    await fetchUser()
+    if (loggedIn.value) {
+      router.push(isAdmin.value ? '/admin' : '/dashboard')
+    }
+  }
 })
 
 onUnmounted(() => {
@@ -132,7 +129,7 @@ type Schema = z.output<typeof schema>
 
 async function onSubmit(payload: FormSubmitEvent<Schema>) {
   isLoading.value = true
-  
+
   try {
     await register({
       name: payload.data.name,
@@ -140,16 +137,15 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       password: payload.data.password,
       password_confirmation: payload.data.password_confirmation
     })
-    
+
     toast.add({ title: 'Welcome aboard!', description: 'Your account has been created.', color: 'success' })
-    router.push('/dashboard')
-    
+    router.push(isAdmin.value ? '/admin' : '/dashboard')
   } catch (error: any) {
     const errorMsg = error.data?.message || (error.data?.errors ? Object.values(error.data.errors).flat().join(' ') : null) || error.message || 'Unable to reach backend registration service. Please check your network and API status.'
-    toast.add({ 
-      title: 'Registration Failed', 
-      description: errorMsg, 
-      color: 'error' 
+    toast.add({
+      title: 'Registration Failed',
+      description: errorMsg,
+      color: 'error'
     })
   } finally {
     isLoading.value = false

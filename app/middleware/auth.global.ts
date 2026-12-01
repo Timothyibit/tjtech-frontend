@@ -1,48 +1,58 @@
 import { defineNuxtRouteMiddleware, navigateTo } from '#imports'
 import { useUserSession } from '../composables/useUserSession'
 
-export default defineNuxtRouteMiddleware(async (to, from) => {
-  const isProtectedAdmin = to.path.startsWith('/admin')
-  const isProtectedDashboard = to.path.startsWith('/dashboard')
-  const isAuthPage = to.path === '/login' || to.path === '/signup'
-
-  const { loggedIn, isAdmin, user, fetchUser, token, getStoredToken } = useUserSession()
-  const activeToken = getStoredToken()
-
-  // 1. If user is already authenticated and visits /login or /signup, redirect them to their respective destination
-  if (isAuthPage && (user.value || activeToken)) {
-    if (!user.value && activeToken) {
-      await fetchUser().catch(() => {})
-    }
-    if (loggedIn.value) {
-      return navigateTo(isAdmin.value ? '/admin' : '/dashboard')
-    }
-  }
-
-  // Only protect /admin and /dashboard
-  if (!isProtectedAdmin && !isProtectedDashboard) {
+export default defineNuxtRouteMiddleware(async (to) => {
+  // Token fallback can live in localStorage inside iframe contexts, so perform fail-closed gate on client
+  if (import.meta.server) {
     return
   }
 
-  // 2. If no token exists at all and no user in state, redirect to login
-  if (!activeToken && !user.value) {
-    return navigateTo('/login')
+  const isProtectedAdmin = to.path.startsWith('/admin')
+  const isProtectedDashboard = to.path.startsWith('/dashboard')
+  const isProtectedCheckout = to.path.startsWith('/checkout')
+  const isVerifyEmail = to.path.startsWith('/verify-email')
+  const isProtected = isProtectedAdmin || isProtectedDashboard || isProtectedCheckout || isVerifyEmail
+  const isAuthPage = to.path === '/login' || to.path === '/signup'
+
+  const { loggedIn, isAdmin, authStatus, fetchUser, getStoredToken } = useUserSession()
+  const activeToken = getStoredToken()
+
+  // 1. On /login or /signup, only auto-redirect if backend verifies an active session
+  if (isAuthPage) {
+    if (loggedIn.value) {
+      return navigateTo(isAdmin.value ? '/admin' : '/dashboard')
+    }
+    if (activeToken && !to.query.error) {
+      await fetchUser()
+      if (loggedIn.value) {
+        return navigateTo(isAdmin.value ? '/admin' : '/dashboard')
+      }
+    }
+    return
   }
 
-  // 3. Hydrate user profile if not yet in state
-  if (!user.value && activeToken) {
-    await fetchUser().catch(() => {})
+  if (!isProtected) {
+    return
   }
 
-  // If session is definitively invalid, redirect to login
+  // 2. Fail closed immediately when no token exists
+  if (!activeToken) {
+    return navigateTo(`/login?redirect=${encodeURIComponent(to.fullPath)}`)
+  }
+
+  // 3. Verify token with backend (deduplicated & TTL-cached so SPA navigation does not spam /user)
+  await fetchUser()
+
+  if (authStatus.value === 'backend_unavailable') {
+    return navigateTo(`/login?error=backend_unavailable&redirect=${encodeURIComponent(to.fullPath)}`)
+  }
+
   if (!loggedIn.value) {
-    return navigateTo('/login')
+    return navigateTo(`/login?error=session_expired&redirect=${encodeURIComponent(to.fullPath)}`)
   }
 
-  // 4. Admin authorization check:
-  // If attempting to access /admin, verify if user has admin privileges.
-  // If profile is loaded and is not admin, redirect to customer dashboard.
-  if (isProtectedAdmin && user.value && !isAdmin.value) {
+  // 4. Role gate for /admin routes
+  if (isProtectedAdmin && !isAdmin.value) {
     return navigateTo('/dashboard')
   }
 })

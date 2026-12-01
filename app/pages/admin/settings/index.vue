@@ -19,21 +19,20 @@ const profileSchema = z.object({
 type ProfileSchema = z.output<typeof profileSchema>
 
 const profile = reactive<Partial<ProfileSchema>>({
-  name: user.value?.name || 'Timothy Ibitoye',
-  email: user.value?.email || 'ibitoyetimothy5@gmail.com',
-  username: user.value?.username || (user.value?.email ? user.value.email.split('@')[0] : 'timothyibit'),
-  avatar: user.value?.avatar || '/assets/aistudio/timothy_photo_66d453d4.jpg',
-  bio: user.value?.bio || 'Founder & Lead Systems Architect at T-J Technologies Limited.'
+  name: user.value?.name || '',
+  email: user.value?.email || '',
+  username: user.value?.username || (user.value?.email ? user.value.email.split('@')[0] : ''),
+  avatar: user.value?.avatar || '',
+  bio: user.value?.bio || ''
 })
 
-// Synchronize if session updates asynchronously
 watch(() => user.value, (u) => {
   if (u) {
-    if (u.name) profile.name = u.name
-    if (u.email) profile.email = u.email
-    if (u.username) profile.username = u.username
-    if (u.avatar) profile.avatar = u.avatar
-    if (u.bio) profile.bio = u.bio
+    profile.name = u.name || ''
+    profile.email = u.email || ''
+    profile.username = u.username || (u.email ? u.email.split('@')[0] : '')
+    profile.avatar = u.avatar || ''
+    profile.bio = u.bio || ''
   }
 }, { immediate: true })
 
@@ -42,30 +41,28 @@ const isSaving = ref(false)
 async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
   isSaving.value = true
   try {
-    const updated = {
-      ...(user.value || {}),
-      ...event.data
-    }
-    setUser(updated)
-
-    // Attempt backend save
-    await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
       method: 'PUT',
       body: event.data
-    }).catch(() => {})
+    })
+
+    if (res?.user) {
+      setUser({ ...(user.value || {}), ...res.user })
+    } else {
+      setUser({ ...(user.value || {}), ...event.data })
+    }
 
     toast.add({
       title: 'Profile Updated',
-      description: 'Your administrative profile settings have been saved successfully.',
+      description: 'Your administrative profile settings have been saved.',
       icon: 'i-lucide-check',
       color: 'success'
     })
   } catch (e: any) {
     toast.add({
-      title: 'Profile Updated',
-      description: 'Settings saved locally.',
-      icon: 'i-lucide-check',
-      color: 'success'
+      title: 'Update Failed',
+      description: e?.response?._data?.message || e?.message || 'Could not save profile settings to the backend.',
+      color: 'error'
     })
   } finally {
     isSaving.value = false
@@ -110,6 +107,7 @@ function onFileClick() {
         label="Save changes"
         color="neutral"
         type="submit"
+        :loading="isSaving"
         class="w-fit lg:ms-auto"
       />
     </UPageCard>

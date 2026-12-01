@@ -1,36 +1,26 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: 'dashboard',
-  // middleware: 'auth'
+  layout: 'dashboard'
 })
 
 const config = useRuntimeConfig()
-const toast = useToast()
-const { isAdmin } = useUserSession()
+const { isAdmin, getStoredToken } = useUserSession()
 
-const { data: orders, pending, error } = useAsyncData('user-orders-summary', async () => {
-  try {
-    const token = useCookie('auth_token').value
-    
-    const res = await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
-      headers: {
-        'Accept': 'application/json', // Forces Laravel to return a 401 error instead of a 405 redirect
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-      },
-      credentials: 'include' // Ensures your GitHub OAuth Sanctum cookies are sent
-    })
-    
-    return res
-  } catch (err: any) {
-    console.warn("Could not fetch orders:", err)
-    return []
-  }
+const { data: orders, pending, error, refresh } = useAsyncData('user-orders-summary', async () => {
+  const token = getStoredToken()
+  return await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
+    headers: {
+      'Accept': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    },
+    credentials: 'include'
+  })
 }, { server: false, lazy: true, default: () => [] })
 
 const totalSpent = computed(() => {
   if (!orders.value || !Array.isArray(orders.value)) return 0
   return orders.value
-    .filter((order: any) => order.status === 'paid' || order.status === 'successful') // Added 'successful' just in case
+    .filter((order: any) => order.status === 'paid' || order.status === 'successful')
     .reduce((sum: number, order: any) => sum + Number(order.total_amount), 0)
 })
 
@@ -42,7 +32,6 @@ const formatPrice = (price: number) => {
 
 <template>
   <UDashboardPanel grow id="overview">
-    
     <template #header>
       <UDashboardNavbar title="Account Overview">
         <template #right>
@@ -69,7 +58,6 @@ const formatPrice = (price: number) => {
 
     <template #body>
       <div class="space-y-6">
-        <!-- Admin Alert Notice Card -->
         <UAlert
           v-if="isAdmin"
           title="Administrator Privileges Active"
@@ -79,15 +67,15 @@ const formatPrice = (price: number) => {
           variant="subtle"
           :actions="[{ label: 'Go to Admin Panel', to: '/admin', color: 'primary' }]"
         />
-        
-        <!-- Error Banner if API Fails -->
-        <UAlert 
-          v-if="error" 
-          icon="i-lucide-alert-triangle" 
-          color="error" 
-          variant="subtle" 
-          title="Connection Error" 
-          :description="error.message" 
+
+        <UAlert
+          v-if="error"
+          icon="i-lucide-alert-triangle"
+          color="error"
+          variant="subtle"
+          title="Unable to Load Orders"
+          :description="error.message || 'Could not reach the backend API.'"
+          :actions="[{ label: 'Retry', onClick: () => refresh() }]"
         />
 
         <div v-if="pending" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -134,6 +122,5 @@ const formatPrice = (price: number) => {
         </div>
       </div>
     </template>
-
   </UDashboardPanel>
 </template>

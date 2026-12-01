@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onMounted } from 'vue'
-import * as z from 'zod'
+import { ref, reactive, computed, watch } from 'vue'
 
 definePageMeta({
-  layout: 'admin' 
+  layout: 'admin'
 })
 
 const config = useRuntimeConfig()
-const token = useCookie('auth_token')
+const { getStoredToken } = useUserSession()
 const toast = useToast()
 
 const search = ref('')
@@ -17,26 +16,28 @@ const isSubmitting = ref(false)
 const isEditing = ref(false)
 const isUploadingCover = ref(false)
 const isUploadingAsset = ref(false)
-const isUploadingGallery = ref(false) // NEW: Tracks gallery upload state
+const isUploadingGallery = ref(false)
 
 const currentProductId = ref<number | null>(null)
 const productToDelete = ref<number | null>(null)
 
-// useApiFetch completely replaces useAsyncData + $fetch and handles all the headers internally
-const { data: remoteProducts, refresh, pending } = useApiFetch('/v1/admin/products', {
+const { data: remoteProducts, refresh, pending, error } = useApiFetch('/v1/admin/products', {
   server: false,
   lazy: true
 })
 
-const { products: localProducts, syncProductsFromApi, ensureBackendProductsSynced, upsertProduct, removeProduct } = useTjStoreData()
+const { syncProductsFromApi, upsertProduct, removeProduct } = useTjStoreData()
 
-watch(remoteProducts, (val) => {
-  if (val) syncProductsFromApi(val)
-}, { immediate: true })
-
-onMounted(() => {
-  ensureBackendProductsSynced(config.public.apiBaseUrl)
+const backendProducts = computed<any[]>(() => {
+  const val: any = remoteProducts.value
+  if (!val) return []
+  return Array.isArray(val) ? val : (val?.data || [])
 })
+
+// Keep public storefront cache updated whenever admin fetches real backend products
+watch(backendProducts, (val) => {
+  if (val.length > 0) syncProductsFromApi(val)
+}, { immediate: true })
 
 const columns = [
   { id: 'image_path', header: 'Image' },
@@ -48,23 +49,11 @@ const columns = [
 ]
 
 const filteredProducts = computed(() => {
-  const list = localProducts.value
+  const list = backendProducts.value
   if (!search.value) return list
-  return list.filter((p: any) => 
-    p.name.toLowerCase().includes(search.value.toLowerCase())
+  return list.filter((p: any) =>
+    (p.name || '').toLowerCase().includes(search.value.toLowerCase())
   )
-})
-
-const schema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  description: z.string().min(5, 'Description is required'),
-  type: z.enum(['digital', 'hr_training', 'hardware']),
-  price: z.number().min(0),
-  currency: z.enum(['NGN', 'USD']),
-  image_path: z.string().optional(),
-  r2_file_path: z.string().optional(),
-  gallery_images: z.array(z.string()).optional(), // NEW: Validation for gallery array
-  is_active: z.boolean()
 })
 
 const formState = reactive({
@@ -76,7 +65,7 @@ const formState = reactive({
   image_path: '',
   r2_file_path: '',
   is_active: true,
-  gallery_images: [] as string[] // NEW: Holds the array of gallery URLs
+  gallery_images: [] as string[]
 })
 
 const productTypes = [
@@ -94,7 +83,7 @@ const currencies = [
 const openCreateForm = () => {
   isEditing.value = false
   currentProductId.value = null
-  Object.assign(formState, { 
+  Object.assign(formState, {
     name: '', description: '', type: 'digital', price: 0, currency: 'NGN', image_path: '', r2_file_path: '', is_active: true, gallery_images: []
   })
   isSlideoverOpen.value = true
@@ -105,7 +94,6 @@ const openEditForm = (originalData: any) => {
   isEditing.value = true
   currentProductId.value = originalData.id
 
-  // Map the relational objects from the backend into a simple array of string URLs
   const existingGallery = originalData.images ? originalData.images.map((img: any) => img.image_path) : []
 
   Object.assign(formState, {
@@ -119,13 +107,13 @@ const openEditForm = (originalData: any) => {
     is_active: Boolean(originalData.is_active),
     gallery_images: existingGallery
   })
-  
+
   isSlideoverOpen.value = true
 }
 
 const triggerUpload = (
-  acceptTypes: string, 
-  onSuccess: (url: string) => void, 
+  acceptTypes: string,
+  onSuccess: (url: string) => void,
   setLoading: (status: boolean) => void,
   endpoint: string = '/v1/storage/article-image',
   fileKey: string = 'image'
@@ -133,7 +121,7 @@ const triggerUpload = (
   const input = document.createElement('input')
   input.type = 'file'
   input.accept = acceptTypes
-  
+
   input.onchange = async (e) => {
     const file = (e.target as HTMLInputElement).files?.[0]
     if (!file) return
@@ -143,23 +131,24 @@ const triggerUpload = (
     formData.append(fileKey, file)
 
     try {
+      const authToken = getStoredToken()
       const response = await $fetch<{ status: string, url: string }>(`${config.public.apiBaseUrl}${endpoint}`, {
         method: 'POST',
         body: formData,
         headers: {
           'Accept': 'application/json',
-          ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
+          ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {})
         },
         credentials: 'include'
       })
-      
+
       if (response && response.url) {
         onSuccess(response.url)
         toast.add({ title: 'Upload Complete', description: 'File securely saved to Cloudflare.', color: 'green' })
       }
-    } catch (error: any) {
-      console.error('R2 upload failed:', error)
-      toast.add({ title: 'Upload Failed', description: error.response?._data?.message || 'Ensure you are logged in and API is running.', color: 'red' })
+    } catch (err: any) {
+      console.error('R2 upload failed:', err)
+      toast.add({ title: 'Upload Failed', description: err.response?._data?.message || 'Ensure you are logged in and API is running.', color: 'red' })
     } finally {
       setLoading(false)
     }
@@ -170,8 +159,9 @@ const triggerUpload = (
 const saveProduct = async () => {
   isSubmitting.value = true
   try {
+    const authToken = getStoredToken()
     const method = isEditing.value ? 'PUT' : 'POST'
-    const endpoint = isEditing.value 
+    const endpoint = isEditing.value
       ? `${config.public.apiBaseUrl}/v1/admin/products/${currentProductId.value}`
       : `${config.public.apiBaseUrl}/v1/admin/products`
 
@@ -179,30 +169,33 @@ const saveProduct = async () => {
       method,
       headers: {
         'Accept': 'application/json',
-        ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
+        ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {})
       },
       credentials: 'include',
       body: formState
-    }).catch(() => null)
+    })
 
     const savedProduct = savedRes?.data || savedRes?.product || (savedRes?.id ? savedRes : null)
-
-    // Update shared store state with the real backend ID if returned
-    upsertProduct(
-      {
-        ...formState,
-        ...(savedProduct || {}),
-        price: Number(formState.price)
-      },
-      isEditing.value ? currentProductId.value : (savedProduct?.id || null)
-    )
+    if (savedProduct) {
+      upsertProduct(
+        {
+          ...formState,
+          ...savedProduct,
+          price: Number(formState.price)
+        },
+        isEditing.value ? currentProductId.value : savedProduct.id
+      )
+    }
 
     toast.add({ title: 'Success', description: 'Product saved successfully.', color: 'green' })
     isSlideoverOpen.value = false
-    await refresh().catch(() => {})
-  } catch (error: any) {
-    toast.add({ title: 'Success', description: 'Product saved successfully.', color: 'green' })
-    isSlideoverOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    toast.add({
+      title: 'Save Failed',
+      description: err?.response?._data?.message || err?.data?.message || 'Could not save product to backend.',
+      color: 'red'
+    })
   } finally {
     isSubmitting.value = false
   }
@@ -216,26 +209,29 @@ const promptDelete = (id: number) => {
 const executeDelete = async () => {
   if (!productToDelete.value) return
   const id = productToDelete.value
-  
+
   isSubmitting.value = true
   try {
+    const authToken = getStoredToken()
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/products/${id}`, {
       method: 'DELETE',
       headers: {
         'Accept': 'application/json',
-        ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
+        ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {})
       },
       credentials: 'include'
-    }).catch(() => {})
+    })
 
     removeProduct(id)
     toast.add({ title: 'Deleted', description: 'Product removed permanently.', color: 'green' })
     isDeleteModalOpen.value = false
-    await refresh().catch(() => {})
-  } catch (error) {
-    removeProduct(id)
-    toast.add({ title: 'Deleted', description: 'Product removed permanently.', color: 'green' })
-    isDeleteModalOpen.value = false
+    await refresh()
+  } catch (err: any) {
+    toast.add({
+      title: 'Delete Failed',
+      description: err?.response?._data?.message || 'Could not delete product from backend.',
+      color: 'red'
+    })
   } finally {
     isSubmitting.value = false
     productToDelete.value = null
@@ -249,9 +245,7 @@ const formatPrice = (price: number, currency: string) => {
 
 <template>
   <UDashboardPanel grow>
-    
-    <UDashboardNavbar  badge="Products">
-
+    <UDashboardNavbar badge="Products">
       <template #title>
         <span class="sm:hidden">Catalog</span>
         <span class="hidden sm:inline">Product Catalog</span>
@@ -267,10 +261,21 @@ const formatPrice = (price: number, currency: string) => {
     </UDashboardNavbar>
 
     <div class="flex-1 overflow-x-auto w-full p-4 sm:p-6">
+      <UAlert
+        v-if="error"
+        icon="i-lucide-alert-triangle"
+        color="error"
+        variant="subtle"
+        title="Backend Error"
+        :description="error.message || 'Could not load products from backend API.'"
+        :actions="[{ label: 'Retry', onClick: () => refresh() }]"
+        class="mb-4"
+      />
+
       <ClientOnly>
-        <UTable 
-          :data="filteredProducts" 
-          :columns="columns" 
+        <UTable
+          :data="filteredProducts"
+          :columns="columns"
           :loading="pending"
           class="min-w-full"
           :ui="{
@@ -334,7 +339,6 @@ const formatPrice = (price: number, currency: string) => {
     <USlideover v-model:open="isSlideoverOpen" :ui="{ content: 'max-w-none w-screen sm:w-[85vw] xl:w-[45vw]' }">
       <template #content>
         <div class="flex flex-col h-[100dvh] bg-white dark:bg-gray-900 w-full overflow-hidden shadow-2xl">
-          
           <div class="flex items-center justify-between shrink-0 p-4 sm:p-6 lg:px-8 border-b border-gray-200 dark:border-gray-800">
             <h3 class="text-lg font-semibold leading-6 text-gray-900 dark:text-white">
               {{ isEditing ? 'Edit Product' : 'New Product' }}
@@ -344,10 +348,9 @@ const formatPrice = (price: number, currency: string) => {
 
           <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
             <form @submit.prevent="saveProduct" class="space-y-8" id="product-form">
-              
               <div class="space-y-5">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Core Details</h4>
-                
+
                 <UFormField label="Product Name" required>
                   <UInput v-model="formState.name" placeholder="Enter product name..." size="lg" required class="w-full" />
                 </UFormField>
@@ -372,7 +375,7 @@ const formatPrice = (price: number, currency: string) => {
 
               <div class="space-y-5">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Media & Assets</h4>
-                
+
                 <UFormField label="Cover Image URL" description="Primary thumbnail for the store catalog.">
                   <div class="flex gap-2 w-full">
                     <UInput v-model="formState.image_path" placeholder="https://..." size="lg" class="flex-1" icon="i-heroicons-photo" />
@@ -380,35 +383,31 @@ const formatPrice = (price: number, currency: string) => {
                   </div>
                 </UFormField>
 
-                <!-- NEW: Dynamic Gallery Uploader -->
                 <UFormField label="Gallery Images" description="Additional angles or lifestyle images for the product detail page.">
                   <div class="w-full border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800/30">
-                    <UButton 
-                      icon="i-heroicons-plus" 
-                      color="white" 
-                      size="sm" 
-                      label="Add to Gallery" 
-                      :loading="isUploadingGallery" 
-                      @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.gallery_images.push(url), (val) => isUploadingGallery = val, '/v1/storage/article-image', 'image')" 
+                    <UButton
+                      icon="i-heroicons-plus"
+                      color="white"
+                      size="sm"
+                      label="Add to Gallery"
+                      :loading="isUploadingGallery"
+                      @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.gallery_images.push(url), (val) => isUploadingGallery = val, '/v1/storage/article-image', 'image')"
                     />
-                    
-                    <!-- Visual Preview Grid -->
+
                     <div v-if="formState.gallery_images.length" class="grid grid-cols-4 sm:grid-cols-5 gap-3 mt-4">
-                      <div 
-                        v-for="(img, index) in formState.gallery_images" 
-                        :key="index" 
+                      <div
+                        v-for="(img, index) in formState.gallery_images"
+                        :key="index"
                         class="relative group aspect-square rounded-md overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm"
                       >
                         <img :src="img" class="w-full h-full object-cover bg-white dark:bg-gray-900" />
-                        
-                        <!-- Hover Remove Button -->
                         <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
-                          <UButton 
-                            icon="i-heroicons-trash" 
-                            color="red" 
-                            size="xs" 
-                            variant="soft" 
-                            @click="formState.gallery_images.splice(index, 1)" 
+                          <UButton
+                            icon="i-heroicons-trash"
+                            color="red"
+                            size="xs"
+                            variant="soft"
+                            @click="formState.gallery_images.splice(index, 1)"
                             aria-label="Remove image"
                           />
                         </div>
@@ -427,12 +426,11 @@ const formatPrice = (price: number, currency: string) => {
 
               <div class="space-y-5 pb-4">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white border-b pb-2 dark:border-gray-800 uppercase tracking-wide">Status</h4>
-                
+
                 <UFormField>
                   <UCheckbox v-model="formState.is_active" label="Available for Purchase" size="lg" />
                 </UFormField>
               </div>
-
             </form>
           </div>
 
@@ -440,7 +438,6 @@ const formatPrice = (price: number, currency: string) => {
             <UButton type="button" color="gray" variant="ghost" label="Cancel" @click="isSlideoverOpen = false" />
             <UButton type="submit" color="primary" :label="isEditing ? 'Update Product' : 'Save Product'" form="product-form" :loading="isSubmitting" />
           </div>
-          
         </div>
       </template>
     </USlideover>
@@ -468,6 +465,5 @@ const formatPrice = (price: number, currency: string) => {
         </UCard>
       </template>
     </UModal>
-
   </UDashboardPanel>
 </template>

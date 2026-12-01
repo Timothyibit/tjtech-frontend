@@ -4,22 +4,37 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 
 const config = useRuntimeConfig()
 const { cartItems, cartTotal } = useCart()
-const { products: storeProducts, ensureBackendProductsSynced, addLocalOrder } = useTjStoreData()
+const { products: storeProducts, ensureBackendProductsSynced } = useTjStoreData()
 const router = useRouter()
 const toast = useToast()
 
-// 1. Access the global auth state directly! (No more manual fetches needed)
-const { user: authUser, loggedIn } = useUserSession()
+const { user: authUser, loggedIn, authStatus, fetchUser, getStoredToken } = useUserSession()
 
 onMounted(async () => {
-  // Enforce login state locally without triggering the global interceptor's hard-refresh
-  if (!loggedIn.value) {
-    toast.add({ 
-      title: 'Authentication Required', 
-      description: 'Please log in or create an account to proceed with your purchase.', 
-      color: 'warning' 
+  if (!getStoredToken()) {
+    toast.add({
+      title: 'Authentication Required',
+      description: 'Please log in or create an account to proceed with your purchase.',
+      color: 'warning'
     })
-    router.push('/login?redirect=/checkout') 
+    router.push('/login?redirect=/checkout')
+    return
+  }
+
+  await fetchUser()
+
+  if (authStatus.value === 'backend_unavailable') {
+    router.push('/login?error=backend_unavailable&redirect=/checkout')
+    return
+  }
+
+  if (!loggedIn.value) {
+    toast.add({
+      title: 'Authentication Required',
+      description: 'Please log in or create an account to proceed with your purchase.',
+      color: 'warning'
+    })
+    router.push('/login?error=session_expired&redirect=/checkout')
     return
   }
 
@@ -29,7 +44,6 @@ onMounted(async () => {
     return
   }
 
-  // Proactively sync cart items with backend products table so IDs match database records
   await ensureBackendProductsSynced(config.public.apiBaseUrl, cartItems.value)
 })
 

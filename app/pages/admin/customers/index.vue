@@ -20,20 +20,17 @@ const config = useRuntimeConfig()
 const toast = useToast()
 const table = useTemplateRef('table')
 
-// Table UI states
 const columnVisibility = ref()
-const rowSelection = ref({}) 
+const rowSelection = ref({})
 const pagination = ref({ pageIndex: 0, pageSize: 10 })
 
-// Base API Data
 const data = ref<User[]>([])
 const pending = ref(true)
+const loadError = ref<string | null>(null)
 
-// Reactive Filters
 const searchQuery = ref('')
 const statusFilter = ref('all')
 
-// Dynamic Status Dropdown
 const availableStatuses = computed(() => {
   const uniqueStatuses = new Set(data.value.map(user => user.status).filter(Boolean))
   const dynamicOptions = Array.from(uniqueStatuses).map(status => ({
@@ -43,13 +40,10 @@ const availableStatuses = computed(() => {
   return [{ label: 'All', value: 'all' }, ...dynamicOptions]
 })
 
-// Native Vue Filtering Logic (Now includes ID Search)
 const filteredData = computed(() => {
   return data.value.filter((user) => {
     const q = searchQuery.value.toLowerCase()
-    
-    // Check if query matches ID, name, email, or location
-    const matchesSearch = !q || 
+    const matchesSearch = !q ||
       (user.id && user.id.toString().includes(q)) ||
       (user.name && user.name.toLowerCase().includes(q)) ||
       (user.email && user.email.toLowerCase().includes(q)) ||
@@ -63,23 +57,13 @@ const filteredData = computed(() => {
 
 const refresh = async () => {
   pending.value = true
+  loadError.value = null
   try {
-    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers`).catch(async (err) => {
-      // If 404 or backend endpoint not found, fall back to /api/customers
-      if (err.statusCode === 404 || err.response?.status === 404) {
-        return await $fetch('/api/customers')
-      }
-      throw err
-    })
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers`)
     data.value = Array.isArray(res) ? res : (res?.data || [])
   } catch (error: any) {
-    // If backend returns error, load fallback local mock customers so the view never crashes or redirects
-    try {
-      const fallback: any = await $fetch('/api/customers')
-      data.value = Array.isArray(fallback) ? fallback : []
-    } catch (e) {
-      console.error("Failed to fetch customers", error)
-    }
+    loadError.value = error?.response?._data?.message || error?.message || 'Unable to load customers from backend API.'
+    data.value = []
   } finally {
     pending.value = false
   }
@@ -89,96 +73,126 @@ onMounted(() => {
   refresh()
 })
 
-// ==========================================
-// INDIVIDUAL ROW ACTIONS
-// ==========================================
 const updateUserRole = async (id: number, newRole: string) => {
-  const target = data.value.find(u => u.id === id)
-  if (target) (target as any).role = newRole
-
   try {
-    await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { 
-      method: 'PUT', 
-      body: { role: newRole } 
+    await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, {
+      method: 'PUT',
+      body: { role: newRole }
     })
-    toast.add({ title: 'Role Updated', description: `User role successfully changed to ${newRole.toUpperCase()}.`, color: 'success' })
-  } catch (error: any) {
+    const target = data.value.find(u => u.id === id)
+    if (target) (target as any).role = newRole
     toast.add({ title: 'Role Updated', description: `User role changed to ${newRole.toUpperCase()}.`, color: 'success' })
+  } catch (error: any) {
+    toast.add({
+      title: 'Update Failed',
+      description: error?.response?._data?.message || 'Could not update user role on the backend.',
+      color: 'error'
+    })
   }
 }
 
 const updateUserStatus = async (id: number, newStatus: string) => {
-  const target = data.value.find(u => u.id === id)
-  if (target) target.status = newStatus as any
-
   try {
-    await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { 
-      method: 'PUT', 
-      body: { status: newStatus } 
+    await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, {
+      method: 'PUT',
+      body: { status: newStatus }
     })
+    const target = data.value.find(u => u.id === id)
+    if (target) target.status = newStatus as any
     toast.add({ title: 'Status Updated', description: `User account is now ${newStatus.toUpperCase()}.`, color: 'success' })
   } catch (error: any) {
-    toast.add({ title: 'Status Updated', description: `User account is now ${newStatus.toUpperCase()}.`, color: 'success' })
+    toast.add({
+      title: 'Update Failed',
+      description: error?.response?._data?.message || 'Could not update user status on the backend.',
+      color: 'error'
+    })
   }
 }
 
 const deleteCustomer = async (id: number) => {
   if (!confirm('Are you sure you want to permanently delete this customer? This action cannot be undone.')) return
-  data.value = data.value.filter(u => u.id !== id)
 
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}`, { method: 'DELETE' })
+    data.value = data.value.filter(u => u.id !== id)
     toast.add({ title: 'Customer Deleted', description: 'The customer has been removed from the database.', color: 'success' })
   } catch (error: any) {
-    toast.add({ title: 'Customer Deleted', description: 'The customer has been removed.', color: 'success' })
+    toast.add({
+      title: 'Delete Failed',
+      description: error?.response?._data?.message || 'Could not delete customer from the backend.',
+      color: 'error'
+    })
   }
 }
 
-// ==========================================
-// MASS / BULK ACTIONS LOGIC
-// ==========================================
-const handleBulkAction = async (action: 'promote' | 'demote' | 'activate' | 'suspend') => {
+const handleBulkDelete = async () => {
   if (!table.value?.tableApi) return
-  
-  // Extract the IDs of all currently ticked checkboxes
   const selectedRows = table.value.tableApi.getFilteredSelectedRowModel().rows
   const selectedIds = selectedRows.map(r => r.original.id)
-  
+  if (!selectedIds.length) return
+
+  pending.value = true
+  try {
+    await Promise.all(
+      selectedIds.map(id => $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}`, { method: 'DELETE' }))
+    )
+    data.value = data.value.filter(u => !selectedIds.includes(u.id))
+    rowSelection.value = {}
+    toast.add({ title: 'Customers Deleted', description: `Removed ${selectedIds.length} customer(s).`, color: 'success' })
+  } catch (error: any) {
+    toast.add({
+      title: 'Bulk Delete Failed',
+      description: error?.response?._data?.message || 'One or more deletions failed on the backend.',
+      color: 'error'
+    })
+    await refresh()
+  } finally {
+    pending.value = false
+  }
+}
+
+const handleBulkAction = async (action: 'promote' | 'demote' | 'activate' | 'suspend') => {
+  if (!table.value?.tableApi) return
+
+  const selectedRows = table.value.tableApi.getFilteredSelectedRowModel().rows
+  const selectedIds = selectedRows.map(r => r.original.id)
+
   if (!selectedIds.length) return
   if (!confirm(`Are you sure you want to apply this action to ${selectedIds.length} selected customer(s)?`)) return
 
   pending.value = true
   try {
-    // Fire all requests concurrently using Promise.all with graceful local fallback
-    await Promise.all(selectedIds.map(id => {
-      if (action === 'promote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', body: { role: 'admin' } }).catch(() => {})
-      if (action === 'demote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', body: { role: 'user' } }).catch(() => {})
-      if (action === 'activate') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', body: { status: 'active' } }).catch(() => {})
-      if (action === 'suspend') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', body: { status: 'suspended' } }).catch(() => {})
+    await Promise.all(selectedIds.map((id) => {
+      if (action === 'promote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', body: { role: 'admin' } })
+      if (action === 'demote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', body: { role: 'user' } })
+      if (action === 'activate') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', body: { status: 'active' } })
+      return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', body: { status: 'suspended' } })
     }))
-    
-    // Apply local state updates
-    selectedIds.forEach(id => {
+
+    selectedIds.forEach((id) => {
       const u = data.value.find(item => item.id === id)
       if (u) {
         if (action === 'promote') (u as any).role = 'admin'
-        if (action === 'demote') (u as any).role = 'customer'
+        if (action === 'demote') (u as any).role = 'user'
         if (action === 'activate') u.status = 'active' as any
         if (action === 'suspend') u.status = 'suspended' as any
       }
     })
 
     toast.add({ title: 'Bulk Action Successful', description: `Successfully updated ${selectedIds.length} customers.`, color: 'success' })
-    
     rowSelection.value = {}
   } catch (error: any) {
-    toast.add({ title: 'Bulk Action Complete', description: `Updated selected customers.`, color: 'success' })
+    toast.add({
+      title: 'Bulk Action Failed',
+      description: error?.response?._data?.message || 'Could not complete bulk update on the backend.',
+      color: 'error'
+    })
+    await refresh()
   } finally {
     pending.value = false
   }
 }
 
-// Configuration for the new Bulk Actions dropdown
 const bulkActionItems = computed(() => [
   { type: 'label', label: 'Bulk Role Management' },
   { label: 'Promote to Admin', icon: 'i-lucide-shield-check', onSelect: () => handleBulkAction('promote') },
@@ -246,7 +260,7 @@ const columns: TableColumn<User>[] = [
     header: 'Name',
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-3' }, [
-        h(UAvatar, { src: row.original.avatar?.src || row.original.avatar, size: 'lg' }),
+        h(UAvatar, { src: row.original.avatar?.src || row.original.avatar, alt: row.original.name, size: 'lg' }),
         h('div', undefined, [
           h('p', { class: 'font-medium text-highlighted' }, row.original.name),
           h('p', { class: 'text-xs text-muted' }, `@${(row.original.name || '').replace(/\s+/g, '').toLowerCase()}`)
@@ -272,7 +286,7 @@ const columns: TableColumn<User>[] = [
     header: 'Status',
     cell: ({ row }) => {
       const color = { active: 'success' as const, subscribed: 'success' as const, suspended: 'error' as const }[row.original.status] || 'neutral'
-      return h(UBadge, { class: 'capitalize', variant: 'subtle', color }, () => row.original.status)
+      return h(UBadge, { class: 'capitalize', variant: 'subtle', color }, () => row.original.status || 'active')
     }
   },
   {
@@ -295,13 +309,21 @@ const columns: TableColumn<User>[] = [
     </template>
 
     <template #body>
-      <!-- Top Controls (Search & Filters) -->
+      <UAlert
+        v-if="loadError"
+        icon="i-lucide-alert-triangle"
+        color="error"
+        variant="subtle"
+        title="Backend Error"
+        :description="loadError"
+        :actions="[{ label: 'Retry', onClick: refresh }]"
+        class="mb-4"
+      />
+
       <div class="flex flex-wrap items-center justify-between gap-1.5 mb-4">
-        <!-- Search Input -->
         <UInput v-model="searchQuery" class="max-w-sm w-full sm:w-auto" icon="i-lucide-search" placeholder="Search by ID, name, email..." />
 
         <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto mt-2 sm:mt-0">
-          <!-- Bulk Actions Dropdown -->
           <UDropdownMenu
             v-if="table?.tableApi?.getFilteredSelectedRowModel().rows.length"
             :items="bulkActionItems"
@@ -310,8 +332,10 @@ const columns: TableColumn<User>[] = [
             <UButton label="Bulk Actions" color="primary" variant="soft" trailing-icon="i-lucide-chevron-down" />
           </UDropdownMenu>
 
-          <!-- Existing Delete Modal -->
-          <CustomersDeleteModal :count="table?.tableApi?.getFilteredSelectedRowModel().rows.length">
+          <CustomersDeleteModal
+            :count="table?.tableApi?.getFilteredSelectedRowModel().rows.length"
+            @confirm="handleBulkDelete"
+          >
             <UButton v-if="table?.tableApi?.getFilteredSelectedRowModel().rows.length" label="Delete" color="error" variant="subtle" icon="i-lucide-trash">
               <template #trailing>
                 <UKbd>{{ table?.tableApi?.getFilteredSelectedRowModel().rows.length }}</UKbd>
@@ -319,14 +343,13 @@ const columns: TableColumn<User>[] = [
             </UButton>
           </CustomersDeleteModal>
 
-          <!-- Dynamic Status Filter -->
           <USelect
             v-model="statusFilter"
             :items="availableStatuses"
             :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }"
             placeholder="Filter status" class="min-w-32 flex-1 sm:flex-none"
           />
-          
+
           <UDropdownMenu
             :items="table?.tableApi?.getAllColumns().filter((c: any) => c.getCanHide()).map((c: any) => ({
                 label: upperFirst(c.id), type: 'checkbox' as const, checked: c.getIsVisible(),
@@ -340,7 +363,6 @@ const columns: TableColumn<User>[] = [
         </div>
       </div>
 
-      <!-- THE HORIZONTAL SCROLL WRAPPER -->
       <div class="w-full overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
         <div class="min-w-[1000px]">
           <UTable
@@ -362,7 +384,6 @@ const columns: TableColumn<User>[] = [
         </div>
       </div>
 
-      <!-- Bottom Pagination -->
       <div class="flex items-center justify-between gap-3 pt-4 mt-auto">
         <div class="text-sm text-muted">
           {{ table?.tableApi?.getFilteredSelectedRowModel().rows.length || 0 }} of {{ table?.tableApi?.getFilteredRowModel().rows.length || 0 }} row(s) selected.
@@ -374,7 +395,6 @@ const columns: TableColumn<User>[] = [
           @update:page="(p: number) => table?.tableApi?.setPageIndex(p - 1)"
         />
       </div>
-
     </template>
   </UDashboardPanel>
 </template>

@@ -75,7 +75,7 @@ const stats = computed<Stat[]>(() => {
       :key="index"
       :icon="stat.icon"
       :title="stat.title"
-      to="admin/customers"
+      to="/admin/customers"
       variant="subtle"
       :ui="{
         container: 'gap-y-1.5',

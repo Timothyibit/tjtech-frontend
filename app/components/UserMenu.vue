@@ -1,42 +1,22 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
-import { computed, ref, onMounted } from 'vue'
+import { computed } from 'vue'
 
 defineProps<{
   collapsed?: boolean
 }>()
 
 const colorMode = useColorMode()
-const { user, isAdmin, clearSession, fetchUser, token, getStoredToken } = useUserSession()
-const isTimeout = ref(false)
+const { user, isAdmin, authStatus, clearSession } = useUserSession()
 
-// On mount, if a token exists but user profile is not yet in memory, trigger fetch with fallback timeout
-onMounted(() => {
-  if (!user.value && getStoredToken()) {
-    fetchUser().finally(() => {
-      isTimeout.value = true
-    })
-    // 4.5s fallback guarantee so the navbar skeleton never hangs forever
-    setTimeout(() => {
-      isTimeout.value = true
-    }, 4500)
-  } else {
-    isTimeout.value = true
-  }
-})
-
-// Safe, authentic username without any hardcoded mock fallback
 const userName = computed(() => {
-  if (user.value) {
-    return user.value.name || user.value.username || user.value.email?.split('@')[0] || 'User'
-  }
-  return 'My Account'
+  if (!user.value) return ''
+  return user.value.name || user.value.username || user.value.email?.split('@')[0] || 'User'
 })
 
 const userAvatarUrl = computed(() => user.value?.avatar || null)
 
 const items = computed<DropdownMenuItem[][]>(() => [
-  // 1. User Identity Header with Profile Details
   ...(userName.value ? [[{
     type: 'label' as const,
     label: userName.value,
@@ -46,7 +26,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
     }
   }]] : []),
 
-  // 2. Core App Navigation (Dashboard & Orders)
   [
     {
       label: 'Dashboard',
@@ -65,7 +44,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
     }
   ],
 
-  // 3. Admin Panel (Conditionally visible to administrators only)
   ...(isAdmin.value ? [[{
     label: 'Admin Control Panel',
     icon: 'i-lucide-shield-alert',
@@ -73,7 +51,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
     color: 'primary' as const
   }]] : []),
 
-  // 4. Clean Theme Switcher
   [{
     label: 'Appearance',
     icon: colorMode.value === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun',
@@ -111,7 +88,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
     ]
   }],
 
-  // 5. Sign Out
   [{
     label: 'Log out',
     icon: 'i-lucide-log-out',
@@ -124,14 +100,13 @@ const items = computed<DropdownMenuItem[][]>(() => [
 </script>
 
 <template>
-  <!-- Loading skeleton only while actively waiting for network response up to timeout -->
-  <div v-if="!user && !isTimeout" class="flex items-center gap-2 p-1.5 shrink-0">
+  <div v-if="!user && authStatus === 'verifying'" class="flex items-center gap-2 p-1.5 shrink-0">
     <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
     <div v-if="!collapsed" class="hidden lg:block h-4 w-20 bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
   </div>
 
   <UDropdownMenu
-    v-else
+    v-else-if="user"
     :items="items"
     :content="{ align: 'end', collisionPadding: 12 }"
     :ui="{ content: collapsed ? 'w-48' : 'w-56' }"

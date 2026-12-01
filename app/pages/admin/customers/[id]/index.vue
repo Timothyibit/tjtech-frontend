@@ -94,7 +94,7 @@ const formatDate = (dateString: string) => {
         <template v-else-if="user">
           <UCard :ui="{ ring: 'ring-1 ring-gray-200 dark:ring-gray-800', shadow: 'shadow-sm' }">
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-              <UAvatar :src="user.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${user.name}`" size="3xl" />
+              <UAvatar :src="user.avatar || undefined" :alt="user.name" size="3xl" />
               <div class="flex-1">
                 <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ user.name }}</h2>
                 <p class="text-gray-500 dark:text-gray-400 font-mono mt-1 break-all">{{ user.email }}</p>

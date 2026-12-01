@@ -11,27 +11,20 @@ const toast = useToast()
 const search = ref('')
 const statusFilter = ref('all')
 const isUpdating = ref<number | null>(null)
-const { localOrders } = useTjStoreData()
 
-// 1. Removed 'await' and added 'lazy: true'. This allows the page to load instantly!
 const { data: remoteStats, pending: statsPending, refresh: refreshStats } = useAsyncData('admin-order-stats', async () => {
-  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/stats`).catch(() => null)
+  return await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders/stats`)
 }, { server: false, lazy: true, default: () => null })
 
-const { data: remoteOrders, pending: ordersPending, refresh: refreshOrders } = useAsyncData('admin-orders', async () => {
-  const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`).catch(() => [])
+const { data: remoteOrders, pending: ordersPending, error: ordersError, refresh: refreshOrders } = useAsyncData('admin-orders', async () => {
+  const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/orders`)
   return Array.isArray(res) ? res : (res?.data || [])
 }, { server: false, lazy: true, default: () => [] })
 
-const orders = computed(() => {
-  const remote = Array.isArray(remoteOrders.value) ? remoteOrders.value : []
-  const remoteRefs = new Set(remote.map((o: any) => o.reference_number))
-  const local = (localOrders.value || []).filter((o: any) => !remoteRefs.has(o.reference_number))
-  return [...local, ...remote]
-})
+const orders = computed(() => Array.isArray(remoteOrders.value) ? remoteOrders.value : [])
 
 const stats = computed(() => {
-  if (remoteStats.value && (remoteStats.value as any).total_orders > 0) {
+  if (remoteStats.value && (remoteStats.value as any).total_orders !== undefined) {
     return remoteStats.value
   }
   const all = orders.value || []
@@ -48,12 +41,12 @@ const stats = computed(() => {
 
 const filteredOrders = computed(() => {
   if (!orders.value || !Array.isArray(orders.value)) return []
-  
+
   return orders.value.filter((order: any) => {
     const matchesStatus = statusFilter.value === 'all' || order.status === statusFilter.value
-    
-    const matchesSearch = !search.value || 
-      order.reference_number.toLowerCase().includes(search.value.toLowerCase()) ||
+
+    const matchesSearch = !search.value ||
+      (order.reference_number || '').toLowerCase().includes(search.value.toLowerCase()) ||
       (order.customer_email || '').toLowerCase().includes(search.value.toLowerCase()) ||
       (order.customer_name || '').toLowerCase().includes(search.value.toLowerCase()) ||
       order.items?.some((item: any) => item.product?.name?.toLowerCase().includes(search.value.toLowerCase()))
@@ -95,8 +88,6 @@ const updateOrderStatus = async (orderId: number, newStatus: string) => {
       body: { status: newStatus }
     })
     toast.add({ title: 'Status Updated', description: `Order set to ${newStatus.toUpperCase()}.`, color: 'success' })
-    
-    // Refresh both the list AND the revenue stats silently in the background
     refreshOrders()
     refreshStats()
   } catch (error: any) {
@@ -126,9 +117,8 @@ const overrideActions = (orderId: number) => [
 
 <template>
   <UDashboardPanel id="admin-orders" grow>
-    
     <template #header>
-      <UDashboardNavbar  title="Orders & Revenue">
+      <UDashboardNavbar title="Orders & Revenue">
         <template #right>
           <UButton label="Refresh Ledger" icon="i-lucide-refresh-cw" color="neutral" variant="ghost" :loading="ordersPending" @click="refreshOrders" />
         </template>
@@ -155,9 +145,16 @@ const overrideActions = (orderId: number) => [
 
     <template #body>
       <div class="space-y-6">
-        
-        <!-- KPI Revenue Summary Grid -->
-        <!-- Skeletons will only show if stats are currently null -->
+        <UAlert
+          v-if="ordersError"
+          icon="i-lucide-alert-triangle"
+          color="error"
+          variant="subtle"
+          title="Unable to Load Orders"
+          :description="ordersError.message || 'Could not reach the backend API.'"
+          :actions="[{ label: 'Retry', onClick: () => { refreshOrders(); refreshStats(); } }]"
+        />
+
         <div v-if="statsPending && !stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <USkeleton v-for="i in 4" :key="i" class="h-28 w-full rounded-xl" />
         </div>
@@ -212,8 +209,6 @@ const overrideActions = (orderId: number) => [
           </UCard>
         </div>
 
-        <!-- Orders Ledger Feed -->
-        <!-- Skeletons will only show if it is loading AND the list is completely empty -->
         <div v-if="ordersPending && (!orders || orders.length === 0)" class="space-y-4">
           <USkeleton v-for="i in 5" :key="i" class="h-24 w-full rounded-xl" />
         </div>
@@ -232,8 +227,6 @@ const overrideActions = (orderId: number) => [
             :ui="{ ring: 'ring-1 ring-gray-200 dark:ring-gray-800', shadow: 'shadow-sm', body: { padding: 'p-4 sm:p-6' } }"
           >
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              
-              <!-- Left: Order Details & Customer Identity -->
               <div class="space-y-3 flex-1">
                 <div class="flex flex-wrap items-center gap-3">
                   <span class="font-mono text-xs font-bold bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 px-2.5 py-1 rounded">
@@ -249,13 +242,11 @@ const overrideActions = (orderId: number) => [
 
                 <div class="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
                   <UIcon name="i-lucide-user" class="w-4 h-4 text-gray-400 shrink-0" />
-                  
                   <span class="font-semibold">{{ order.customer_name || 'Unknown Customer' }}</span>
                   <span class="text-gray-400">&bull;</span>
                   <span class="text-gray-600 dark:text-gray-400 font-mono text-xs">{{ order.customer_email || 'No email associated' }}</span>
                 </div>
 
-                <!-- Purchased Items Summary -->
                 <div class="bg-gray-50 dark:bg-gray-800/40 rounded-lg p-3 space-y-1.5 border border-gray-100 dark:border-gray-800/60">
                   <div v-for="item in order.items" :key="item.id" class="flex items-center justify-between text-xs sm:text-sm">
                     <div class="flex items-center gap-2 truncate pr-4">
@@ -270,7 +261,6 @@ const overrideActions = (orderId: number) => [
                 </div>
               </div>
 
-              <!-- Right: Total & Status Override Actions -->
               <div class="flex lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-gray-100 dark:border-gray-800 shrink-0">
                 <div class="text-left lg:text-right">
                   <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">Total Ledger</p>
@@ -293,13 +283,10 @@ const overrideActions = (orderId: number) => [
                   </UDropdownMenu>
                 </div>
               </div>
-
             </div>
           </UCard>
         </div>
-
       </div>
     </template>
-
   </UDashboardPanel>
 </template>

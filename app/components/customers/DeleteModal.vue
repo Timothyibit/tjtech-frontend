@@ -5,11 +5,15 @@ withDefaults(defineProps<{
   count: 0
 })
 
+const emit = defineEmits<{
+  (e: 'confirm'): void
+}>()
+
 const open = ref(false)
 
 async function onSubmit() {
-  await new Promise(resolve => setTimeout(resolve, 1000))
   open.value = false
+  emit('confirm')
 }
 </script>
 
@@ -17,7 +21,7 @@ async function onSubmit() {
   <UModal
     v-model:open="open"
     :title="`Delete ${count} customer${count > 1 ? 's' : ''}`"
-    :description="`Are you sure, this action cannot be undone.`"
+    description="Are you sure, this action cannot be undone."
   >
     <slot />
 
@@ -33,7 +37,6 @@ async function onSubmit() {
           label="Delete"
           color="error"
           variant="solid"
-          loading-auto
           @click="onSubmit"
         />
       </div>

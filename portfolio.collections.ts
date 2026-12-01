@@ -49,7 +49,7 @@ export const portfolioCollections = {
       image: z.string().nonempty().editor({ input: 'media' }),
       url: z.string().nonempty(),
       tags: z.array(z.string()),
-      date: z.date()
+      date: z.any()
     })
   }),
   portfolio_blog: defineCollection({
@@ -57,7 +57,7 @@ export const portfolioCollections = {
     source: 'portfolio/blog/*.md',
     schema: z.object({
       minRead: z.number(),
-      date: z.date(),
+      date: z.any(),
       image: z.string().nonempty().editor({ input: 'media' }),
       author: createAuthorSchema()
     })
@@ -80,7 +80,7 @@ export const portfolioCollections = {
       events: z.array(z.object({
         category: z.enum(['Live talk', 'Podcast', 'Conference']),
         title: z.string(),
-        date: z.date(),
+        date: z.any(),
         location: z.string(),
         url: z.string().optional()
       }))
@@ -90,7 +90,7 @@ export const portfolioCollections = {
     type: 'page',
     source: 'portfolio/about.yml',
     schema: z.object({
-      content: z.object({}),
+      content: z.any(),
       images: z.array(createImageSchema())
     })
   })

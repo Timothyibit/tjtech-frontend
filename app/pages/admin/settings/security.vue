@@ -18,10 +18,6 @@ const password = reactive<Partial<PasswordSchema>>({
   new: ''
 })
 
-const isUpdating = ref(false)
-const isDeleteModalOpen = ref(false)
-const twoFactorEnabled = ref(true)
-
 const validate = (state: Partial<PasswordSchema>): FormError[] => {
   const errors: FormError[] = []
   if (state.current && state.new && state.current === state.new) {
@@ -29,6 +25,10 @@ const validate = (state: Partial<PasswordSchema>): FormError[] => {
   }
   return errors
 }
+
+const isUpdating = ref(false)
+const isDeleteModalOpen = ref(false)
+const twoFactorEnabled = ref(true)
 
 async function onUpdatePassword(event: FormSubmitEvent<PasswordSchema>) {
   isUpdating.value = true
@@ -40,7 +40,7 @@ async function onUpdatePassword(event: FormSubmitEvent<PasswordSchema>) {
         password: event.data.new,
         password_confirmation: event.data.new
       }
-    }).catch(() => {})
+    })
 
     password.current = ''
     password.new = ''
@@ -54,7 +54,7 @@ async function onUpdatePassword(event: FormSubmitEvent<PasswordSchema>) {
   } catch (error: any) {
     toast.add({
       title: 'Update Failed',
-      description: error?.data?.message || 'Could not update password. Please check your current password.',
+      description: error?.response?._data?.message || error?.data?.message || 'Could not update password. Please check your current password.',
       color: 'error'
     })
   } finally {
@@ -110,12 +110,12 @@ function onToggle2FA(val: boolean) {
           />
         </UFormField>
 
-        <UButton 
-          label="Update Password" 
-          class="w-fit" 
-          type="submit" 
+        <UButton
+          label="Update Password"
+          class="w-fit"
+          type="submit"
           color="primary"
-          :loading="isUpdating" 
+          :loading="isUpdating"
         />
       </UForm>
     </UPageCard>
@@ -130,8 +130,8 @@ function onToggle2FA(val: boolean) {
           <p class="font-medium text-highlighted">Enforce 2FA Authentication</p>
           <p class="text-sm text-muted">Required for all users with Administrator and Owner privileges.</p>
         </div>
-        <USwitch 
-          :model-value="twoFactorEnabled" 
+        <USwitch
+          :model-value="twoFactorEnabled"
           @update:model-value="onToggle2FA"
         />
       </div>
@@ -147,7 +147,7 @@ function onToggle2FA(val: boolean) {
           <UIcon name="i-lucide-laptop" class="size-6 text-primary" />
           <div>
             <p class="text-sm font-medium text-highlighted">Current Device & Session</p>
-            <p class="text-xs text-muted">Authenticated via {{ user?.email || 'ibitoyetimothy5@gmail.com' }}</p>
+            <p class="text-xs text-muted">Authenticated via {{ user?.email }}</p>
           </div>
         </div>
         <UBadge color="success" variant="subtle">Active Now</UBadge>
@@ -160,21 +160,20 @@ function onToggle2FA(val: boolean) {
       class="bg-linear-to-tl from-error/10 from-5% to-default"
     >
       <template #footer>
-        <UButton 
-          label="Delete account" 
-          color="error" 
-          icon="i-lucide-alert-triangle" 
-          @click="promptDeleteAccount" 
+        <UButton
+          label="Delete account"
+          color="error"
+          icon="i-lucide-alert-triangle"
+          @click="promptDeleteAccount"
         />
       </template>
     </UPageCard>
 
-    <!-- Guard Modal -->
     <UModal v-model:open="isDeleteModalOpen" title="Account Deletion Guard" description="Administrative security notice.">
       <template #body>
         <div class="flex flex-col gap-3">
           <p class="text-sm text-muted">
-            The account <strong class="text-highlighted">{{ user?.email || 'ibitoyetimothy5@gmail.com' }}</strong> is registered as the Primary Owner of this T-J Technologies deployment.
+            The account <strong class="text-highlighted">{{ user?.email }}</strong> is registered as an Administrative Owner of this T-J Technologies deployment.
           </p>
           <p class="text-sm text-warning-500">
             Primary owner accounts cannot be self-deleted. You must first transfer platform ownership to another administrator in the Members tab.

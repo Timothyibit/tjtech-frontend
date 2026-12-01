@@ -2,46 +2,35 @@
 import { ref, computed } from 'vue'
 
 definePageMeta({
-  layout: 'dashboard',
-  // middleware: 'auth'
+  layout: 'dashboard'
 })
 
 const config = useRuntimeConfig()
 const toast = useToast()
 const search = ref('')
 const isDownloading = ref<number | null>(null)
-const { localOrders } = useTjStoreData()
+const { getStoredToken } = useUserSession()
 
-const { data: remoteOrders, pending } = useAsyncData('user-orders', async () => {
-  try {
-    const token = useCookie('auth_token').value
-    
-    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
-      headers: {
-        'Accept': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-      },
-      credentials: 'include'
-    })
-    return Array.isArray(res) ? res : (res?.data || [])
-  } catch (err) {
-    return []
-  }
+const { data: remoteOrders, pending, error, refresh } = useAsyncData('user-orders', async () => {
+  const token = getStoredToken()
+  const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/orders`, {
+    headers: {
+      'Accept': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    },
+    credentials: 'include'
+  })
+  return Array.isArray(res) ? res : (res?.data || [])
 }, { server: false, lazy: true, default: () => [] })
 
-const orders = computed(() => {
-  const remote = Array.isArray(remoteOrders.value) ? remoteOrders.value : []
-  const remoteRefs = new Set(remote.map((o: any) => o.reference_number))
-  const local = (localOrders.value || []).filter((o: any) => !remoteRefs.has(o.reference_number))
-  return [...local, ...remote]
-})
+const orders = computed(() => Array.isArray(remoteOrders.value) ? remoteOrders.value : [])
 
 const filteredOrders = computed(() => {
   if (!orders.value) return []
   if (!search.value) return orders.value
-  return orders.value.filter((order: any) => 
-    order.reference_number.toLowerCase().includes(search.value.toLowerCase()) || 
-    order.items.some((item: any) => item.product.name.toLowerCase().includes(search.value.toLowerCase()))
+  return orders.value.filter((order: any) =>
+    (order.reference_number || '').toLowerCase().includes(search.value.toLowerCase()) ||
+    order.items?.some((item: any) => (item.product?.name || '').toLowerCase().includes(search.value.toLowerCase()))
   )
 })
 
@@ -56,26 +45,26 @@ const formatDate = (dateString: string) => {
 const downloadAsset = async (productId: number) => {
   isDownloading.value = productId
   try {
-    const token = useCookie('auth_token').value
-    
+    const token = getStoredToken()
+
     const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/storage/secure-link`, {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
         ...(token ? { 'Authorization': `Bearer ${token}` } : {})
       },
-      credentials: 'include', // <-- CRITICAL: Sends the GitHub OAuth cookie
+      credentials: 'include',
       body: { product_id: productId }
     })
-    
+
     if (response.status === 'success' && response.download_url) {
       window.open(response.download_url, '_blank')
     }
-  } catch (error: any) {
-    toast.add({ 
-      title: 'Access Denied', 
-      description: error.response?._data?.message || 'Unable to fetch the secure asset.', 
-      color: 'error' 
+  } catch (err: any) {
+    toast.add({
+      title: 'Access Denied',
+      description: err.response?._data?.message || 'Unable to fetch the secure asset.',
+      color: 'error'
     })
   } finally {
     isDownloading.value = null
@@ -86,10 +75,8 @@ const downloadAsset = async (productId: number) => {
 <template>
   <UDashboardPanel id="orders">
     <template #header>
-      <UDashboardNavbar title="My Orders & Downloads">
-        <!-- This is what was missing for mobile responsiveness! -->
-      </UDashboardNavbar>
-      
+      <UDashboardNavbar title="My Orders & Downloads" />
+
       <UDashboardToolbar>
         <template #left>
           <UInput v-model="search" icon="i-lucide-search" placeholder="Search orders..." class="w-full sm:w-64" />
@@ -98,6 +85,17 @@ const downloadAsset = async (productId: number) => {
     </template>
 
     <template #body>
+      <UAlert
+        v-if="error"
+        icon="i-lucide-alert-triangle"
+        color="error"
+        variant="subtle"
+        title="Unable to Load Orders"
+        :description="error.message || 'Could not reach the backend server.'"
+        :actions="[{ label: 'Retry', onClick: () => refresh() }]"
+        class="mb-6"
+      />
+
       <div v-if="pending" class="space-y-4">
         <USkeleton v-for="i in 3" :key="i" class="h-40 w-full rounded-xl" />
       </div>
@@ -110,9 +108,9 @@ const downloadAsset = async (productId: number) => {
       </div>
 
       <div v-else class="space-y-6 max-w-5xl mx-auto w-full">
-        <UCard 
-          v-for="order in filteredOrders" 
-          :key="order.id" 
+        <UCard
+          v-for="order in filteredOrders"
+          :key="order.id"
           :ui="{ body: { padding: 'p-0 sm:p-0' } }"
           variant="subtle"
         >
@@ -140,9 +138,9 @@ const downloadAsset = async (productId: number) => {
             <li v-for="item in order.items" :key="item.id" class="px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div class="flex items-start gap-4">
                 <div>
-                  <h4 class="text-base font-semibold text-highlighted">{{ item.product.name }}</h4>
+                  <h4 class="text-base font-semibold text-highlighted">{{ item.product?.name || 'Product' }}</h4>
                   <div class="mt-1 flex items-center gap-2 text-sm text-muted">
-                    <span class="capitalize">{{ item.product.type.replace('_', ' ') }}</span>
+                    <span class="capitalize">{{ (item.product?.type || 'digital').replace('_', ' ') }}</span>
                     <span>&bull;</span>
                     <span>Qty: {{ item.quantity }}</span>
                   </div>
@@ -151,10 +149,10 @@ const downloadAsset = async (productId: number) => {
 
               <div class="shrink-0 flex flex-col items-end">
                 <UButton
-                  v-if="order.status === 'paid' && item.product.type !== 'hardware'"
+                  v-if="order.status === 'paid' && item.product?.type !== 'hardware'"
                   icon="i-lucide-download"
                   color="primary"
-                  :loading="isDownloading === item.product.id"
+                  :loading="isDownloading === item.product?.id"
                   @click="downloadAsset(item.product.id)"
                 >
                   Download Asset

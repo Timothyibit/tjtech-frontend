@@ -6,6 +6,9 @@ import { useRoute } from "vue-router";
 const route = useRoute();
 const toast = useToast();
 const open = ref(false);
+const { loggedIn, isAdmin, authStatus, fetchUser, getStoredToken } = useUserSession();
+
+const isAuthorized = computed(() => loggedIn.value && isAdmin.value);
 
 const links = [
   [
@@ -19,7 +22,6 @@ const links = [
       label: "Inbox",
       icon: "i-lucide-inbox",
       to: "/admin/inbox",
-      badge: "4",
       onSelect: () => { open.value = false; }
     },
     {
@@ -119,7 +121,30 @@ const groups = computed(() => [
   }
 ]);
 
-onMounted(() => {
+onMounted(async () => {
+  // Enforce fail-closed verification on direct/hard page reload
+  if (!getStoredToken()) {
+    await navigateTo(`/login?redirect=${encodeURIComponent(route.fullPath)}`);
+    return;
+  }
+
+  await fetchUser();
+
+  if (authStatus.value === 'backend_unavailable') {
+    await navigateTo(`/login?error=backend_unavailable&redirect=${encodeURIComponent(route.fullPath)}`);
+    return;
+  }
+
+  if (!loggedIn.value) {
+    await navigateTo(`/login?error=session_expired&redirect=${encodeURIComponent(route.fullPath)}`);
+    return;
+  }
+
+  if (!isAdmin.value) {
+    await navigateTo('/dashboard');
+    return;
+  }
+
   const cookie = useCookie("cookie-consent");
   if (cookie.value) return;
 
@@ -152,59 +177,65 @@ onMounted(() => {
 </script>
 
 <template>
-  <UDashboardGroup unit="rem">
-    <UDashboardSidebar
-      id="default"
-      v-model:open="open"
-      collapsible
-      resizable
-      class="bg-elevated/25"
-      :ui="{ footer: 'lg:border-t lg:border-default' }"
-    >
-      <template #header="{ collapsed }">
-        <TeamsMenu :collapsed="collapsed" />
-      </template>
+  <ClientOnly>
+    <UDashboardGroup v-if="isAuthorized" unit="rem">
+      <UDashboardSidebar
+        id="default"
+        v-model:open="open"
+        collapsible
+        resizable
+        class="bg-elevated/25"
+        :ui="{ footer: 'lg:border-t lg:border-default' }"
+      >
+        <template #header="{ collapsed }">
+          <TeamsMenu :collapsed="collapsed" />
+        </template>
 
-      <template #default="{ collapsed }">
-        <UDashboardSearchButton
-          :collapsed="collapsed"
-          class="bg-transparent ring-default"
-        />
+        <template #default="{ collapsed }">
+          <UDashboardSearchButton
+            :collapsed="collapsed"
+            class="bg-transparent ring-default"
+          />
 
-        <UNavigationMenu
-          :collapsed="collapsed"
-          :items="links[0]"
-          orientation="vertical"
-          tooltip
-          popover
-        />
+          <UNavigationMenu
+            :collapsed="collapsed"
+            :items="links[0]"
+            orientation="vertical"
+            tooltip
+            popover
+          />
 
-        <UNavigationMenu
-          :collapsed="collapsed"
-          :items="links[1]"
-          orientation="vertical"
-          tooltip
-          class="mt-auto"
-        />
-      </template>
+          <UNavigationMenu
+            :collapsed="collapsed"
+            :items="links[1]"
+            orientation="vertical"
+            tooltip
+            class="mt-auto"
+          />
+        </template>
 
-      <template #footer="{ collapsed }">
-        <ClientOnly>
+        <template #footer="{ collapsed }">
           <UserMenu :collapsed="collapsed" />
-          <template #fallback>
-            <div class="flex items-center gap-2 p-1.5 w-full">
-              <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
-              <div v-if="!collapsed" class="h-4 w-24 bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
-            </div>
-          </template>
-        </ClientOnly>
-      </template>
-    </UDashboardSidebar>
+        </template>
+      </UDashboardSidebar>
 
-    <UDashboardSearch :groups="groups" />
+      <UDashboardSearch :groups="groups" />
 
-    <slot />
+      <slot />
 
-    <NotificationsSlideover />
-  </UDashboardGroup>
+      <NotificationsSlideover />
+    </UDashboardGroup>
+
+    <div v-else class="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-950 gap-3 px-4">
+      <UIcon name="i-lucide-loader-circle" class="size-8 text-primary animate-spin" />
+      <p class="text-sm text-muted">Verifying administrator session...</p>
+    </div>
+
+    <template #fallback>
+      <div class="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-950 gap-3 px-4">
+        <UIcon name="i-lucide-loader-circle" class="size-8 text-primary animate-spin" />
+        <p class="text-sm text-muted">Verifying administrator session...</p>
+      </div>
+    </template>
+  </ClientOnly>
 </template>

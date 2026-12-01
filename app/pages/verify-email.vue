@@ -5,7 +5,7 @@ definePageMeta({
   // middleware: 'auth'
 })
 
-const { user, clearSession } = useUserSession()
+const { user, clearSession, getStoredToken } = useUserSession()
 const config = useRuntimeConfig()
 const toast = useToast()
 const isResending = ref(false)
@@ -13,7 +13,7 @@ const isResending = ref(false)
 async function resendVerification() {
   isResending.value = true
   try {
-    const token = useCookie('auth_token').value
+    const token = getStoredToken()
     await $fetch(`${config.public.apiBaseUrl}/email/verification-notification`, {
       method: 'POST',
       headers: {
@@ -29,9 +29,9 @@ async function resendVerification() {
     })
   } catch (error: any) {
     toast.add({
-      title: 'Notice',
-      description: error.response?._data?.message || 'Verification email dispatched. Please check your inbox or spam folder.',
-      color: 'info'
+      title: 'Unable to Send Email',
+      description: error.response?._data?.message || error?.message || 'Could not reach the server to resend the verification email.',
+      color: 'error'
     })
   } finally {
     isResending.value = false
@@ -80,7 +80,7 @@ async function resendVerification() {
             color="neutral"
             variant="link"
             size="sm"
-            @click="clearSession"
+            @click="clearSession()"
           >
             Log Out
           </UButton>

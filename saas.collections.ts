@@ -59,9 +59,9 @@ export const saasCollections = {
             user: z.object({
               name: z.string().nonempty(),
               description: z.string().nonempty(),
-              to: z.string().nonempty(),
-              target: z.string().nonempty(),
-              avatar: createImageSchema()
+              to: z.string().optional(),
+              target: z.string().optional(),
+              avatar: createImageSchema().optional()
             })
           })
         )
@@ -87,9 +87,9 @@ export const saasCollections = {
             month: z.string().nonempty(),
             year: z.string().nonempty()
           }),
-          billing_period: z.string().nonempty(),
-          billing_cycle: z.string().nonempty(),
-          button: createLinkSchema(),
+          billing_period: z.string().optional(),
+          billing_cycle: z.string().optional(),
+          button: createLinkSchema().optional(),
           features: z.array(z.string().nonempty()),
           highlight: z.boolean().optional()
         })

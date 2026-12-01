@@ -2,11 +2,19 @@
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 
+const emit = defineEmits<{
+  (e: 'created'): void
+}>()
+
+const config = useRuntimeConfig()
+const toast = useToast()
+
 const schema = z.object({
   name: z.string().min(2, 'Too short'),
   email: z.string().email('Invalid email')
 })
 const open = ref(false)
+const isSubmitting = ref(false)
 
 type Schema = z.output<typeof schema>
 
@@ -15,10 +23,27 @@ const state = reactive<Partial<Schema>>({
   email: ''
 })
 
-const toast = useToast()
 async function onSubmit(event: FormSubmitEvent<Schema>) {
-  toast.add({ title: 'Success', description: `New customer ${event.data.name} added`, color: 'success' })
-  open.value = false
+  isSubmitting.value = true
+  try {
+    await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers`, {
+      method: 'POST',
+      body: event.data
+    })
+    toast.add({ title: 'Success', description: `New customer ${event.data.name} added`, color: 'success' })
+    state.name = ''
+    state.email = ''
+    open.value = false
+    emit('created')
+  } catch (error: any) {
+    toast.add({
+      title: 'Failed to Create Customer',
+      description: error?.response?._data?.message || 'Could not create customer on the backend.',
+      color: 'error'
+    })
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 
@@ -51,6 +76,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             color="primary"
             variant="solid"
             type="submit"
+            :loading="isSubmitting"
           />
         </div>
       </UForm>

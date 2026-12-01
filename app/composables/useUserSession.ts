@@ -1,49 +1,55 @@
 import { computed } from 'vue'
 import { useRuntimeConfig, navigateTo, useState, useCookie } from '#imports'
 
+export type AuthStatus =
+  | 'idle'
+  | 'verifying'
+  | 'authenticated'
+  | 'unauthenticated'
+  | 'backend_unavailable'
+
+const VERIFICATION_TTL_MS = 60_000
+const REQUEST_TIMEOUT_MS = 5000
+
+let pendingFetchPromise: Promise<Record<string, any> | null> | null = null
+
 export function useUserSession() {
   const config = useRuntimeConfig()
-  
-  // Single standard persistent cookie for the bearer token
-  const token = useCookie<string | null>('auth_token', { 
-    maxAge: 60 * 60 * 24 * 7,
-    path: '/',
-    sameSite: 'lax',
-    secure: true
-  })
-  
-  // Persist user profile across reloads in a cookie so it never flashes or disappears
-  const userCookie = useCookie<Record<string, any> | null>('auth_user_profile', {
+
+  // Single source of token persistence: auth_token cookie + client localStorage fallback (for iframe contexts)
+  const token = useCookie<string | null>('auth_token', {
     maxAge: 60 * 60 * 24 * 7,
     path: '/',
     sameSite: 'lax',
     secure: true
   })
 
-  // Shared reactive user state initialized from cookie or localStorage
-  const user = useState<Record<string, any> | null>('auth_user', () => {
-    if (userCookie.value) return userCookie.value
-    if (import.meta.client) {
-      try {
-        const stored = localStorage.getItem('tjtech_auth_user')
-        if (stored) return JSON.parse(stored)
-      } catch (e) {}
+  // Clean up any legacy user profile caches from previous versions
+  if (import.meta.client) {
+    try {
+      localStorage.removeItem('tjtech_auth_user')
+    } catch {}
+    const legacyProfileCookie = useCookie('auth_user_profile', { path: '/' })
+    if (legacyProfileCookie.value) {
+      legacyProfileCookie.value = null
     }
-    return null
-  })
+  }
 
-  // Synchronize state changes to userCookie and localStorage
+  // Strictly in-memory user state verified by the backend (/api/user or /login or /register)
+  const user = useState<Record<string, any> | null>('auth_user', () => null)
+  const authStatus = useState<AuthStatus>('auth_status', () => 'idle')
+  const verifiedAt = useState<number>('auth_verified_at', () => 0)
+
   const setUser = (userData: Record<string, any> | null) => {
     user.value = userData
-    userCookie.value = userData
-    if (import.meta.client) {
-      try {
-        if (userData) {
-          localStorage.setItem('tjtech_auth_user', JSON.stringify(userData))
-        } else {
-          localStorage.removeItem('tjtech_auth_user')
-        }
-      } catch (e) {}
+    if (userData && (userData.id || userData.email)) {
+      authStatus.value = 'authenticated'
+      verifiedAt.value = Date.now()
+    } else {
+      verifiedAt.value = 0
+      if (authStatus.value === 'authenticated') {
+        authStatus.value = 'unauthenticated'
+      }
     }
   }
 
@@ -56,89 +62,15 @@ export function useUserSession() {
         } else {
           localStorage.removeItem('tjtech_auth_token')
         }
-      } catch (e) {}
+      } catch {}
+    }
+    if (!tokenValue) {
+      user.value = null
+      verifiedAt.value = 0
+      authStatus.value = 'unauthenticated'
     }
   }
 
-  // Reliable authentication state: logged in if token exists OR user is present
-  const loggedIn = computed(() => !!token.value || !!user.value || (import.meta.client && !!localStorage.getItem('tjtech_auth_token')))
-
-  // Robust, permissive admin check supporting roles array, string role, is_admin boolean, permissions, or email match
-  const isAdmin = computed(() => {
-    let currentUser = user.value
-    if (!currentUser && import.meta.client) {
-      try {
-        const stored = localStorage.getItem('tjtech_auth_user')
-        if (stored) currentUser = JSON.parse(stored)
-      } catch (e) {}
-    }
-    if (!currentUser) return false
-    
-    // 1. Direct boolean flags
-    if (currentUser.is_admin === true || currentUser.is_admin === 1 || currentUser.is_admin === '1') return true
-    
-    // 2. Direct email match for system administrator
-    if (currentUser.email && (
-      currentUser.email.toLowerCase() === 'ibitoyetimothy5@gmail.com' ||
-      currentUser.email.toLowerCase().includes('admin@tjtech')
-    )) {
-      return true
-    }
-
-    // 3. Direct string role match (case-insensitive)
-    const roleStr = typeof currentUser.role === 'string' ? currentUser.role.toLowerCase() : ''
-    if (roleStr === 'admin' || roleStr === 'superadmin' || roleStr === 'super-admin' || roleStr === 'administrator') return true
-    
-    // 4. Spatie roles array: ['admin'] or [{ name: 'admin' }] or [{ id: 1, name: 'admin' }]
-    if (Array.isArray(currentUser.roles)) {
-      const match = currentUser.roles.some((r: any) => {
-        if (typeof r === 'string') {
-          const lower = r.toLowerCase()
-          return lower === 'admin' || lower === 'superadmin' || lower === 'super-admin' || lower === 'administrator'
-        }
-        if (r && typeof r === 'object' && r.name) {
-          const lower = String(r.name).toLowerCase()
-          return lower === 'admin' || lower === 'superadmin' || lower === 'super-admin' || lower === 'administrator'
-        }
-        return false
-      })
-      if (match) return true
-    }
-
-    // 5. Permission list: contains any admin permission
-    if (Array.isArray(currentUser.permissions)) {
-      const hasAdminPerm = currentUser.permissions.some((p: any) => {
-        const name = typeof p === 'string' ? p : p?.name
-        return typeof name === 'string' && (name.includes('admin') || name.includes('manage_users') || name.includes('access_admin'))
-      })
-      if (hasAdminPerm) return true
-    }
-
-    if (Array.isArray(currentUser.permission_list)) {
-      const hasAdminPerm = currentUser.permission_list.some((p: any) => {
-        const name = typeof p === 'string' ? p : p?.name
-        return typeof name === 'string' && (name.includes('admin') || name.includes('manage_users') || name.includes('access_admin'))
-      })
-      if (hasAdminPerm) return true
-    }
-
-    return false
-  })
-
-  // Permission check
-  const can = (permissionName: string): boolean => {
-    if (!user.value) return false
-    if (isAdmin.value) return true // Admins implicitly satisfy all permission checks
-    if (Array.isArray(user.value.permission_list)) {
-      return user.value.permission_list.includes(permissionName)
-    }
-    if (Array.isArray(user.value.permissions)) {
-      return user.value.permissions.some((p: any) => (typeof p === 'string' ? p : p?.name) === permissionName)
-    }
-    return false
-  }
-
-  // Read current token
   const getStoredToken = (): string | null => {
     if (token.value) return token.value
     if (import.meta.client) {
@@ -148,23 +80,84 @@ export function useUserSession() {
           token.value = local
           return local
         }
-      } catch (e) {}
+      } catch {}
     }
     return null
   }
 
-  // Deduplication promise to prevent concurrent duplicate user requests
-  let pendingFetchPromise: Promise<any> | null = null
+  // Logged in ONLY when a verified backend user object is present in memory
+  const loggedIn = computed(() => Boolean(user.value && (user.value.id || user.value.email)))
 
-  // Fetch user profile from backend with a strict 4.5-second timeout and offline resilience
-  async function fetchUser(force = false) {
-    const activeToken = getStoredToken()
-    if (!activeToken) {
+  // Strict role/permission check derived exclusively from verified backend user payload
+  const isAdmin = computed(() => {
+    const currentUser = user.value
+    if (!currentUser) return false
+
+    if (currentUser.is_admin === true || currentUser.is_admin === 1 || currentUser.is_admin === '1') {
+      return true
+    }
+
+    const roleStr = typeof currentUser.role === 'string' ? currentUser.role.toLowerCase() : ''
+    if (['admin', 'superadmin', 'super-admin', 'administrator'].includes(roleStr)) {
+      return true
+    }
+
+    if (Array.isArray(currentUser.roles)) {
+      const match = currentUser.roles.some((r: any) => {
+        const name = typeof r === 'string' ? r : r?.name
+        return typeof name === 'string' && ['admin', 'superadmin', 'super-admin', 'administrator'].includes(name.toLowerCase())
+      })
+      if (match) return true
+    }
+
+    const checkPerms = (perms: any) =>
+      Array.isArray(perms) &&
+      perms.some((p: any) => {
+        const name = typeof p === 'string' ? p : p?.name
+        return typeof name === 'string' && (name.includes('admin') || name.includes('manage_users') || name.includes('access_admin'))
+      })
+
+    if (checkPerms(currentUser.permissions) || checkPerms(currentUser.permission_list)) {
+      return true
+    }
+
+    return false
+  })
+
+  const can = (permissionName: string): boolean => {
+    if (!user.value) return false
+    if (isAdmin.value) return true
+    if (Array.isArray(user.value.permission_list)) {
+      return user.value.permission_list.includes(permissionName)
+    }
+    if (Array.isArray(user.value.permissions)) {
+      return user.value.permissions.some((p: any) => (typeof p === 'string' ? p : p?.name) === permissionName)
+    }
+    return false
+  }
+
+  const isAccountSuspended = (u: Record<string, any> | null): boolean => {
+    if (!u) return false
+    return u.status === 'suspended' || u.status === 'banned' || u.is_active === false || u.is_active === 0
+  }
+
+  // Single-flight, TTL-cached backend verification against ${apiBaseUrl}/user
+  async function fetchUser(force = false): Promise<Record<string, any> | null> {
+    if (import.meta.server) {
       return user.value
     }
 
-    // If user is already in memory and not forcing, return immediately
-    if (user.value && !force) {
+    const activeToken = getStoredToken()
+    if (!activeToken) {
+      user.value = null
+      verifiedAt.value = 0
+      authStatus.value = 'unauthenticated'
+      return null
+    }
+
+    const isFresh = verifiedAt.value > 0 && (Date.now() - verifiedAt.value < VERIFICATION_TTL_MS)
+    if (!force && user.value && isFresh) {
+      authStatus.value = 'authenticated'
       return user.value
     }
 
@@ -172,14 +165,15 @@ export function useUserSession() {
       return pendingFetchPromise
     }
 
+    authStatus.value = 'verifying'
+
     pendingFetchPromise = (async () => {
-      // 4.5s timeout controller to prevent hanging forever on slow or unresponsive networks
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 4500) : null
+      const timeoutId = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null
 
       try {
         const data: any = await $fetch(`${config.public.apiBaseUrl}/user`, {
-          headers: { 
+          headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${activeToken}`
           },
@@ -188,22 +182,38 @@ export function useUserSession() {
         })
 
         if (data && (data.id || data.email)) {
+          if (isAccountSuspended(data)) {
+            setAuthToken(null)
+            user.value = null
+            verifiedAt.value = 0
+            authStatus.value = 'unauthenticated'
+            return null
+          }
           setUser(data)
           return data
         }
-        return user.value
+
+        // Unexpected empty/invalid payload -> fail closed
+        setAuthToken(null)
+        user.value = null
+        verifiedAt.value = 0
+        authStatus.value = 'unauthenticated'
+        return null
       } catch (error: any) {
-        // If 401 unauthorized, token has definitively expired
-        if (error.statusCode === 401 || error.response?.status === 401) {
+        const status = error?.statusCode ?? error?.response?.status
+        if (status === 401 || status === 403) {
+          // Token is invalid/expired -> clear token & fail closed
           setAuthToken(null)
-          setUser(null)
+          user.value = null
+          verifiedAt.value = 0
+          authStatus.value = 'unauthenticated'
         } else {
-          // Network error or timeout: if we don't have user data yet, create a graceful offline representation from token
-          if (!user.value) {
-            console.warn('[Auth] Backend user communication pending or unreachable. Using offline session state.')
-          }
+          // Backend unreachable / 5xx / timeout -> FAIL CLOSED (no dummy/cached user)
+          user.value = null
+          verifiedAt.value = 0
+          authStatus.value = 'backend_unavailable'
         }
-        return user.value
+        return null
       } finally {
         if (timeoutId) clearTimeout(timeoutId)
         pendingFetchPromise = null
@@ -213,68 +223,77 @@ export function useUserSession() {
     return pendingFetchPromise
   }
 
-  // Unified login action
   async function login(credentials: object) {
     const response: any = await $fetch(`${config.public.apiBaseUrl}/login`, {
       method: 'POST',
       body: credentials,
       headers: { Accept: 'application/json' }
     })
-    
+
     const authToken = response.token || response.access_token
+    if (!authToken || !response.user) {
+      throw new Error('Invalid authentication response from server.')
+    }
+
     setAuthToken(authToken)
     setUser(response.user)
-    
     return response.user
   }
 
-  // Unified register action
   async function register(credentials: object) {
     const response: any = await $fetch(`${config.public.apiBaseUrl}/register`, {
       method: 'POST',
       body: credentials,
       headers: { Accept: 'application/json' }
     })
-    
+
     const authToken = response.token || response.access_token
+    if (!authToken || !response.user) {
+      throw new Error('Invalid registration response from server.')
+    }
+
     setAuthToken(authToken)
     setUser(response.user)
-    
     return response.user
   }
 
-  // Explicit user logout action
-  async function clearSession() {
+  async function clearSession(redirectTo: string | false = '/login') {
     const activeToken = getStoredToken()
     try {
       if (activeToken) {
         await $fetch(`${config.public.apiBaseUrl}/logout`, {
           method: 'POST',
-          headers: { 
+          headers: {
             Accept: 'application/json',
-            Authorization: `Bearer ${activeToken}` 
+            Authorization: `Bearer ${activeToken}`
           },
-          credentials: 'include' 
-        }).catch(() => {}) 
+          credentials: 'include'
+        }).catch(() => {})
       }
     } finally {
       setAuthToken(null)
-      setUser(null)
-      await navigateTo('/login')
+      user.value = null
+      verifiedAt.value = 0
+      authStatus.value = 'unauthenticated'
+      if (redirectTo) {
+        await navigateTo(redirectTo)
+      }
     }
   }
 
-  return { 
-    user, 
+  return {
+    user,
     token,
-    loggedIn, 
+    authStatus,
+    loggedIn,
     isAdmin,
     can,
-    fetchUser, 
+    fetchUser,
     setUser,
+    setAuthToken,
     getStoredToken,
     login,
     register,
-    clearSession 
+    clearSession
   }
 }

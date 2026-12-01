@@ -1,15 +1,12 @@
 import type { UseFetchOptions } from 'nuxt/app'
-import { useRuntimeConfig, useCookie, useFetch, navigateTo } from '#imports'
+import { useRuntimeConfig, useFetch, navigateTo } from '#imports'
 import { defu } from 'defu'
+import { useUserSession } from './useUserSession'
 
 export function useApiFetch<T>(request: string | (() => string), opts: UseFetchOptions<T> = {}) {
   const config = useRuntimeConfig()
-  const token = useCookie<string | null>('auth_token', { path: '/' })
-
-  let tokenValue = token.value
-  if (!tokenValue && import.meta.client) {
-    try { tokenValue = localStorage.getItem('tjtech_auth_token') } catch (e) {}
-  }
+  const { getStoredToken, setAuthToken } = useUserSession()
+  const tokenValue = getStoredToken()
 
   const defaults: UseFetchOptions<T> = {
     baseURL: config.public.apiBaseUrl as string,
@@ -20,12 +17,9 @@ export function useApiFetch<T>(request: string | (() => string), opts: UseFetchO
     },
     onResponseError({ response }) {
       if (response.status === 401) {
-        token.value = null
+        setAuthToken(null)
         if (import.meta.client) {
-          try { localStorage.removeItem('tjtech_auth_token') } catch (e) {}
-          const userState = useState('auth_user')
-          userState.value = null
-          navigateTo('/login')
+          navigateTo('/login?error=session_expired')
         }
       }
     }

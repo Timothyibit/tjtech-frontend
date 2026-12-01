@@ -1,50 +1,33 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-const router = useRouter()
 const route = useRoute()
-const config = useRuntimeConfig()
-
-const { fetchUser, getStoredToken, clearSession } = useUserSession()
+const { fetchUser, setAuthToken, clearSession, isAdmin } = useUserSession()
 
 onMounted(async () => {
   try {
-    // 0. Check if backend returned an error parameter directly in OAuth callback
     if (route.query.error) {
       await navigateTo(`/login?error=${encodeURIComponent(String(route.query.error))}`)
       return
     }
 
-    // 1. If backend passed bearer token in URL query (?token=...), persist it to cookie and localStorage
     const queryToken = route.query.token as string | undefined
     if (queryToken) {
-      const cookie = useCookie('auth_token', { path: '/', maxAge: 60 * 60 * 24 * 7, secure: true, sameSite: 'lax' })
-      cookie.value = queryToken
-      try {
-        localStorage.setItem('tjtech_auth_token', queryToken)
-      } catch (e) {}
+      setAuthToken(queryToken)
     }
 
-    // 2. Hydrate user profile from backend
     const profile = await fetchUser(true)
     if (!profile) throw new Error('No profile returned')
-    
-    // Security check: verify if the authenticated account has been suspended or banned
+
     if (profile.status === 'suspended' || profile.status === 'banned' || profile.is_active === false || profile.is_active === 0) {
-      await clearSession()
-      await navigateTo('/login?error=account_suspended')
+      await clearSession('/login?error=account_suspended')
       return
     }
 
-    // Check if admin or standard customer
-    const isAdmin = profile.role === 'admin' || profile.is_admin === true || (Array.isArray(profile.roles) && profile.roles.some((r: any) => r.name === 'admin' || r === 'admin'))
-    if (isAdmin) {
-      await navigateTo('/admin')
-    } else {
-      await navigateTo('/dashboard')
-    }
+    await navigateTo(isAdmin.value ? '/admin' : '/dashboard')
   } catch (error) {
     console.error('Failed to hydrate session:', error)
+    setAuthToken(null)
     await navigateTo('/login?error=auth_failed')
   }
 })
