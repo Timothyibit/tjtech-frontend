@@ -13,7 +13,7 @@ const emit = defineEmits<{
 
 const { renameChat, deleteChat } = useChatActions()
 
-const displayTitle = computed(() => props.title || 'Untitled')
+const displayTitle = computed(() => props.title || 'Support Request')
 
 async function rename() {
   const newTitle = await renameChat(props.chatId, props.title)
@@ -37,7 +37,10 @@ const items = computed<DropdownMenuItem[][]>(() => [[
 </script>
 
 <template>
-  <span v-if="!isOwner" class="text-sm font-medium text-highlighted truncate min-w-0 max-w-3xs">
+  <span
+    v-if="!isOwner"
+    class="text-sm font-medium text-highlighted truncate min-w-0 max-w-3xs"
+  >
     {{ displayTitle }}
   </span>
 

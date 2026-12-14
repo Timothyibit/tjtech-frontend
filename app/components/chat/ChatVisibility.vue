@@ -10,9 +10,10 @@ const emit = defineEmits<{
   'update:visibility': [visibility: 'public' | 'private']
 }>()
 
+const config = useRuntimeConfig()
 const toast = useToast()
-const { csrf, headerName } = useCsrf()
 const clipboard = useClipboard()
+const { getSupportHeaders } = useSupportVisitor()
 
 const loading = ref(false)
 
@@ -22,14 +23,14 @@ const shareUrl = computed(() => `${window.location.origin}/chat/chat/${props.cha
 const options = [
   {
     value: 'private' as const,
-    label: 'Keep private',
-    description: 'Only you have access',
+    label: 'Private conversation',
+    description: 'Only you and T-J Tech Support can view',
     icon: 'i-lucide-lock'
   },
   {
     value: 'public' as const,
-    label: 'Shared',
-    description: 'Anyone with the link can view',
+    label: 'Shared link',
+    description: 'Anyone with the link can view this thread',
     icon: 'i-lucide-globe'
   }
 ]
@@ -41,17 +42,17 @@ async function updateVisibility(value: 'public' | 'private') {
   const previous = props.visibility
   emit('update:visibility', value)
 
-  const config = useRuntimeConfig()
   try {
-    await $fetch(`${config.public.apiBaseUrl}/chats/${props.chatId}/visibility`, {
+    await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${props.chatId}`, {
       method: 'PATCH',
-      headers: { [headerName]: csrf },
+      headers: getSupportHeaders(),
+      credentials: 'include',
       body: { visibility: value }
     })
   } catch {
     emit('update:visibility', previous)
     toast.add({
-      description: 'Failed to update visibility',
+      description: 'Failed to update conversation visibility',
       icon: 'i-lucide-alert-circle',
       color: 'error'
     })
@@ -73,16 +74,16 @@ function copyLink() {
 
 <template>
   <UModal
-    :title="isShared ? 'Chat shared' : 'Share chat'"
-    :description="isShared ? 'Anyone with the link can view this chat.' : 'Only you can view this chat.'"
+    :title="isShared ? 'Conversation shared' : 'Share conversation'"
+    :description="isShared ? 'Anyone with the link can view this support thread.' : 'Only you and T-J Tech Support can view this thread.'"
     close
   >
-    <UTooltip text="Share chat">
+    <UTooltip text="Share conversation">
       <UButton
         color="neutral"
         variant="ghost"
         icon="i-lucide-share"
-        aria-label="Share chat"
+        aria-label="Share conversation"
       />
     </UTooltip>
 
@@ -96,7 +97,10 @@ function copyLink() {
           class="flex items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-elevated/50 disabled:opacity-50 data-[selected=true]:bg-elevated/50"
           @click="updateVisibility(option.value)"
         >
-          <UIcon :name="option.icon" class="size-5 text-muted shrink-0" />
+          <UIcon
+            :name="option.icon"
+            class="size-5 text-muted shrink-0"
+          />
 
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-highlighted">
@@ -115,8 +119,15 @@ function copyLink() {
         </button>
       </div>
 
-      <div v-if="isShared" class="flex items-center gap-2 rounded-lg ring ring-default px-2 py-1.5 mt-4">
-        <a :href="shareUrl" target="_blank" class="flex-1 truncate text-sm text-muted pl-1">
+      <div
+        v-if="isShared"
+        class="flex items-center gap-2 rounded-lg ring ring-default px-2 py-1.5 mt-4"
+      >
+        <a
+          :href="shareUrl"
+          target="_blank"
+          class="flex-1 truncate text-sm text-muted pl-1"
+        >
           {{ shareUrl }}
         </a>
 

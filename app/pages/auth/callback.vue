@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 
 const route = useRoute()
-const { fetchUser, setAuthToken, clearSession, isAdmin } = useUserSession()
+const { fetchUser, setAuthToken, clearSession, isAdmin, hasPendingTwoFactor } = useUserSession()
 
 onMounted(async () => {
   try {
@@ -21,6 +21,11 @@ onMounted(async () => {
 
     if (profile.status === 'suspended' || profile.status === 'banned' || profile.is_active === false || profile.is_active === 0) {
       await clearSession('/login?error=account_suspended')
+      return
+    }
+
+    if (hasPendingTwoFactor.value) {
+      await navigateTo('/login')
       return
     }
 

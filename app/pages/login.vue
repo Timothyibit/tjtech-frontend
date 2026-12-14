@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 definePageMeta({
   layout: 'auth'
@@ -15,8 +15,25 @@ useSeoMeta({
 const toast = useToast()
 const router = useRouter()
 const route = useRoute()
-const { login, setUser, setAuthToken, isAdmin, loggedIn, fetchUser, getStoredToken, authStatus } = useUserSession()
+const {
+  login,
+  setUser,
+  setAuthToken,
+  isAdmin,
+  loggedIn,
+  hasPendingTwoFactor,
+  fetchUser,
+  checkTwoFactorSession,
+  verifyTwoFactorChallenge,
+  clearSession,
+  getStoredToken,
+  authStatus
+} = useUserSession()
+
 const isLoading = ref(false)
+const twoFactorCode = ref('')
+const twoFactorError = ref('')
+const isVerifyingTwoFactor = ref(false)
 
 const fields = [{
   name: 'email',
@@ -57,7 +74,6 @@ const errorBanner = computed(() => {
   return ''
 })
 
-// Open clean OAuth popup flow complying with cross-origin iframe security
 const openOAuthPopup = (provider: 'google' | 'github') => {
   const url = `${config.public.apiBaseUrl}/auth/${provider}`
   const width = 600
@@ -72,11 +88,23 @@ const openOAuthPopup = (provider: 'google' | 'github') => {
   )
 
   if (!popup) {
-    window.open(url, '_blank')
+    const newTab = window.open(url, '_blank')
+    if (!newTab) {
+      toast.add({
+        title: 'Popup Blocked',
+        description: 'Please allow popups or open the sign-in window directly.',
+        color: 'warning',
+        actions: [{
+          label: `Continue with ${provider === 'google' ? 'Google' : 'GitHub'}`,
+          to: url,
+          target: '_blank'
+        }]
+      })
+    }
   }
 }
 
-const verifyAccountSecurity = (u: any): boolean => {
+const verifyAccountSecurity = (u: Record<string, unknown> | null | undefined): boolean => {
   if (u && (u.status === 'suspended' || u.status === 'banned' || u.is_active === false || u.is_active === 0)) {
     toast.add({
       title: 'Account Suspended',
@@ -101,7 +129,6 @@ const navigatePostAuth = async () => {
   await router.push(isAdmin.value ? '/admin' : '/dashboard')
 }
 
-// Listen for postMessage handshake from the popup window
 const handleOAuthMessage = async (event: MessageEvent) => {
   if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
     const { token, user } = event.data
@@ -121,6 +148,18 @@ const handleOAuthMessage = async (event: MessageEvent) => {
 
     setAuthToken(token)
     setUser(user)
+    const needs2FA = await checkTwoFactorSession(token)
+
+    if (needs2FA) {
+      twoFactorCode.value = ''
+      twoFactorError.value = ''
+      toast.add({
+        title: 'Two-Factor Verification Required',
+        description: 'Enter the 6-digit code from your authenticator app to finish signing in.',
+        color: 'info'
+      })
+      return
+    }
 
     toast.add({
       title: 'Success',
@@ -192,16 +231,18 @@ onUnmounted(() => {
 const providers = [{
   label: 'Google',
   icon: 'i-simple-icons-google',
+  type: 'button' as const,
   onClick: () => openOAuthPopup('google')
 }, {
   label: 'GitHub',
   icon: 'i-simple-icons-github',
+  type: 'button' as const,
   onClick: () => openOAuthPopup('github')
 }]
 
 const schema = z.object({
-  email: z.email('Invalid email'),
-  password: z.string().min(8, 'Must be at least 8 characters')
+  email: z.string().trim().min(1, 'Email is required').email('Invalid email'),
+  password: z.string().min(1, 'Password is required')
 })
 
 type Schema = z.output<typeof schema>
@@ -221,6 +262,17 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       return
     }
 
+    if (hasPendingTwoFactor.value) {
+      twoFactorCode.value = ''
+      twoFactorError.value = ''
+      toast.add({
+        title: 'Two-Factor Verification Required',
+        description: 'Enter the 6-digit code from your authenticator app or a recovery code.',
+        color: 'info'
+      })
+      return
+    }
+
     toast.add({
       title: 'Success',
       description: 'Welcome back to the platform.',
@@ -228,8 +280,9 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     })
 
     await navigatePostAuth()
-  } catch (error: any) {
-    const errorMsg = error.data?.message || error.message || (error.statusCode ? `Server returned HTTP ${error.statusCode}` : 'Unable to connect to the backend API server. Please check that your API server is running.')
+  } catch (error: unknown) {
+    const errObj = error as { data?: { message?: string }, message?: string, statusCode?: number }
+    const errorMsg = errObj.data?.message || errObj.message || (errObj.statusCode ? `Server returned HTTP ${errObj.statusCode}` : 'Unable to connect to the backend API server. Please check that your API server is running.')
     toast.add({
       title: 'Login Failed',
       description: errorMsg,
@@ -238,6 +291,40 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
   } finally {
     isLoading.value = false
   }
+}
+
+async function onVerifyTwoFactor() {
+  const code = twoFactorCode.value.trim()
+  if (!code) {
+    twoFactorError.value = 'Please enter a 6-digit authenticator code or recovery code.'
+    return
+  }
+
+  twoFactorError.value = ''
+  isVerifyingTwoFactor.value = true
+
+  try {
+    const result = await verifyTwoFactorChallenge(code)
+    toast.add({
+      title: 'Signed In',
+      description: result.usedRecoveryCode
+        ? `Recovery code accepted. You have ${result.remainingRecoveryCodes ?? 0} recovery codes remaining.`
+        : 'Two-factor authentication verified.',
+      color: 'success'
+    })
+    await navigatePostAuth()
+  } catch (err: unknown) {
+    const errObj = err as { response?: { _data?: { message?: string } }, data?: { message?: string, statusMessage?: string }, statusMessage?: string, message?: string }
+    twoFactorError.value = errObj?.response?._data?.message || errObj?.data?.message || errObj?.data?.statusMessage || errObj?.statusMessage || errObj?.message || 'Invalid verification code.'
+  } finally {
+    isVerifyingTwoFactor.value = false
+  }
+}
+
+async function cancelTwoFactorLogin() {
+  twoFactorCode.value = ''
+  twoFactorError.value = ''
+  await clearSession(false)
 }
 </script>
 
@@ -252,7 +339,75 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       class="w-full max-w-md"
     />
 
+    <UCard
+      v-if="hasPendingTwoFactor"
+      class="w-full max-w-md shadow-sm"
+    >
+      <template #header>
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-lg bg-primary/10 text-primary">
+            <UIcon
+              name="i-lucide-shield-check"
+              class="w-5 h-5"
+            />
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Two-Factor Verification
+            </h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              Enter your 6-digit authenticator code or one-time backup recovery code.
+            </p>
+          </div>
+        </div>
+      </template>
+
+      <form
+        class="space-y-4"
+        @submit.prevent="onVerifyTwoFactor"
+      >
+        <UAlert
+          v-if="twoFactorError"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-alert-circle"
+          :description="twoFactorError"
+        />
+
+        <UFormField
+          label="Verification or Recovery Code"
+          required
+        >
+          <UInput
+            v-model="twoFactorCode"
+            placeholder="000000 or XXXX-XXXX"
+            autocomplete="one-time-code"
+            icon="i-lucide-key-round"
+            class="w-full font-mono tracking-wider"
+          />
+        </UFormField>
+
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <UButton
+            type="button"
+            color="neutral"
+            variant="ghost"
+            label="Use another account"
+            @click="cancelTwoFactorLogin"
+          />
+          <UButton
+            type="submit"
+            color="primary"
+            icon="i-lucide-check"
+            :loading="isVerifyingTwoFactor"
+            label="Verify & Continue"
+          />
+        </div>
+      </form>
+    </UCard>
+
     <UAuthForm
+      v-else
       :fields="fields"
       :schema="schema"
       :providers="providers"
@@ -262,11 +417,17 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       @submit="onSubmit"
     >
       <template #description>
-        Don't have an account? <NuxtLink to="/signup" class="text-primary font-medium hover:underline">Sign up</NuxtLink>.
+        Don't have an account? <NuxtLink
+          to="/signup"
+          class="text-primary font-medium hover:underline"
+        >Sign up</NuxtLink>.
       </template>
 
       <template #password-hint>
-        <NuxtLink to="/forgot-password" class="text-primary text-xs font-medium hover:underline">Forgot password?</NuxtLink>
+        <NuxtLink
+          to="/forgot-password"
+          class="text-primary text-xs font-medium hover:underline"
+        >Forgot password?</NuxtLink>
       </template>
 
       <template #separator>
@@ -280,7 +441,13 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
 
       <template #footer>
         <p class="text-xs text-center text-gray-500 dark:text-gray-400">
-          By signing in, you agree to our <NuxtLink to="/terms" class="underline hover:text-gray-700">Terms of Service</NuxtLink> and <NuxtLink to="/privacy" class="underline hover:text-gray-700">Privacy Policy</NuxtLink>.
+          By signing in, you agree to our <NuxtLink
+            to="/terms"
+            class="underline hover:text-gray-700"
+          >Terms of Service</NuxtLink> and <NuxtLink
+            to="/privacy"
+            class="underline hover:text-gray-700"
+          >Privacy Policy</NuxtLink>.
         </p>
       </template>
     </UAuthForm>

@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
+import { resolveAvatarUrl } from '../../../utils/resolveAvatarUrl'
 
-const { user, setUser } = useUserSession()
+const { user, setUser, getStoredToken } = useUserSession()
 const config = useRuntimeConfig()
 const toast = useToast()
 
 const fileRef = ref<HTMLInputElement>()
+const isUploadingAvatar = ref(false)
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Too short'),
   email: z.string().email('Invalid email'),
   username: z.string().min(2, 'Too short'),
-  avatar: z.string().optional(),
-  bio: z.string().optional()
+  avatar: z.string().nullable().optional(),
+  bio: z.string().nullable().optional()
 })
 
 type ProfileSchema = z.output<typeof profileSchema>
@@ -40,16 +42,26 @@ const isSaving = ref(false)
 
 async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
   isSaving.value = true
+  const token = getStoredToken()
+  const payload = {
+    ...event.data,
+    email: user.value?.email || event.data.email
+  }
   try {
-    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/user/profile`, {
+    const res = await $fetch<{ user?: Record<string, unknown> }>(`${config.public.apiBaseUrl}/v1/user/profile`, {
       method: 'PUT',
-      body: event.data
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      credentials: 'include',
+      body: payload
     })
 
     if (res?.user) {
       setUser({ ...(user.value || {}), ...res.user })
     } else {
-      setUser({ ...(user.value || {}), ...event.data })
+      setUser({ ...(user.value || {}), ...payload })
     }
 
     toast.add({
@@ -58,10 +70,11 @@ async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
       icon: 'i-lucide-check',
       color: 'success'
     })
-  } catch (e: any) {
+  } catch (err: unknown) {
+    const errObj = err as { response?: { _data?: { message?: string } }, data?: { message?: string }, message?: string }
     toast.add({
       title: 'Update Failed',
-      description: e?.response?._data?.message || e?.message || 'Could not save profile settings to the backend.',
+      description: errObj?.response?._data?.message || errObj?.data?.message || errObj?.message || 'Could not save profile settings to the backend.',
       color: 'error'
     })
   } finally {
@@ -69,18 +82,64 @@ async function onSubmit(event: FormSubmitEvent<ProfileSchema>) {
   }
 }
 
-function onFileChange(e: Event) {
+async function onFileChange(e: Event) {
   const input = e.target as HTMLInputElement
-  if (!input.files?.length) {
-    return
-  }
+  const file = input.files?.[0]
+  if (!file) return
 
-  const file = input.files[0]
-  const reader = new FileReader()
-  reader.onload = () => {
-    profile.avatar = reader.result as string
+  isUploadingAvatar.value = true
+  const token = getStoredToken()
+  try {
+    const formData = new FormData()
+    formData.append('avatar', file)
+    interface AdminAvatarUploadResponse {
+      avatar?: string | null
+      avatar_url?: string | null
+      url?: string | null
+      path?: string | null
+      user?: { avatar?: string | null, avatar_url?: string | null }
+      data?: { avatar?: string | null, url?: string | null }
+    }
+    const res = await $fetch<AdminAvatarUploadResponse>(`${config.public.apiBaseUrl}/v1/user/avatar`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      credentials: 'include',
+      body: formData
+    })
+    const rawNewAvatar
+      = res?.avatar
+        || res?.avatar_url
+        || res?.url
+        || res?.path
+        || res?.user?.avatar
+        || res?.user?.avatar_url
+        || res?.data?.avatar
+        || res?.data?.url
+
+    const currentUser = user.value || {}
+    const nextAvatar = rawNewAvatar
+      ? (resolveAvatarUrl(rawNewAvatar, config.public.apiBaseUrl, Date.now()) || rawNewAvatar)
+      : (typeof currentUser.avatar === 'string' ? currentUser.avatar : null)
+
+    if (nextAvatar) {
+      profile.avatar = nextAvatar
+      setUser({ ...currentUser, avatar: nextAvatar })
+      toast.add({ title: 'Avatar Updated', description: 'Your profile photo has been uploaded.', color: 'success' })
+    }
+  } catch (err: unknown) {
+    const errObj = err as { response?: { _data?: { message?: string } }, data?: { message?: string }, message?: string }
+    toast.add({
+      title: 'Upload Failed',
+      description: errObj?.response?._data?.message || errObj?.data?.message || errObj?.message || 'Could not upload avatar.',
+      color: 'error'
+    })
+  } finally {
+    isUploadingAvatar.value = false
+    input.value = ''
   }
-  reader.readAsDataURL(file)
 }
 
 function onFileClick() {
@@ -129,7 +188,7 @@ function onFileClick() {
       <UFormField
         name="email"
         label="Email"
-        description="Used to sign in, for email receipts and product updates."
+        description="Managed via verified Login ID settings to protect admin access."
         required
         class="flex max-sm:flex-col justify-between items-start gap-4"
       >
@@ -137,6 +196,7 @@ function onFileClick() {
           v-model="profile.email"
           type="email"
           autocomplete="off"
+          disabled
         />
       </UFormField>
       <USeparator />
@@ -161,14 +221,15 @@ function onFileClick() {
         class="flex max-sm:flex-col justify-between sm:items-center gap-4"
       >
         <div class="flex flex-wrap items-center gap-3">
-          <UAvatar
+          <UserAvatar
             :src="profile.avatar"
-            :alt="profile.name"
+            :name="profile.name"
             size="lg"
           />
           <UButton
             label="Choose"
             color="neutral"
+            :loading="isUploadingAvatar"
             @click="onFileClick"
           />
           <input

@@ -11,8 +11,8 @@ hero:
       trailing: true
       to: /pricing
       size: xl
-    - label: Chat with AI Support
-      icon: i-lucide-bot
+    - label: Chat with Support
+      icon: i-lucide-headphones
       size: xl
       color: neutral
       variant: subtle

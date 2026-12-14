@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { formatTimeAgo } from '@vueuse/core'
+import { watch } from 'vue'
 import type { Notification } from '~/types'
 
 const config = useRuntimeConfig()
 const { isNotificationsSlideoverOpen } = useAdminDashboard()
-const { loggedIn, getStoredToken } = useUserSession()
+const { loggedIn, isAdmin, getStoredToken } = useUserSession()
 
-const { data: notifications } = useAsyncData<Notification[]>('admin-notifications', async () => {
-  if (!loggedIn.value) return []
+const { data: notifications, refresh } = useAsyncData<Notification[]>('admin-notifications', async () => {
+  if (!loggedIn.value || !isAdmin.value) return []
   try {
     const token = getStoredToken()
-    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/notifications`, {
+    const res = await $fetch<unknown>(`${config.public.apiBaseUrl}/v1/admin/support/notifications`, {
       headers: {
         Accept: 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
       credentials: 'include'
     })
-    return Array.isArray(res) ? res : (res?.data || [])
+    return Array.isArray(res) ? res : []
   } catch {
     return []
   }
@@ -26,17 +27,29 @@ const { data: notifications } = useAsyncData<Notification[]>('admin-notification
   lazy: true,
   default: () => []
 })
+
+watch(isNotificationsSlideoverOpen, (open) => {
+  if (open) {
+    refresh()
+  }
+})
 </script>
 
 <template>
   <USlideover
     v-model:open="isNotificationsSlideoverOpen"
-    title="Notifications"
+    title="Support & Monitoring Alerts"
   >
     <template #body>
-      <div v-if="!notifications.length" class="flex flex-col items-center justify-center py-12 text-center text-sm text-muted">
-        <UIcon name="i-lucide-bell-off" class="size-8 mb-2 opacity-60" />
-        <p>No notifications yet.</p>
+      <div
+        v-if="!notifications.length"
+        class="flex flex-col items-center justify-center py-12 text-center text-sm text-muted"
+      >
+        <UIcon
+          name="i-lucide-bell-off"
+          class="size-8 mb-2 opacity-60"
+        />
+        <p>No support messages or alerts yet.</p>
       </div>
 
       <NuxtLink
@@ -52,24 +65,24 @@ const { data: notifications } = useAsyncData<Notification[]>('admin-notification
         >
           <UAvatar
             v-bind="notification.sender?.avatar"
-            :alt="notification.sender?.name || 'System'"
+            :alt="notification.sender?.name || 'Customer'"
             size="md"
           />
         </UChip>
 
-        <div class="text-sm flex-1">
-          <p class="flex items-center justify-between">
-            <span class="text-highlighted font-medium">{{ notification.sender?.name || 'System' }}</span>
+        <div class="text-sm flex-1 min-w-0">
+          <p class="flex items-center justify-between gap-2">
+            <span class="text-highlighted font-medium truncate">{{ notification.sender?.name || 'Customer' }}</span>
 
             <time
               v-if="notification.date"
               :datetime="notification.date"
-              class="text-muted text-xs"
+              class="text-muted text-xs shrink-0"
               v-text="formatTimeAgo(new Date(notification.date))"
             />
           </p>
 
-          <p class="text-dimmed">
+          <p class="text-dimmed line-clamp-2">
             {{ notification.body }}
           </p>
         </div>

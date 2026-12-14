@@ -75,7 +75,11 @@ const downloadAsset = async (productId: number) => {
 <template>
   <UDashboardPanel id="orders">
     <template #header>
-      <UDashboardNavbar title="My Orders & Downloads" />
+      <UDashboardNavbar title="My Orders & Downloads">
+        <template #right>
+          <UserMenu collapsed />
+        </template>
+      </UDashboardNavbar>
 
       <UDashboardToolbar>
         <template #left>

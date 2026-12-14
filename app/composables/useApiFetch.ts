@@ -12,8 +12,21 @@ export function useApiFetch<T>(request: string | (() => string), opts: UseFetchO
     baseURL: config.public.apiBaseUrl as string,
     credentials: 'include',
     headers: {
-      'Accept': 'application/json',
+      Accept: 'application/json',
       ...(tokenValue ? { Authorization: `Bearer ${tokenValue}` } : {})
+    },
+    onRequest({ options }) {
+      const latestToken = getStoredToken()
+      if (latestToken) {
+        const existing = options.headers instanceof Headers
+          ? Object.fromEntries(options.headers.entries())
+          : { ...(options.headers as Record<string, string> | undefined) }
+        options.headers = {
+          Accept: 'application/json',
+          ...existing,
+          Authorization: existing.Authorization || `Bearer ${latestToken}`
+        }
+      }
     },
     onResponseError({ response }) {
       if (response.status === 401) {

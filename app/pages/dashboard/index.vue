@@ -52,6 +52,7 @@ const formatPrice = (price: number) => {
             variant="ghost"
             size="sm"
           />
+          <UserMenu collapsed />
         </template>
       </UDashboardNavbar>
     </template>

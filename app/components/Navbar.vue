@@ -1,3 +1,9 @@
+<script setup lang="ts">
+defineOptions({
+  name: 'ChatTopNavbar'
+})
+</script>
+
 <template>
   <UDashboardNavbar
     class="absolute top-0 inset-x-0 border-b-0 z-10 backdrop-blur lg:backdrop-blur-none pointer-events-none sm:px-4"
@@ -16,9 +22,9 @@
         color="neutral"
         variant="ghost"
         icon="i-lucide-circle-plus"
-        to="/"
+        to="/chat"
         class="lg:hidden"
-        aria-label="New chat"
+        aria-label="New conversation"
       />
     </template>
   </UDashboardNavbar>

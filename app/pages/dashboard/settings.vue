@@ -1,36 +1,46 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from "@nuxt/ui";
+import type { NavigationMenuItem } from '@nuxt/ui'
 
 definePageMeta({
-  layout: "dashboard",
+  layout: 'dashboard'
   // middleware: "auth",
-});
+})
 
 const links = [
   [
     {
-      label: "Profile",
-      icon: "i-lucide-user",
-      to: "/dashboard/settings",
-      exact: true,
+      label: 'Profile',
+      icon: 'i-lucide-user',
+      to: '/dashboard/settings',
+      exact: true
     },
     {
-      label: "Security",
-      icon: "i-lucide-shield",
-      to: "/dashboard/settings/security",
+      label: 'Security',
+      icon: 'i-lucide-shield',
+      to: '/dashboard/settings/security'
     }
   ]
-] satisfies NavigationMenuItem[][];
+] satisfies NavigationMenuItem[][]
 </script>
 
 <template>
-  <UDashboardPanel id="settings" :ui="{ body: 'lg:py-12' }">
+  <UDashboardPanel
+    id="settings"
+    :ui="{ body: 'lg:py-12' }"
+  >
     <template #header>
       <UDashboardNavbar title="Settings">
+        <template #right>
+          <UserMenu collapsed />
+        </template>
       </UDashboardNavbar>
 
       <UDashboardToolbar>
-        <UNavigationMenu :items="links" highlight class="-mx-1 flex-1" />
+        <UNavigationMenu
+          :items="links"
+          highlight
+          class="-mx-1 flex-1"
+        />
       </UDashboardToolbar>
     </template>
 

@@ -1,19 +1,54 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { resolveAvatarUrl } from '../utils/resolveAvatarUrl'
 
 const props = withDefaults(defineProps<{
   src?: string | null
+  fallbackSrc?: string | null
   name?: string | null
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   class?: string
 }>(), {
   src: null,
+  fallbackSrc: null,
   name: 'User',
   size: 'md',
   class: ''
 })
 
-// Palette for generating vibrant distinct background colors based on user name
+const config = useRuntimeConfig()
+
+const triedFallback = ref(false)
+const imageFailed = ref(false)
+
+const primarySrc = computed(() => resolveAvatarUrl(props.src, config.public.apiBaseUrl))
+
+const effectiveFallback = computed(() => {
+  if (props.fallbackSrc) {
+    return resolveAvatarUrl(props.fallbackSrc, config.public.apiBaseUrl)
+  }
+  return null
+})
+
+const activeSrc = computed(() => {
+  if (imageFailed.value) return null
+  if (!triedFallback.value && primarySrc.value) return primarySrc.value
+  return effectiveFallback.value
+})
+
+watch(() => [props.src, props.fallbackSrc], () => {
+  triedFallback.value = false
+  imageFailed.value = false
+})
+
+function handleImageError() {
+  if (!triedFallback.value && effectiveFallback.value && effectiveFallback.value !== primarySrc.value) {
+    triedFallback.value = true
+    return
+  }
+  imageFailed.value = true
+}
+
 const bgColors = [
   'from-blue-600 to-indigo-600 text-white',
   'from-violet-600 to-purple-600 text-white',
@@ -23,12 +58,10 @@ const bgColors = [
   'from-cyan-500 to-blue-600 text-white'
 ]
 
-// Extracts clean 1-2 character initials or digits
 const initials = computed(() => {
   const str = (props.name || 'User').trim()
   if (!str) return 'U'
 
-  // If starts with digits or numbers
   const digitsMatch = str.match(/\d+/)
   if (/^\d/.test(str) && digitsMatch) {
     return digitsMatch[0].slice(0, 2)
@@ -36,12 +69,11 @@ const initials = computed(() => {
 
   const parts = str.split(/[\s_-]+/).filter(Boolean)
   if (parts.length > 1) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase() || 'U'
   }
   return str.slice(0, 2).toUpperCase()
 })
 
-// Hash user name to pick a stable deterministic fancy color
 const colorClass = computed(() => {
   const str = props.name || 'User'
   let hash = 0
@@ -70,17 +102,15 @@ const sizeClasses = computed(() => {
     class="relative inline-flex items-center justify-center shrink-0 rounded-full select-none overflow-hidden shadow-xs ring-1 ring-black/5 dark:ring-white/10"
     :class="[sizeClasses, props.class]"
   >
-    <!-- Actual uploaded or OAuth image (Google, GitHub, uploaded avatar) -->
     <img
-      v-if="src"
-      :src="src"
+      v-if="activeSrc"
+      :src="activeSrc"
       :alt="name || 'User Avatar'"
       class="w-full h-full object-cover"
       loading="lazy"
-      @error="(e: any) => (e.target.style.display = 'none')"
-    />
+      @error="handleImageError"
+    >
 
-    <!-- Fancy Deterministic Gradient Avatar with Initials/Digits fallback -->
     <div
       v-else
       class="w-full h-full flex items-center justify-center bg-gradient-to-tr tracking-wider"

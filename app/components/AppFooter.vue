@@ -5,7 +5,7 @@ const columns = [{
     label: 'Store & Digital Products',
     to: '/products'
   }, {
-    label: 'AI Support Assistant',
+    label: 'Customer Support',
     to: '/chat'
   }, {
     label: 'Docs & API Guides',

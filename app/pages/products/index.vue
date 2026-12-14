@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { resolveAvatarUrl } from '../../utils/resolveAvatarUrl'
 
 const config = useRuntimeConfig()
-const { addToCart, removeFromCart, isInCart, toggleCart } = useCart() 
-const { activeProducts, syncProductsFromApi, ensureBackendProductsSynced } = useTjStoreData()
+const { addToCart, removeFromCart, isInCart, toggleCart } = useCart()
+const { activeProducts, syncProductsFromApi } = useTjStoreData()
 
 const { data: remoteProducts, pending } = useAsyncData('public-products', async () => {
   try {
@@ -16,10 +16,6 @@ const { data: remoteProducts, pending } = useAsyncData('public-products', async 
 watch(remoteProducts, (val) => {
   if (val) syncProductsFromApi(val)
 }, { immediate: true })
-
-onMounted(() => {
-  ensureBackendProductsSynced(config.public.apiBaseUrl)
-})
 
 const products = computed(() => activeProducts.value)
 
@@ -39,14 +35,12 @@ const handleBuyNow = (product: any) => {
   if (!isInCart(product.id)) {
     addToCart(product)
   }
-  toggleCart() 
+  toggleCart()
 }
 
-// FIXED: Checks if the image is already a full Cloudflare URL before prepending local storage
 const getImageUrl = (path: string | null) => {
-  if (!path) return 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
-  if (path.startsWith('http') || path.startsWith('/')) return path
-  return `${config.public.apiBaseUrl}/storage/${path}` 
+  return resolveAvatarUrl(path, config.public.apiBaseUrl)
+    || 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
 }
 </script>
 

@@ -18,7 +18,16 @@ const UCheckbox = resolveComponent('UCheckbox')
 
 const config = useRuntimeConfig()
 const toast = useToast()
+const { getStoredToken } = useUserSession()
 const table = useTemplateRef('table')
+
+const authHeaders = () => {
+  const token = getStoredToken()
+  return {
+    Accept: 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  }
+}
 
 const columnVisibility = ref()
 const rowSelection = ref({})
@@ -59,7 +68,10 @@ const refresh = async () => {
   pending.value = true
   loadError.value = null
   try {
-    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers`)
+    const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers`, {
+      headers: authHeaders(),
+      credentials: 'include'
+    })
     data.value = Array.isArray(res) ? res : (res?.data || [])
   } catch (error: any) {
     loadError.value = error?.response?._data?.message || error?.message || 'Unable to load customers from backend API.'
@@ -73,10 +85,18 @@ onMounted(() => {
   refresh()
 })
 
+const isSingleDeleteOpen = ref(false)
+const customerIdToDelete = ref<number | null>(null)
+const isBulkConfirmOpen = ref(false)
+const pendingBulkAction = ref<'promote' | 'demote' | 'activate' | 'suspend' | null>(null)
+const isActionRunning = ref(false)
+
 const updateUserRole = async (id: number, newRole: string) => {
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, {
       method: 'PUT',
+      headers: authHeaders(),
+      credentials: 'include',
       body: { role: newRole }
     })
     const target = data.value.find(u => u.id === id)
@@ -95,6 +115,8 @@ const updateUserStatus = async (id: number, newStatus: string) => {
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, {
       method: 'PUT',
+      headers: authHeaders(),
+      credentials: 'include',
       body: { status: newStatus }
     })
     const target = data.value.find(u => u.id === id)
@@ -109,19 +131,33 @@ const updateUserStatus = async (id: number, newStatus: string) => {
   }
 }
 
-const deleteCustomer = async (id: number) => {
-  if (!confirm('Are you sure you want to permanently delete this customer? This action cannot be undone.')) return
+const deleteCustomer = (id: number) => {
+  customerIdToDelete.value = id
+  isSingleDeleteOpen.value = true
+}
 
+const executeSingleDelete = async () => {
+  if (!customerIdToDelete.value) return
+  const id = customerIdToDelete.value
+  isActionRunning.value = true
   try {
-    await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}`, { method: 'DELETE' })
+    await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+      credentials: 'include'
+    })
     data.value = data.value.filter(u => u.id !== id)
     toast.add({ title: 'Customer Deleted', description: 'The customer has been removed from the database.', color: 'success' })
+    isSingleDeleteOpen.value = false
   } catch (error: any) {
     toast.add({
       title: 'Delete Failed',
       description: error?.response?._data?.message || 'Could not delete customer from the backend.',
       color: 'error'
     })
+  } finally {
+    isActionRunning.value = false
+    customerIdToDelete.value = null
   }
 }
 
@@ -134,7 +170,11 @@ const handleBulkDelete = async () => {
   pending.value = true
   try {
     await Promise.all(
-      selectedIds.map(id => $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}`, { method: 'DELETE' }))
+      selectedIds.map(id => $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+        credentials: 'include'
+      }))
     )
     data.value = data.value.filter(u => !selectedIds.includes(u.id))
     rowSelection.value = {}
@@ -151,22 +191,29 @@ const handleBulkDelete = async () => {
   }
 }
 
-const handleBulkAction = async (action: 'promote' | 'demote' | 'activate' | 'suspend') => {
+const handleBulkAction = (action: 'promote' | 'demote' | 'activate' | 'suspend') => {
   if (!table.value?.tableApi) return
+  const selectedRows = table.value.tableApi.getFilteredSelectedRowModel().rows
+  if (!selectedRows.length) return
+  pendingBulkAction.value = action
+  isBulkConfirmOpen.value = true
+}
 
+const executeBulkAction = async () => {
+  if (!table.value?.tableApi || !pendingBulkAction.value) return
+  const action = pendingBulkAction.value
   const selectedRows = table.value.tableApi.getFilteredSelectedRowModel().rows
   const selectedIds = selectedRows.map(r => r.original.id)
-
   if (!selectedIds.length) return
-  if (!confirm(`Are you sure you want to apply this action to ${selectedIds.length} selected customer(s)?`)) return
 
+  isActionRunning.value = true
   pending.value = true
   try {
     await Promise.all(selectedIds.map((id) => {
-      if (action === 'promote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', body: { role: 'admin' } })
-      if (action === 'demote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', body: { role: 'user' } })
-      if (action === 'activate') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', body: { status: 'active' } })
-      return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', body: { status: 'suspended' } })
+      if (action === 'promote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', headers: authHeaders(), credentials: 'include', body: { role: 'admin' } })
+      if (action === 'demote') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/role`, { method: 'PUT', headers: authHeaders(), credentials: 'include', body: { role: 'user' } })
+      if (action === 'activate') return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', headers: authHeaders(), credentials: 'include', body: { status: 'active' } })
+      return $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${id}/status`, { method: 'PUT', headers: authHeaders(), credentials: 'include', body: { status: 'suspended' } })
     }))
 
     selectedIds.forEach((id) => {
@@ -181,6 +228,7 @@ const handleBulkAction = async (action: 'promote' | 'demote' | 'activate' | 'sus
 
     toast.add({ title: 'Bulk Action Successful', description: `Successfully updated ${selectedIds.length} customers.`, color: 'success' })
     rowSelection.value = {}
+    isBulkConfirmOpen.value = false
   } catch (error: any) {
     toast.add({
       title: 'Bulk Action Failed',
@@ -189,6 +237,8 @@ const handleBulkAction = async (action: 'promote' | 'demote' | 'activate' | 'sus
     })
     await refresh()
   } finally {
+    isActionRunning.value = false
+    pendingBulkAction.value = null
     pending.value = false
   }
 }
@@ -395,6 +445,28 @@ const columns: TableColumn<User>[] = [
           @update:page="(p: number) => table?.tableApi?.setPageIndex(p - 1)"
         />
       </div>
+
+      <UModal v-model:open="isSingleDeleteOpen" title="Delete Customer" description="This will permanently delete the customer from the database.">
+        <template #footer>
+          <div class="flex justify-end gap-2 w-full">
+            <UButton label="Cancel" color="neutral" variant="subtle" @click="isSingleDeleteOpen = false" />
+            <UButton label="Delete" color="error" :loading="isActionRunning" @click="executeSingleDelete" />
+          </div>
+        </template>
+      </UModal>
+
+      <UModal
+        v-model:open="isBulkConfirmOpen"
+        title="Confirm Bulk Action"
+        :description="`Apply '${pendingBulkAction || ''}' to ${table?.tableApi?.getFilteredSelectedRowModel().rows.length || 0} selected customer(s)?`"
+      >
+        <template #footer>
+          <div class="flex justify-end gap-2 w-full">
+            <UButton label="Cancel" color="neutral" variant="subtle" @click="isBulkConfirmOpen = false" />
+            <UButton label="Confirm" color="primary" :loading="isActionRunning" @click="executeBulkAction" />
+          </div>
+        </template>
+      </UModal>
     </template>
   </UDashboardPanel>
 </template>

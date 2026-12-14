@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormError, FormSubmitEvent } from '@nuxt/ui'
+import { onMounted, reactive, ref } from 'vue'
 
 const config = useRuntimeConfig()
 const toast = useToast()
-const { user } = useUserSession()
+const { user, getStoredToken } = useUserSession()
 
 const passwordSchema = z.object({
   current: z.string().min(6, 'Must be at least 6 characters'),
@@ -28,13 +29,36 @@ const validate = (state: Partial<PasswordSchema>): FormError[] => {
 
 const isUpdating = ref(false)
 const isDeleteModalOpen = ref(false)
-const twoFactorEnabled = ref(true)
+const twoFactorEnabled = ref(false)
+const isSavingTwoFactor = ref(false)
+
+function authHeaders(): Record<string, string> {
+  const token = getStoredToken()
+  return {
+    Accept: 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  }
+}
+
+onMounted(async () => {
+  try {
+    const res = await $fetch<{ enforce_admin_2fa?: boolean }>(`${config.public.apiBaseUrl}/v1/admin/settings/security`, {
+      headers: authHeaders(),
+      credentials: 'include'
+    })
+    twoFactorEnabled.value = Boolean(res?.enforce_admin_2fa)
+  } catch {
+    // Keep default when backend is unreachable
+  }
+})
 
 async function onUpdatePassword(event: FormSubmitEvent<PasswordSchema>) {
   isUpdating.value = true
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/user/password`, {
       method: 'PUT',
+      headers: authHeaders(),
+      credentials: 'include',
       body: {
         current_password: event.data.current,
         password: event.data.new,
@@ -66,13 +90,32 @@ function promptDeleteAccount() {
   isDeleteModalOpen.value = true
 }
 
-function onToggle2FA(val: boolean) {
+async function onToggle2FA(val: boolean) {
+  const previous = twoFactorEnabled.value
   twoFactorEnabled.value = val
-  toast.add({
-    title: 'Two-Factor Authentication',
-    description: val ? 'Two-Factor Authentication is enabled.' : 'Two-Factor Authentication has been disabled.',
-    color: val ? 'success' : 'warning'
-  })
+  isSavingTwoFactor.value = true
+  try {
+    await $fetch(`${config.public.apiBaseUrl}/v1/admin/settings/security`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      credentials: 'include',
+      body: { enforce_admin_2fa: val }
+    })
+    toast.add({
+      title: 'Two-Factor Authentication Policy Updated',
+      description: val ? '2FA enforcement for administrators is enabled.' : '2FA enforcement for administrators is disabled.',
+      color: val ? 'success' : 'warning'
+    })
+  } catch (error: any) {
+    twoFactorEnabled.value = previous
+    toast.add({
+      title: 'Save Failed',
+      description: error?.response?._data?.message || error?.data?.message || 'Could not update 2FA enforcement setting.',
+      color: 'error'
+    })
+  } finally {
+    isSavingTwoFactor.value = false
+  }
 }
 </script>
 

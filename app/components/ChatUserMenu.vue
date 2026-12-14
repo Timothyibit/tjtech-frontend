@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { computed } from 'vue'
+import { resolveAvatarUrl } from '../utils/resolveAvatarUrl'
 
 defineProps<{
   collapsed?: boolean
 }>()
 
+const config = useRuntimeConfig()
 const colorMode = useColorMode()
 const { user, isAdmin, clearSession } = useUserSession()
 
 const userName = computed(() => user.value?.name || user.value?.username || 'User')
-const userAvatarUrl = computed(() => user.value?.avatar || null)
+const rawAvatarUrl = computed(() => user.value?.avatar || null)
+const resolvedDropdownAvatarUrl = computed(() => {
+  return resolveAvatarUrl(rawAvatarUrl.value, config.public.apiBaseUrl) || undefined
+})
 
 const items = computed<DropdownMenuItem[][]>(() => {
   if (!user.value) {
@@ -23,7 +28,7 @@ const items = computed<DropdownMenuItem[][]>(() => {
         type: 'label',
         label: userName.value,
         avatar: {
-          src: userAvatarUrl.value || undefined,
+          src: resolvedDropdownAvatarUrl.value,
           alt: userName.value
         }
       }
@@ -47,12 +52,14 @@ const items = computed<DropdownMenuItem[][]>(() => {
       }
     ],
     // Inject admin link if authenticated account has Spatie admin role
-    ...(isAdmin.value ? [[{
-      label: 'System Admin Panel',
-      icon: 'i-lucide-shield-alert',
-      to: '/admin',
-      color: 'primary' as const
-    }]] : []),
+    ...(isAdmin.value
+      ? [[{
+          label: 'System Admin Panel',
+          icon: 'i-lucide-shield-alert',
+          to: '/admin',
+          color: 'primary' as const
+        }]]
+      : []),
     [
       {
         label: 'Appearance',
@@ -113,11 +120,14 @@ const items = computed<DropdownMenuItem[][]>(() => {
       class="data-[state=open]:bg-elevated flex items-center gap-2"
     >
       <UserAvatar
-        :src="userAvatarUrl"
+        :src="rawAvatarUrl"
         :name="userName"
         size="sm"
       />
-      <span v-if="!collapsed" class="truncate text-left text-sm font-medium">
+      <span
+        v-if="!collapsed"
+        class="truncate text-left text-sm font-medium"
+      >
         {{ userName }}
       </span>
       <UIcon

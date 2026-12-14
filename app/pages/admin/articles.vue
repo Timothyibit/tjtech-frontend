@@ -7,9 +7,21 @@ definePageMeta({
 
 const config = useRuntimeConfig()
 const toast = useToast()
+const { getStoredToken } = useUserSession()
+
+const authHeaders = () => {
+  const token = getStoredToken()
+  return {
+    Accept: 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  }
+}
 
 const { data: remoteArticles, refresh, pending, error } = useAsyncData('admin-articles', async () => {
-  const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`)
+  const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles`, {
+    headers: authHeaders(),
+    credentials: 'include'
+  })
   return Array.isArray(res) ? res : (res?.data || [])
 }, { server: false, lazy: true, default: () => [] })
 
@@ -72,10 +84,12 @@ const handleFileUpload = async (event: Event) => {
 
   try {
     const formData = new FormData()
-    formData.append('file', file)
+    formData.append('image', file)
 
-    const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/upload`, {
+    const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/storage/article-image`, {
       method: 'POST',
+      headers: authHeaders(),
+      credentials: 'include',
       body: formData
     })
 
@@ -168,6 +182,8 @@ const saveArticle = async () => {
 
     const res: any = await $fetch(endpoint, {
       method,
+      headers: authHeaders(),
+      credentials: 'include',
       body: payload
     })
     const saved = res?.data || res?.article || (res?.id ? res : null)
@@ -204,7 +220,9 @@ const executeDelete = async () => {
   isSubmitting.value = true
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/articles/${id}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: authHeaders(),
+      credentials: 'include'
     })
 
     removeArticle(id)

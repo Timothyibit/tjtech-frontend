@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { resolveAvatarUrl } from '../utils/resolveAvatarUrl'
+
 const { cartItems, isCartOpen, removeFromCart, cartTotal } = useCart()
 const config = useRuntimeConfig()
 
@@ -11,9 +13,8 @@ const formatPrice = (price: number | string) => {
 }
 
 const getImageUrl = (path: string | null | undefined) => {
-  if (!path) return 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=200'
-  if (path.startsWith('http')) return path
-  return `${config.public.apiBaseUrl}/storage/${path}`
+  return resolveAvatarUrl(path, config.public.apiBaseUrl)
+    || 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=200'
 }
 </script>
 

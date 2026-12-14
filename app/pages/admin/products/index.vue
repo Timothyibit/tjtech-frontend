@@ -21,7 +21,7 @@ const isUploadingGallery = ref(false)
 const currentProductId = ref<number | null>(null)
 const productToDelete = ref<number | null>(null)
 
-const { data: remoteProducts, refresh, pending, error } = useApiFetch('/v1/admin/products', {
+const { data: remoteProducts, refresh, pending, error } = useApiFetch('/v1/products', {
   server: false,
   lazy: true
 })
@@ -238,8 +238,8 @@ const executeDelete = async () => {
   }
 }
 
-const formatPrice = (price: number, currency: string) => {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(price)
+const formatPrice = (price: number | string, currency?: string) => {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'NGN' }).format(Number(price || 0))
 }
 </script>
 
@@ -302,7 +302,7 @@ const formatPrice = (price: number, currency: string) => {
 
           <template #type-cell="{ row }">
             <UBadge color="gray" variant="subtle" class="capitalize">
-              {{ row.original.type.replace('_', ' ') }}
+              {{ (row.original.type || 'digital').replace('_', ' ') }}
             </UBadge>
           </template>
 

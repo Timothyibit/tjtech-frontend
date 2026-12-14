@@ -4,11 +4,11 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 
 const config = useRuntimeConfig()
 const { cartItems, cartTotal } = useCart()
-const { products: storeProducts, ensureBackendProductsSynced } = useTjStoreData()
+const { products: storeProducts } = useTjStoreData()
 const router = useRouter()
 const toast = useToast()
 
-const { user: authUser, loggedIn, authStatus, fetchUser, getStoredToken } = useUserSession()
+const { user: authUser, loggedIn, authStatus, fetchUser, getStoredToken, setAuthToken } = useUserSession()
 
 onMounted(async () => {
   if (!getStoredToken()) {
@@ -21,7 +21,7 @@ onMounted(async () => {
     return
   }
 
-  await fetchUser()
+  await fetchUser(true)
 
   if (authStatus.value === 'backend_unavailable') {
     router.push('/login?error=backend_unavailable&redirect=/checkout')
@@ -39,12 +39,10 @@ onMounted(async () => {
   }
 
   if (cartItems.value.length === 0) {
-    toast.add({ title: 'Cart Empty', description: 'Add some products to your cart first.', color: 'yellow' })
+    toast.add({ title: 'Cart Empty', description: 'Add some products to your cart first.', color: 'warning' })
     router.push('/products')
     return
   }
-
-  await ensureBackendProductsSynced(config.public.apiBaseUrl, cartItems.value)
 })
 
 const formatPrice = (price: number) => {
@@ -91,14 +89,13 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   isProcessing.value = true
   paymentRedirectUrl.value = null
   try {
-    // 1. Ensure cart items exist in the backend database and reconcile their database IDs
-    await ensureBackendProductsSynced(config.public.apiBaseUrl, cartItems.value)
-
     let remoteProductsList: any[] = []
     try {
       const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/products`)
       remoteProductsList = Array.isArray(res) ? res : (res?.data || [])
-    } catch {}
+    } catch {
+      // Fallback to local store product IDs if API lookup fails
+    }
 
     const resolvedItems = cartItems.value.map(item => {
       const exactMatch = remoteProductsList.find((p: any) => Number(p.id) === Number(item.id))
@@ -135,9 +132,25 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       gateway: event.data.gateway
     }
 
+    const authToken = getStoredToken()
+    if (!authToken) {
+      toast.add({
+        title: 'Session Expired',
+        description: 'Please sign in again to complete your purchase.',
+        color: 'warning'
+      })
+      await router.push('/login?error=session_expired&redirect=/checkout')
+      return
+    }
+
     const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/checkout`, {
       method: 'POST',
-      body: payload 
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${authToken}`
+      },
+      credentials: 'include',
+      body: payload
     })
 
     if (response.status === 'success' && response.payment_url) {
@@ -164,11 +177,24 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     }
   } catch (error: any) {
     console.error('Checkout error:', error)
-    toast.add({ 
-      title: 'Checkout Failed', 
-      description: error.response?._data?.message || 'Unable to initialize payment. Please try again.', 
-      color: 'red' 
+    const status = error?.statusCode ?? error?.response?.status
+    const backendMessage = error?.response?._data?.message || error?.data?.message
+    if (status === 401 && (!backendMessage || backendMessage === 'Unauthenticated.')) {
+      setAuthToken(null)
+      toast.add({
+        title: 'Session Expired',
+        description: 'Your session expired or could not be authenticated. Please sign in again.',
+        color: 'warning'
+      })
+      await router.push('/login?error=session_expired&redirect=/checkout')
+      return
+    }
+    toast.add({
+      title: 'Checkout Failed',
+      description: backendMessage || error?.message || 'Unable to initialize payment. Please try again.',
+      color: 'error'
     })
+  } finally {
     isProcessing.value = false
   }
 }

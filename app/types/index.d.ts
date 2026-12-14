@@ -30,13 +30,59 @@ export interface User {
   location: string
 }
 
-export interface Mail {
+export interface SupportMessageItem {
+  id: string
+  conversation_id: string
+  sender_type: 'customer' | 'support_assistant' | 'support_agent'
+  sender_name: string
+  sender_email?: string | null
+  role: 'user' | 'assistant'
+  content: string
+  created_at: string
+}
+
+export interface SupportEventItem {
   id: number
+  conversation_id: string
+  conversation_title?: string | null
+  customer_name?: string | null
+  customer_email?: string | null
+  event_type: string
+  actor: string
+  latency_ms?: number | null
+  detail: string
+  created_at: string
+}
+
+export interface SupportOverviewMetrics {
+  totalConversations: number
+  activeConversations: number
+  waitingAgentCount: number
+  aiHandledCount: number
+  resolvedCount: number
+  unreadCount: number
+  avgAiLatencyMs: number
+  aiSuccessCount: number
+  aiFailureCount: number
+  aiSuccessRate: number
+}
+
+export interface Mail {
+  id: string | number
   unread?: boolean
-  from: User
+  from: {
+    name: string
+    email: string
+    avatar?: AvatarProps
+  }
   subject: string
   body: string
   date: string
+  channel?: 'ai_support' | 'in_app_message'
+  status?: 'open' | 'waiting_agent' | 'replied' | 'resolved'
+  category?: string
+  messageCount?: number
+  messages?: SupportMessageItem[]
 }
 
 export interface Member {

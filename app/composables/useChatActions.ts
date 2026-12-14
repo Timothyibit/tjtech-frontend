@@ -1,4 +1,4 @@
-import { useRoute, useRuntimeConfig, useNuxtData, refreshNuxtData } from '#imports'
+import { useRoute, useNuxtData, refreshNuxtData } from '#imports'
 import { LazyModalConfirm, LazyModalRename } from '#components'
 
 interface ChatListItem {
@@ -10,25 +10,17 @@ interface ChatListItem {
 }
 
 export function useChatActions() {
+  const config = useRuntimeConfig()
   const route = useRoute()
   const toast = useToast()
   const overlay = useOverlay()
-  const config = useRuntimeConfig()
-  const { getToken, headerName } = useSanctumToken()
-
-  function getFreshCsrfToken() {
-    if (typeof document !== 'undefined') {
-      const match = document.cookie.match(new RegExp('(^| )XSRF-TOKEN=([^;]+)'))
-      return match ? decodeURIComponent(match[2]) : ''
-    }
-    return ''
-  }
+  const { getSupportHeaders } = useSupportVisitor()
 
   const renameModal = overlay.create(LazyModalRename)
   const deleteModal = overlay.create(LazyModalConfirm, {
     props: {
-      title: 'Delete chat',
-      description: 'Are you sure you want to delete this chat? This cannot be undone.',
+      title: 'Delete conversation',
+      description: 'Are you sure you want to delete this support conversation? This cannot be undone.',
       color: 'error'
     }
   })
@@ -40,13 +32,9 @@ export function useChatActions() {
     if (!result || result === currentTitle) return null
 
     try {
-      await $fetch(`${config.public.apiBaseUrl}/chats/${id}/title`, {
+      await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${id}`, {
         method: 'PATCH',
-        headers: {
-          'Accept': 'application/json',
-          'X-XSRF-TOKEN': getFreshCsrfToken(),
-          [headerName]: getToken() || ''
-        },
+        headers: getSupportHeaders(),
         credentials: 'include',
         body: { title: result }
       })
@@ -68,7 +56,7 @@ export function useChatActions() {
       return result
     } catch {
       toast.add({
-        description: 'Failed to rename chat',
+        description: 'Failed to rename conversation',
         icon: 'i-lucide-alert-circle',
         color: 'error'
       })
@@ -84,19 +72,15 @@ export function useChatActions() {
     if (!result) return false
 
     try {
-      await $fetch(`${config.public.apiBaseUrl}/chats/${id}`, {
+      await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${id}`, {
         method: 'DELETE',
-        headers: {
-          'Accept': 'application/json',
-          'X-XSRF-TOKEN': getFreshCsrfToken(),
-          [headerName]: getToken() || ''
-        },
+        headers: getSupportHeaders(),
         credentials: 'include'
       })
 
       toast.add({
-        title: 'Chat deleted',
-        description: 'Your chat has been deleted',
+        title: 'Conversation deleted',
+        description: 'Your support conversation has been removed.',
         icon: 'i-lucide-trash'
       })
 
@@ -108,13 +92,13 @@ export function useChatActions() {
       }
 
       if (route.params.id === id) {
-        navigateTo('/')
+        navigateTo('/chat')
       }
 
       return true
     } catch {
       toast.add({
-        description: 'Failed to delete chat',
+        description: 'Failed to delete conversation',
         icon: 'i-lucide-alert-circle',
         color: 'error'
       })

@@ -1,115 +1,112 @@
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
-import type { DropdownMenuItem } from "@nuxt/ui";
+import { ref, computed, watch, onMounted } from 'vue'
+import type { DropdownMenuItem } from '@nuxt/ui'
 
-const config = useRuntimeConfig();
+const config = useRuntimeConfig()
+const { loggedIn, user, authStatus } = useUserSession()
+const { renameChat, deleteChat } = useChatActions()
+const { getSupportHeaders } = useSupportVisitor()
 
-const { loggedIn } = useUserSession();
-const { renameChat, deleteChat } = useChatActions();
-const token = useCookie('auth_token'); // Extract the real Sanctum Bearer token
+const sidebarOpen = ref(false)
+const searchOpen = ref(false)
 
-const sidebarOpen = ref(false);
-const searchOpen = ref(false);
+interface SidebarChatItem {
+  id: string
+  label: string
+  to: string
+  icon: string
+  unread: boolean
+  status: string
+  createdAt: string
+}
 
-// Fetch chat sidebar list securely using the Bearer token
-const { data: chats, refresh: refreshChats } = await useAsyncData(
-  'user-chats-sidebar', 
-  () => $fetch(`${config.public.apiBaseUrl}/chats`, {
-    headers: {
-      'Accept': 'application/json', 
-      ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
-    },
-    credentials: "include"
-  }),
+const mapRowsToSidebar = (rows: Array<Record<string, unknown>>): SidebarChatItem[] => {
+  return rows.map(conv => ({
+    id: String(conv.id || ''),
+    label: String(conv.title || 'Support Request'),
+    to: `/chat/chat/${String(conv.id || '')}`,
+    icon: conv.channel === 'in_app_message' ? 'i-lucide-mail' : 'i-lucide-headphones',
+    unread: Boolean(conv.unread_by_user),
+    status: String(conv.status || 'open'),
+    createdAt: String(conv.last_message_at || conv.created_at || new Date().toISOString())
+  }))
+}
+
+const { data: chats, refresh: refreshChats } = await useAsyncData<SidebarChatItem[]>(
+  'user-chats-sidebar',
+  async () => {
+    const raw = await $fetch<Array<Record<string, unknown>>>(`${config.public.apiBaseUrl}/v1/support/conversations`, {
+      headers: getSupportHeaders(),
+      credentials: 'include'
+    }).catch(() => [])
+
+    if (!Array.isArray(raw)) return []
+    return mapRowsToSidebar(raw)
+  },
   {
     server: false,
     lazy: true,
-    default: () => [], 
-    transform: (data: any) => {
-      if (!Array.isArray(data)) return []; 
-      
-      return data.map((chat) => ({
-        id: chat.id,
-        label: chat.title || "Untitled",
-        to: `/chat/chat/${chat.id}`,
-        icon: "i-lucide-message-circle",
-        createdAt: new Date(chat.created_at || chat.createdAt),
-        date: new Date(chat.created_at || chat.createdAt) 
-      }));
-    }
+    default: () => [],
+    getCachedData: () => undefined
   }
-);
+)
 
-onNuxtReady(async () => {
-  const first10 = (chats.value || []).slice(0, 10);
-  for (const chat of first10) {
-    await $fetch(`${config.public.apiBaseUrl}/chats/${chat.id}`, {
-      headers: {
-        'Accept': 'application/json',
-        ...(token.value ? { 'Authorization': `Bearer ${token.value}` } : {})
-      },
-      credentials: "include"
-    }).catch(() => {});
-  }
-});
+onMounted(() => {
+  void refreshChats()
+})
 
-watch(loggedIn, () => {
-  refreshChats();
-  sidebarOpen.value = false;
-});
+watch([loggedIn, authStatus, () => user.value?.id, () => user.value?.email], () => {
+  void refreshChats()
+  sidebarOpen.value = false
+})
 
-const { groups } = useChats(chats);
+const { groups } = useChats(chats)
 
 const items = computed(() =>
   groups.value?.flatMap((group) => {
     return [
       {
         label: group.label,
-        type: "label" as const,
+        type: 'label' as const
       },
-      ...group.items.map((item) => ({
+      ...group.items.map(item => ({
         ...item,
-        slot: "chat" as const,
-        icon: undefined,
-        class: item.label === "Untitled" ? "text-muted" : "",
-      })),
-    ];
+        slot: 'chat' as const,
+        class: item.label === 'Support Request' ? 'text-muted' : ''
+      }))
+    ]
   })
-);
+)
 
 function getChatActions(item: {
-  id: string;
-  label: string;
+  id: string
+  label: string
 }): DropdownMenuItem[][] {
   return [
     [
       {
-        label: "Rename",
-        icon: "i-lucide-pencil",
+        label: 'Rename',
+        icon: 'i-lucide-pencil',
         onSelect: () =>
-          renameChat(item.id, item.label === "Untitled" ? "" : item.label),
-      },
+          renameChat(item.id, item.label === 'Support Request' ? '' : item.label)
+      }
     ],
     [
       {
-        label: "Delete",
-        icon: "i-lucide-trash",
-        color: "error" as const,
-        onSelect: () => deleteChat(item.id),
-      },
-    ],
-  ];
+        label: 'Delete',
+        icon: 'i-lucide-trash',
+        color: 'error' as const,
+        onSelect: () => deleteChat(item.id)
+      }
+    ]
+  ]
 }
 
 defineShortcuts({
   meta_o: () => {
-    navigateTo("/");
-  },
-});
-
-function loginWithGithub() {
-  window.location.href = `${config.public.apiBaseUrl}/auth/github`;
-}
+    navigateTo('/chat')
+  }
+})
 </script>
 
 <template>
@@ -124,9 +121,13 @@ function loginWithGithub() {
       class="border-r-0 py-4 dark:[--ui-bg-elevated:var(--ui-color-neutral-900)]"
     >
       <template #header="{ collapsed }">
-        <NuxtLink v-if="!collapsed" to="/" class="flex items-end gap-0.5">
-          <Logo class="h-8 w-auto shrink-0" />
-          <span class="text-xl font-bold text-highlighted">Chat</span>
+        <NuxtLink
+          v-if="!collapsed"
+          to="/"
+          class="flex items-center gap-2"
+        >
+          <Logo class="h-7 w-auto shrink-0" />
+          <span class="text-lg font-bold text-highlighted">Support</span>
         </NuxtLink>
 
         <UDashboardSidebarCollapse class="ms-auto" />
@@ -136,19 +137,19 @@ function loginWithGithub() {
         <UNavigationMenu
           :items="[
             {
-              label: 'New chat',
+              label: 'New conversation',
               to: '/chat',
               kbds: ['meta', 'o'],
-              icon: 'i-lucide-circle-plus',
+              icon: 'i-lucide-circle-plus'
             },
             {
-              label: 'Search',
+              label: 'Search conversations',
               icon: 'i-lucide-search',
               kbds: ['meta', 'k'],
               onSelect: () => {
-                searchOpen = true;
-              },
-            },
+                searchOpen = true
+              }
+            }
           ]"
           :collapsed="collapsed"
           orientation="vertical"
@@ -178,7 +179,7 @@ function loginWithGithub() {
           :ui="{
             link: 'overflow-hidden pr-7.5',
             linkTrailing:
-              'translate-x-full group-hover:translate-x-0 group-has-data-[state=open]:translate-x-0 transition-transform ms-0 absolute inset-e-px',
+              'translate-x-full group-hover:translate-x-0 group-has-data-[state=open]:translate-x-0 transition-transform ms-0 absolute inset-e-px'
           }"
         >
           <template #chat-trailing="{ item }">
@@ -193,7 +194,7 @@ function loginWithGithub() {
                 variant="link"
                 size="sm"
                 class="rounded-[5px] hover:bg-accented/50 focus-visible:bg-accented/50 data-[state=open]:bg-accented/50"
-                aria-label="Chat actions"
+                aria-label="Conversation actions"
                 tabindex="-1"
                 @click.stop.prevent
               />
@@ -203,35 +204,38 @@ function loginWithGithub() {
       </template>
 
       <template #footer="{ collapsed }">
-        <ChatUserMenu v-if="loggedIn" :collapsed="collapsed" />
+        <ChatUserMenu
+          v-if="loggedIn"
+          :collapsed="collapsed"
+        />
         <UButton
           v-else
-          :label="collapsed ? '' : 'Login with GitHub'"
-          icon="i-simple-icons-github"
+          :label="collapsed ? '' : 'Sign in to account'"
+          icon="i-lucide-log-in"
           color="neutral"
           variant="ghost"
           class="w-full"
-          @click="loginWithGithub"
+          to="/login?redirect=/chat"
         />
       </template>
     </UDashboardSidebar>
 
     <UDashboardSearch
       v-model:open="searchOpen"
-      placeholder="Search chats..."
+      placeholder="Search conversations..."
       :groups="[
         {
           id: 'links',
           items: [
             {
-              label: 'New chat',
-              to: '/',
+              label: 'New conversation',
+              to: '/chat',
               icon: 'i-lucide-circle-plus',
-              kbds: ['meta', 'o'],
-            },
-          ],
+              kbds: ['meta', 'o']
+            }
+          ]
         },
-        ...groups,
+        ...groups
       ]"
     />
 
@@ -240,6 +244,5 @@ function loginWithGithub() {
     >
       <slot />
     </div>
-    
   </UDashboardGroup>
 </template>

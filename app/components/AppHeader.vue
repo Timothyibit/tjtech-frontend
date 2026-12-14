@@ -11,7 +11,7 @@ const items = computed(() => [
     to: '/products'
   },
   {
-    label: 'AI Chat',
+    label: 'Support',
     to: '/chat'
   },
   {
@@ -37,7 +37,10 @@ const items = computed(() => [
 <template>
   <UHeader>
     <template #left>
-      <NuxtLink to="/" class="focus:outline-none">
+      <NuxtLink
+        to="/"
+        class="focus:outline-none"
+      >
         <AppLogo class="w-auto h-6 shrink-0" />
       </NuxtLink>
     </template>
@@ -101,7 +104,21 @@ const items = computed(() => [
         </div>
 
         <template #fallback>
-          <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
+          <div class="flex items-center gap-2">
+            <UButton
+              label="Sign in"
+              color="neutral"
+              variant="ghost"
+              to="/login"
+              class="shrink-0 text-sm"
+            />
+            <UButton
+              label="Get Started"
+              color="primary"
+              to="/signup"
+              class="hidden sm:inline-flex shrink-0 text-sm"
+            />
+          </div>
         </template>
       </ClientOnly>
     </template>
@@ -174,8 +191,20 @@ const items = computed(() => [
         </div>
 
         <template #fallback>
-          <div class="flex flex-col gap-3">
-            <div class="h-9 w-full bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
+          <div class="flex flex-col gap-2.5">
+            <UButton
+              label="Sign in"
+              color="neutral"
+              variant="outline"
+              to="/login"
+              block
+            />
+            <UButton
+              label="Get Started"
+              color="primary"
+              to="/signup"
+              block
+            />
           </div>
         </template>
       </ClientOnly>

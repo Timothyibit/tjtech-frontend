@@ -1,359 +1,474 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from "vue";
-import { Chat } from "@ai-sdk/vue";
-import { DefaultChatTransport } from "ai";
-import type { UIMessage } from "ai";
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import type { UIMessage } from 'ai'
 
 definePageMeta({
-  layout: "chat",
-});
+  layout: 'chat'
+})
 
-const route = useRoute();
-const toast = useToast();
-const { model } = useModels();
-const { getToken, headerName } = useSanctumToken();
-const config = useRuntimeConfig();
-
-// Extract CSRF token for protected requests
-const xsrfCookie = useCookie('XSRF-TOKEN');
-
-// Fetch initial chat data
-const { data, pending } = await useAsyncData(
-  `chat-${route.params.id}`,
-  () => $fetch(`${config.public.apiBaseUrl}/chats/${route.params.id}`, {
-    headers: {
-      'Accept': 'application/json',
-      [headerName]: getToken() 
-    },
-    credentials: "include"
-  }),
-  { server: false, lazy: false }
-);
-
-const isOwner = computed(() => data.value?.isOwner ?? false);
-const visibility = ref<"public" | "private">(data.value?.visibility ?? "private");
-const title = ref<string | null>(data.value?.title ?? null);
-
-watch(() => data.value?.title, (next) => {
-  title.value = next ?? null;
-});
-
-const {
-  dropzoneRef, dragging, open, files, uploading, uploadedFiles, removeFile, clearFiles,
-} = useFileUploadWithStatus(route.params.id as string);
-
-const { data: votes } = await useAsyncData(
-  `votes-${route.params.id}`,
-  () => $fetch(`${config.public.apiBaseUrl}/chats/${route.params.id}/votes`, {
-    headers: { [headerName]: getToken() },
-    credentials: "include"
-  }),
-  { server: false, immediate: isOwner.value }
-);
-
-const input = ref("");
-
-// Reactive state for UI rendering
-const activeMessages = ref<UIMessage[]>([]);
-const activeStatus = ref('ready');
-
-const chat = new Chat({
-  id: route.params.id as string,
-  messages: [],
-  transport: new DefaultChatTransport({
-    api: `${config.public.apiBaseUrl}/chats/${route.params.id}`,
-    headers: { [headerName]: getToken() },
-    credentials: "include", 
-    body: { model: model.value },
-  })
-});
-
-function syncToSDK() {
-  chat.messages.splice(0, chat.messages.length, ...activeMessages.value);
+interface SupportThreadMessage extends UIMessage {
+  senderType?: string
+  senderName?: string
+  createdAt?: string
+  content?: string
 }
 
-// =========================================================================
-// THE STREAMING ENGINE (Extracted for Auto-Ignition)
-// =========================================================================
+interface SupportConversationPayload {
+  id: string
+  title?: string | null
+  visibility?: 'public' | 'private'
+  channel?: 'ai_support' | 'in_app_message'
+  status?: string
+  isOwner?: boolean
+  messages?: SupportThreadMessage[]
+}
+
+const config = useRuntimeConfig()
+const route = useRoute()
+const toast = useToast()
+const { user } = useUserSession()
+const { getSupportHeaders } = useSupportVisitor()
+
+const convId = computed(() => String(route.params.id || ''))
+
+const { data, pending, refresh: refreshConversation } = await useAsyncData(
+  () => `chat-${convId.value}`,
+  () => $fetch<SupportConversationPayload>(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}`, {
+    headers: getSupportHeaders(),
+    credentials: 'include'
+  }),
+  { server: false, lazy: false, getCachedData: () => undefined }
+)
+
+const isOwner = computed(() => data.value?.isOwner ?? false)
+const visibility = ref<'public' | 'private'>(data.value?.visibility ?? 'private')
+const title = ref<string | null>(data.value?.title ?? null)
+const channel = ref<'ai_support' | 'in_app_message'>(data.value?.channel ?? 'ai_support')
+const status = ref<string>(data.value?.status ?? 'open')
+const messageMode = ref<'ai_support' | 'in_app_message'>(data.value?.channel === 'in_app_message' ? 'in_app_message' : 'ai_support')
+
+watch(data, (next) => {
+  if (!next) return
+  title.value = next.title ?? null
+  visibility.value = next.visibility ?? 'private'
+  channel.value = next.channel ?? 'ai_support'
+  status.value = next.status ?? 'open'
+  if (next.channel === 'in_app_message') {
+    messageMode.value = 'in_app_message'
+  }
+}, { immediate: true })
+
+const {
+  dropzoneRef,
+  dragging,
+  open,
+  files,
+  uploading,
+  uploadedFiles,
+  removeFile,
+  clearFiles
+} = useFileUploadWithStatus(convId.value)
+
+const { data: votes, refresh: refreshVotes } = await useAsyncData(
+  () => `votes-${convId.value}`,
+  () => $fetch<Array<{ chatId: string, messageId: string, isUpvoted: boolean }>>(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}/votes`, {
+    headers: getSupportHeaders(),
+    credentials: 'include'
+  }),
+  { server: false, immediate: Boolean(isOwner.value), default: () => [], getCachedData: () => undefined }
+)
+
+const input = ref('')
+const activeMessages = ref<SupportThreadMessage[]>([])
+const activeStatus = ref<'ready' | 'streaming'>('ready')
+const promptError = ref<Error | undefined>(undefined)
+const abortController = ref<AbortController | null>(null)
+const hasTriggeredInitial = ref(false)
+
+const statusBadge = computed(() => {
+  switch (status.value) {
+    case 'waiting_agent':
+      return { label: 'Waiting on Specialist', color: 'warning' as const }
+    case 'replied':
+      return { label: 'Specialist Replied', color: 'success' as const }
+    case 'resolved':
+      return { label: 'Resolved', color: 'neutral' as const }
+    default:
+      return { label: 'Live Support', color: 'primary' as const }
+  }
+})
+
+function stopStream() {
+  abortController.value?.abort()
+  abortController.value = null
+  activeStatus.value = 'ready'
+}
+
 async function triggerStream() {
-  if (uploading.value) return;
-  
-  activeStatus.value = 'streaming';
-  let assistantBoxCreated = false;
-  syncToSDK();
+  if (uploading.value || activeStatus.value === 'streaming' || !data.value?.id) return
+
+  activeStatus.value = 'streaming'
+  promptError.value = undefined
+  let replyBoxCreated = false
+  abortController.value = new AbortController()
 
   try {
-    const response = await fetch(`${config.public.apiBaseUrl}/chats/${data.value!.id}`, {
+    const response = await fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${data.value.id}/stream`, {
       method: 'POST',
       credentials: 'include',
+      signal: abortController.value.signal,
       headers: {
+        ...getSupportHeaders(),
         'Content-Type': 'application/json',
-        'Accept': 'text/event-stream',
-        'X-XSRF-TOKEN': xsrfCookie.value || '',
-        [headerName]: getToken()
+        'Accept': 'text/plain'
       },
       body: JSON.stringify({
-        model: model.value,
         messages: activeMessages.value.map(m => ({
           role: m.role,
-          content: m.content || (m.parts && m.parts.length > 0 ? m.parts[0].text : '')
+          content: m.content || (m.parts && m.parts.length > 0 ? (m.parts[0] as { text?: string }).text : '')
         }))
       })
-    });
+    })
 
-    if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-    if (!response.body) throw new Error("No network stream detected");
+    if (!response.ok) {
+      let msg = `Support response unavailable (${response.status})`
+      try {
+        const errJson = await response.json()
+        msg = errJson?.statusMessage || errJson?.message || msg
+      } catch { /* ignore non-JSON error */ }
+      throw new Error(msg)
+    }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
+    if (!response.body) {
+      throw new Error('No response stream received from support service.')
+    }
+
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
 
     while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
+      const { done, value } = await reader.read()
+      if (value) {
+        buffer += decoder.decode(value, { stream: !done })
+      }
+      const lines = buffer.split('\n')
+      buffer = done ? '' : (lines.pop() || '')
 
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || "";
-
-      let newText = "";
+      let newText = ''
       for (const line of lines) {
         if (line.startsWith('0:')) {
           try {
-            newText += JSON.parse(line.substring(2));
-          } catch (e) {}
+            newText += JSON.parse(line.substring(2))
+          } catch { /* ignore */ }
         }
       }
 
       if (newText) {
-        if (!assistantBoxCreated) {
+        if (!replyBoxCreated) {
           activeMessages.value.push({
-            id: (Date.now() + 1).toString(),
+            id: `tmp-${Date.now() + 1}`,
             role: 'assistant',
+            senderType: 'support_assistant',
+            senderName: 'T-J Tech Support',
             content: '',
             parts: [{ type: 'text', text: '' }]
-          });
-          assistantBoxCreated = true;
+          })
+          replyBoxCreated = true
         }
 
-        const lastIndex = activeMessages.value.length - 1;
-        activeMessages.value[lastIndex].content += newText;
-        if (activeMessages.value[lastIndex].parts && activeMessages.value[lastIndex].parts.length > 0) {
-            activeMessages.value[lastIndex].parts[0].text += newText;
-        }
-        
-        activeMessages.value = [...activeMessages.value];
-        syncToSDK();
-      }
-    }
-  } catch (error) {
-    console.error("Stream failed:", error);
-    toast.add({ description: "Connection stream lost.", icon: "i-lucide-alert-circle", color: "error" });
-  } finally {
-    activeStatus.value = 'ready';
-    syncToSDK();
-    try {
-      const freshChat = await $fetch(`${config.public.apiBaseUrl}/chats/${data.value!.id}`, {
-        headers: { 'Accept': 'application/json', [headerName]: getToken() },
-        credentials: "include"
-      });
-
-      if (freshChat && freshChat.messages) {
-        // As long as the message counts match, quietly swap the temporary JS IDs 
-        // for the permanent database UUIDs in place.
-        if (freshChat.messages.length === activeMessages.value.length) {
-          for (let i = 0; i < activeMessages.value.length; i++) {
-            activeMessages.value[i].id = freshChat.messages[i].id;
+        const lastIndex = activeMessages.value.length - 1
+        const targetMsg = activeMessages.value[lastIndex]
+        if (targetMsg) {
+          targetMsg.content = (targetMsg.content || '') + newText
+          if (targetMsg.parts && targetMsg.parts.length > 0 && targetMsg.parts[0]?.type === 'text') {
+            (targetMsg.parts[0] as { text: string }).text += newText
           }
-          syncToSDK(); // Push the real UUIDs back into the AI SDK
+          activeMessages.value = [...activeMessages.value]
         }
       }
-    } catch (syncError) {
-      console.error("Background ID sync failed", syncError);
+      if (done) break
     }
-    
-    // FIXED: If this was a new chat, the backend just generated a title. 
-    // We must refresh the correct sidebar cache and pull the new title.
-    if (!title.value || title.value === 'New Chat' || title.value === '') {
-      await refreshNuxtData("user-chats-sidebar");
-      
-      const updatedChat = await $fetch(`${config.public.apiBaseUrl}/chats/${data.value!.id}`, {
-        headers: { 'Accept': 'application/json', [headerName]: getToken() },
-        credentials: "include"
-      });
-      
-      if (updatedChat && updatedChat.title) {
-        title.value = updatedChat.title;
+  } catch (error: unknown) {
+    if ((error as { name?: string })?.name !== 'AbortError') {
+      const errMsg = (error as Error)?.message || 'Connection interrupted. You can send an in-app message to our team directly.'
+      promptError.value = new Error(errMsg)
+      toast.add({
+        title: 'Support Notice',
+        description: errMsg,
+        icon: 'i-lucide-alert-circle',
+        color: 'error'
+      })
+    }
+  } finally {
+    abortController.value = null
+    activeStatus.value = 'ready'
+
+    try {
+      const freshConv = await $fetch<SupportConversationPayload>(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}`, {
+        headers: getSupportHeaders(),
+        credentials: 'include'
+      })
+      if (freshConv?.messages) {
+        activeMessages.value = [...freshConv.messages]
+        if (freshConv.title) title.value = freshConv.title
+        if (freshConv.status) status.value = freshConv.status
+        if (freshConv.channel) channel.value = freshConv.channel
       }
-    }
+      await refreshNuxtData('user-chats-sidebar')
+    } catch { /* ignore */ }
   }
 }
 
-// Hydrate state on initial load
+async function sendDirectInAppMessage(textToSend: string, parts: Array<Record<string, unknown>>, escalate = false) {
+  if (!data.value?.id) return
+  activeStatus.value = 'streaming'
+
+  try {
+    await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${data.value.id}/messages`, {
+      method: 'POST',
+      headers: getSupportHeaders(),
+      credentials: 'include',
+      body: {
+        content: textToSend,
+        parts,
+        customerName: user.value?.name || undefined,
+        customerEmail: user.value?.email || undefined,
+        escalateToAgent: escalate || messageMode.value === 'in_app_message'
+      }
+    })
+
+    channel.value = 'in_app_message'
+    status.value = 'waiting_agent'
+    messageMode.value = 'in_app_message'
+
+    const freshConv = await $fetch<SupportConversationPayload>(`${config.public.apiBaseUrl}/v1/support/conversations/${data.value.id}`, {
+      headers: getSupportHeaders(),
+      credentials: 'include'
+    })
+    if (freshConv?.messages) {
+      activeMessages.value = [...freshConv.messages]
+    }
+
+    await refreshNuxtData('user-chats-sidebar')
+
+    toast.add({
+      title: 'Message sent to Support Team',
+      description: 'Our specialist team received your message and will reply in this thread.',
+      icon: 'i-lucide-check-circle',
+      color: 'success'
+    })
+  } catch (error: unknown) {
+    toast.add({
+      title: 'Send failed',
+      description: (error as { data?: { message?: string, statusMessage?: string }, message?: string })?.data?.message || (error as { data?: { statusMessage?: string } })?.data?.statusMessage || (error as Error)?.message || 'Could not send message.',
+      icon: 'i-lucide-alert-circle',
+      color: 'error'
+    })
+  } finally {
+    activeStatus.value = 'ready'
+  }
+}
+
+watch(() => user.value?.id, () => {
+  void refreshConversation()
+  void refreshVotes()
+})
+
 watch(data, async (newData) => {
   if (newData?.messages) {
-    activeMessages.value = [...newData.messages]; 
-    syncToSDK();
+    activeMessages.value = [...newData.messages]
 
-    // AUTO-IGNITION FIX: If the chat is brand new (only 1 user message, 0 AI responses),
-    // automatically trigger the AI stream without the user having to do anything!
-    if (activeMessages.value.length === 1 && activeMessages.value[0].role === 'user') {
-      await nextTick();
-      await triggerStream();
+    if (
+      !hasTriggeredInitial.value
+      && newData.channel !== 'in_app_message'
+      && activeMessages.value.length === 1
+      && activeMessages.value[0]?.role === 'user'
+    ) {
+      hasTriggeredInitial.value = true
+      await nextTick()
+      await triggerStream()
     }
   }
-}, { immediate: true });
+}, { immediate: true })
 
-// --- TITLE EDIT LOGIC ---
+let pollTimer: ReturnType<typeof setInterval> | null = null
+onMounted(() => {
+  pollTimer = setInterval(async () => {
+    if (activeStatus.value === 'streaming' || !convId.value) return
+    try {
+      const fresh = await $fetch<SupportConversationPayload>(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}`, {
+        headers: getSupportHeaders(),
+        credentials: 'include'
+      })
+      if (fresh?.messages && fresh.messages.length !== activeMessages.value.length) {
+        activeMessages.value = [...fresh.messages]
+        status.value = fresh.status || status.value
+        channel.value = fresh.channel || channel.value
+      }
+    } catch { /* ignore */ }
+  }, 5000)
+})
+
+onUnmounted(() => {
+  if (pollTimer) clearInterval(pollTimer)
+})
+
 async function updateTitle(newTitle: string) {
-  title.value = newTitle;
+  title.value = newTitle
   try {
-    let freshToken = '';
-    if (typeof document !== 'undefined') {
-      const match = document.cookie.match(new RegExp('(^| )XSRF-TOKEN=([^;]+)'));
-      if (match) freshToken = decodeURIComponent(match[2]);
-    }
-
-    await $fetch(`${config.public.apiBaseUrl}/chats/${data.value!.id}/title`, {
-      method: "PATCH", 
-      headers: { 
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'X-XSRF-TOKEN': freshToken, 
-        [headerName]: getToken() 
-      },
-      credentials: "include",
+    await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}`, {
+      method: 'PATCH',
+      headers: getSupportHeaders(),
+      credentials: 'include',
       body: { title: newTitle }
-    });
-    
-    // FIXED: Target the exact sidebar cache key
-    await refreshNuxtData("user-chats-sidebar"); 
-  } catch (error) {
-    toast.add({ description: "Failed to save chat name.", icon: "i-lucide-alert-circle", color: "error" });
+    })
+    await refreshNuxtData('user-chats-sidebar')
+  } catch {
+    toast.add({ description: 'Failed to save conversation title.', icon: 'i-lucide-alert-circle', color: 'error' })
   }
 }
 
-// Primary stream handler for subsequent messages
-async function handleSubmit(e: Event) {
-  e.preventDefault();
-  if (!input.value.trim() || uploading.value) return;
-
-  const textToSend = input.value;
-  input.value = "";
-  clearFiles();
-
-  activeMessages.value.push({
-    id: Date.now().toString(),
-    role: 'user',
-    content: textToSend,
-    parts: [{ type: 'text', text: textToSend }] 
-  });
-
-  await triggerStream();
+async function switchToSpecialist() {
+  messageMode.value = 'in_app_message'
+  channel.value = 'in_app_message'
+  status.value = 'waiting_agent'
+  try {
+    await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}`, {
+      method: 'PATCH',
+      headers: getSupportHeaders(),
+      credentials: 'include',
+      body: { channel: 'in_app_message', status: 'waiting_agent' }
+    })
+    await refreshNuxtData('user-chats-sidebar')
+    toast.add({
+      title: 'Specialist mode enabled',
+      description: 'Your next message goes directly to our support team inbox.',
+      icon: 'i-lucide-user-round-check',
+      color: 'info'
+    })
+  } catch { /* ignore */ }
 }
 
-const editingMessageId = ref<string | null>(null);
+async function handleSubmit() {
+  const textToSend = input.value.trim()
+  if (!textToSend || uploading.value || activeStatus.value === 'streaming') return
 
+  const parts: UIMessage['parts'] = [
+    { type: 'text', text: textToSend },
+    ...(uploadedFiles.value as unknown as UIMessage['parts'])
+  ]
+
+  input.value = ''
+  clearFiles()
+
+  activeMessages.value = [
+    ...activeMessages.value,
+    {
+      id: `tmp-${Date.now()}`,
+      role: 'user',
+      senderType: 'customer',
+      senderName: user.value?.name || 'You',
+      content: textToSend,
+      parts
+    }
+  ]
+
+  if (messageMode.value === 'in_app_message') {
+    await sendDirectInAppMessage(textToSend, parts as unknown as Array<Record<string, unknown>>, true)
+  } else {
+    await triggerStream()
+  }
+}
+
+const editingMessageId = ref<string | null>(null)
 function startEdit(message: UIMessage) {
-  if (editingMessageId.value) return;
-  editingMessageId.value = message.id;
+  if (editingMessageId.value) return
+  editingMessageId.value = message.id
 }
 
-// Edit handler with backend synchronization
 async function saveEdit(message: UIMessage, text: string) {
   try {
-    await $fetch(`${config.public.apiBaseUrl}/chats/${data.value!.id}/messages`, {
-      method: "DELETE",
-      headers: { 
-        'X-XSRF-TOKEN': xsrfCookie.value || '',
-        [headerName]: getToken(),
-        'Content-Type': 'application/json'
-      },
-      credentials: "include",
-      body: JSON.stringify({ messageId: message.id, type: "edit" }),
-    });
-    
-    editingMessageId.value = null;
+    await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}/messages`, {
+      method: 'DELETE',
+      headers: getSupportHeaders(),
+      credentials: 'include',
+      body: { messageId: message.id, type: 'edit' }
+    })
 
-    const messageIndex = activeMessages.value.findIndex((m) => m.id === message.id);
+    editingMessageId.value = null
+    const messageIndex = activeMessages.value.findIndex(m => m.id === message.id)
     if (messageIndex !== -1) {
-      activeMessages.value.splice(messageIndex);
+      activeMessages.value.splice(messageIndex)
     }
-    
+
+    const parts: UIMessage['parts'] = [{ type: 'text', text }]
     activeMessages.value.push({
-      id: Date.now().toString(),
+      id: `tmp-${Date.now()}`,
       role: 'user',
       content: text,
-      parts: [{ type: 'text', text: text }] 
-    });
+      parts
+    })
 
-    syncToSDK();
-    await triggerStream();
+    if (messageMode.value === 'in_app_message') {
+      await sendDirectInAppMessage(text, parts as unknown as Array<Record<string, unknown>>, true)
+    } else {
+      await triggerStream()
+    }
   } catch {
-    toast.add({ description: "Failed to save edit.", icon: "i-lucide-alert-circle", color: "error" });
+    toast.add({ description: 'Failed to save edit.', icon: 'i-lucide-alert-circle', color: 'error' })
   }
 }
 
-// Regenerate handler with backend synchronization
 async function regenerateMessage(message: UIMessage) {
   try {
-    await $fetch(`${config.public.apiBaseUrl}/chats/${data.value!.id}/messages`, {
-      method: "DELETE",
-      headers: { 
-        'X-XSRF-TOKEN': xsrfCookie.value || '',
-        [headerName]: getToken(),
-        'Content-Type': 'application/json'
-      },
-      credentials: "include",
-      body: JSON.stringify({ messageId: message.id, type: "regenerate" }),
-    });
-    
-    const messageIndex = activeMessages.value.findIndex((m) => m.id === message.id);
+    await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}/messages`, {
+      method: 'DELETE',
+      headers: getSupportHeaders(),
+      credentials: 'include',
+      body: { messageId: message.id, type: 'regenerate' }
+    })
+
+    const messageIndex = activeMessages.value.findIndex(m => m.id === message.id)
     if (messageIndex !== -1) {
-       for (let i = messageIndex - 1; i >= 0; i--) {
-           if (activeMessages.value[i].role === 'user') {
-               activeMessages.value.splice(i + 1); 
-               syncToSDK();
-               await triggerStream();
-               break;
-           }
-       }
+      for (let i = messageIndex - 1; i >= 0; i--) {
+        if (activeMessages.value[i]?.role === 'user') {
+          activeMessages.value.splice(i + 1)
+          await triggerStream()
+          break
+        }
+      }
     }
   } catch {
-    toast.add({ description: "Failed to regenerate.", icon: "i-lucide-alert-circle", color: "error" });
+    toast.add({ description: 'Could not refresh reply.', icon: 'i-lucide-alert-circle', color: 'error' })
   }
 }
 
 function getVote(messageId: string) {
-  const vote = votes.value?.find((v) => v.messageId === messageId);
-  if (!vote) return null;
-  return !!vote.isUpvoted;
+  const vote = votes.value?.find(v => v.messageId === messageId)
+  if (!vote) return null
+  return !!vote.isUpvoted
 }
 
-// Voting handler
 async function vote(message: UIMessage, isUpvoted: boolean) {
-  const snapshot = (votes.value ?? []).map((v) => ({ ...v }));
-  const toggling = getVote(message.id) === isUpvoted;
-  const next = toggling ? null : isUpvoted;
+  const snapshot = (votes.value ?? []).map(v => ({ ...v }))
+  const toggling = getVote(message.id) === isUpvoted
+  const next = toggling ? null : isUpvoted
 
   votes.value = next === null
-    ? (votes.value ?? []).filter((v) => v.messageId !== message.id)
-    : [...(votes.value ?? []).filter((v) => v.messageId !== message.id), { chatId: data.value!.id, messageId: message.id, isUpvoted: next }];
+    ? (votes.value ?? []).filter(v => v.messageId !== message.id)
+    : [...(votes.value ?? []).filter(v => v.messageId !== message.id), { chatId: convId.value, messageId: message.id, isUpvoted: next }]
 
   try {
-    await $fetch(`${config.public.apiBaseUrl}/chats/${data.value!.id}/votes`, {
-      method: "POST",
-      headers: { 
-        'X-XSRF-TOKEN': xsrfCookie.value || '',
-        [headerName]: getToken(),
-        'Content-Type': 'application/json'
-      },
-      credentials: "include",
-      body: JSON.stringify(next === null ? { messageId: message.id } : { messageId: message.id, isUpvoted: next }),
-    });
+    await $fetch(`${config.public.apiBaseUrl}/v1/support/conversations/${convId.value}/votes`, {
+      method: 'POST',
+      headers: getSupportHeaders(),
+      credentials: 'include',
+      body: next === null ? { messageId: message.id } : { messageId: message.id, isUpvoted: next }
+    })
   } catch {
-    votes.value = snapshot;
-    toast.add({ description: "Failed to save vote", icon: "i-lucide-alert-circle", color: "error" });
+    votes.value = snapshot
+    toast.add({ description: 'Failed to save feedback', icon: 'i-lucide-alert-circle', color: 'error' })
   }
 }
 </script>
@@ -362,14 +477,27 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
   <ClientOnly>
     <template #fallback>
       <UContainer class="flex-1 flex flex-col justify-center items-center h-full pt-20">
-        <UIcon name="i-lucide-loader-2" class="w-8 h-8 animate-spin text-gray-400" />
-        <p class="mt-4 text-sm text-gray-500">Loading chat securely...</p>
+        <UIcon
+          name="i-lucide-loader-2"
+          class="w-8 h-8 animate-spin text-gray-400"
+        />
+        <p class="mt-4 text-sm text-gray-500">
+          Loading support conversation...
+        </p>
       </UContainer>
     </template>
 
-    <UContainer v-if="pending" class="flex-1 flex flex-col justify-center items-center h-full pt-20">
-      <UIcon name="i-lucide-loader-2" class="w-8 h-8 animate-spin text-gray-400" />
-      <p class="mt-4 text-sm text-gray-500">Loading chat securely...</p>
+    <UContainer
+      v-if="pending"
+      class="flex-1 flex flex-col justify-center items-center h-full pt-20"
+    >
+      <UIcon
+        name="i-lucide-loader-2"
+        class="w-8 h-8 animate-spin text-gray-400"
+      />
+      <p class="mt-4 text-sm text-gray-500">
+        Loading support conversation...
+      </p>
     </UContainer>
 
     <UDashboardPanel
@@ -381,41 +509,114 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
       <template #header>
         <Navbar>
           <template #title>
-            <ChatTitle :chat-id="data!.id" :title="title" :is-owner="isOwner" @update:title="updateTitle" />
+            <div class="flex items-center gap-2 min-w-0">
+              <ChatTitle
+                :chat-id="data.id"
+                :title="title"
+                :is-owner="isOwner"
+                @update:title="updateTitle"
+              />
+              <UBadge
+                :color="statusBadge.color"
+                variant="subtle"
+                size="xs"
+                class="hidden sm:inline-flex shrink-0"
+              >
+                {{ statusBadge.label }}
+              </UBadge>
+            </div>
           </template>
-          <ChatVisibility v-if="isOwner" :chat-id="data!.id" :visibility="visibility" @update:visibility="visibility = $event" />
+          <div
+            v-if="isOwner"
+            class="flex items-center gap-1.5"
+          >
+            <UButton
+              v-if="messageMode !== 'in_app_message'"
+              label="Message Specialist"
+              icon="i-lucide-user-round-check"
+              size="xs"
+              color="neutral"
+              variant="outline"
+              @click="switchToSpecialist"
+            />
+            <ChatVisibility
+              :chat-id="data.id"
+              :visibility="visibility"
+              @update:visibility="visibility = $event"
+            />
+          </div>
         </Navbar>
       </template>
 
       <template #body>
-        <div ref="dropzoneRef" class="flex flex-1 w-full">
-          <DragDropOverlay v-if="isOwner" :show="dragging" />
+        <div
+          ref="dropzoneRef"
+          class="flex flex-1 w-full"
+        >
+          <DragDropOverlay
+            v-if="isOwner"
+            :show="dragging"
+          />
 
-          <UContainer class="flex-1 flex flex-col gap-4 sm:gap-6 w-full max-w-full">
+          <UContainer class="flex-1 flex flex-col gap-4 sm:gap-6 w-full max-w-4xl">
+            <div
+              v-if="channel === 'in_app_message' || status === 'waiting_agent'"
+              class="mt-16 -mb-2"
+            >
+              <UAlert
+                icon="i-lucide-mail-check"
+                color="info"
+                variant="subtle"
+                title="Direct Support Messaging Active"
+                description="Your messages are queued directly in the T-J Tech Support Inbox. Specialist replies appear right here in this thread."
+              />
+            </div>
+
             <UChatMessages
               should-auto-scroll
               :messages="activeMessages"
               :status="activeStatus"
-              :spacing-offset="isOwner ? 160 : 0"
-              class="pt-(--ui-header-height) pb-4 sm:pb-6 w-full"
+              :spacing-offset="isOwner ? 175 : 0"
+              :class="[channel === 'in_app_message' || status === 'waiting_agent' ? 'pt-2' : 'pt-(--ui-header-height)', 'pb-4 sm:pb-6 w-full']"
             >
               <template #indicator>
-                <div v-if="activeStatus === 'streaming' && activeMessages.length > 0 && activeMessages[activeMessages.length - 1].role === 'user'" 
-                    class="flex items-center gap-1.5 py-2 px-4">
+                <div
+                  v-if="activeStatus === 'streaming' && messageMode === 'ai_support' && activeMessages.length > 0 && activeMessages[activeMessages.length - 1]?.role === 'user'"
+                  class="flex items-center gap-2 py-2 px-4"
+                >
                   <div class="flex space-x-1">
-                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                    <div class="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <div class="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <div class="w-2 h-2 bg-primary rounded-full animate-bounce" />
                   </div>
-                  <span class="text-sm text-gray-500">AI is thinking...</span>
+                  <span class="text-sm text-muted">T-J Tech Support is typing...</span>
                 </div>
               </template>
 
               <template #files="{ message, parts }">
-                <ChatFilePreview v-for="(part, index) in parts" :key="`${message.id}-${index}`" :name="getFileName(part.url)" :type="part.mediaType" :preview-url="part.url" size="3xl" />
+                <ChatFilePreview
+                  v-for="(part, index) in parts"
+                  :key="`${message.id}-${index}`"
+                  :name="getFileName(part.url)"
+                  :type="part.mediaType"
+                  :preview-url="part.url"
+                  size="3xl"
+                />
               </template>
 
               <template #content="{ message }">
+                <div
+                  v-if="message.role === 'assistant'"
+                  class="flex items-center gap-1.5 mb-1"
+                >
+                  <UBadge
+                    :color="(message as SupportThreadMessage).senderType === 'support_agent' ? 'success' : 'neutral'"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ (message as SupportThreadMessage).senderType === 'support_agent' ? ((message as SupportThreadMessage).senderName || 'Support Specialist') : 'T-J Tech Support' }}
+                  </UBadge>
+                </div>
                 <ChatMessageContent
                   v-if="message.parts && message.parts.length > 0"
                   :message="message"
@@ -423,12 +624,18 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
                   @save="saveEdit"
                   @cancel-edit="editingMessageId = null"
                 />
-                <div v-else class="prose dark:prose-invert break-words max-w-full">
-                  {{ message.content }}
+                <div
+                  v-else
+                  class="prose dark:prose-invert break-words max-w-full"
+                >
+                  {{ (message as SupportThreadMessage).content }}
                 </div>
               </template>
 
-              <template v-if="isOwner" #actions="{ message }">
+              <template
+                v-if="isOwner"
+                #actions="{ message }"
+              >
                 <ChatMessageActions
                   :message="message"
                   :streaming="activeStatus === 'streaming' && message.id === activeMessages[activeMessages.length - 1]?.id"
@@ -444,23 +651,52 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
             <UChatPrompt
               v-if="isOwner"
               v-model="input"
-              :error="chat.error"
+              :error="promptError"
               :disabled="uploading"
+              :placeholder="messageMode === 'in_app_message' ? 'Write a direct message to T-J Tech Support team...' : 'Reply to T-J Tech Support...'"
               variant="subtle"
               class="sticky bottom-0 [view-transition-name:chat-prompt] rounded-b-none z-10 w-full"
               :ui="{ base: 'px-1.5' }"
               @submit="handleSubmit"
             >
-              <template v-if="files.length > 0" #header>
-                <ChatFiles :files="files" @remove="removeFile" />
+              <template
+                v-if="files.length > 0"
+                #header
+              >
+                <ChatFiles
+                  :files="files"
+                  @remove="removeFile"
+                />
               </template>
 
               <template #footer>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-2 flex-wrap">
                   <ChatFileUploadButton :open="open" />
-                  <ModelSelect />
+                  <div class="inline-flex rounded-md border border-default p-0.5 bg-default/60">
+                    <UButton
+                      label="Instant Help"
+                      size="xs"
+                      :color="messageMode === 'ai_support' ? 'primary' : 'neutral'"
+                      :variant="messageMode === 'ai_support' ? 'soft' : 'ghost'"
+                      @click="messageMode = 'ai_support'"
+                    />
+                    <UButton
+                      label="Message Team"
+                      size="xs"
+                      :color="messageMode === 'in_app_message' ? 'primary' : 'neutral'"
+                      :variant="messageMode === 'in_app_message' ? 'soft' : 'ghost'"
+                      @click="messageMode = 'in_app_message'"
+                    />
+                  </div>
                 </div>
-                <UChatPromptSubmit :status="activeStatus" :disabled="uploading" color="neutral" size="sm" @stop="activeStatus = 'ready'" />
+
+                <UChatPromptSubmit
+                  :status="activeStatus"
+                  :disabled="uploading || (activeStatus === 'ready' && !input.trim())"
+                  color="primary"
+                  size="sm"
+                  @stop="stopStream"
+                />
               </template>
             </UChatPrompt>
           </UContainer>
@@ -468,8 +704,25 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
       </template>
     </UDashboardPanel>
 
-    <UContainer v-else class="flex-1 flex flex-col gap-4 sm:gap-6 h-full justify-center">
-      <UError :error="{ statusMessage: 'Chat not found or Unauthorized', statusCode: 404 }" class="min-h-full" />
+    <UContainer
+      v-else
+      class="flex-1 flex flex-col gap-4 sm:gap-6 h-full justify-center items-center text-center py-20"
+    >
+      <UIcon
+        name="i-lucide-message-square-off"
+        class="size-12 text-muted"
+      />
+      <h2 class="text-xl font-semibold text-highlighted">
+        Support conversation not found
+      </h2>
+      <p class="text-sm text-muted max-w-md">
+        This conversation may have been removed or belongs to another session.
+      </p>
+      <UButton
+        label="Start a new support conversation"
+        to="/chat"
+        color="primary"
+      />
     </UContainer>
   </ClientOnly>
 </template>

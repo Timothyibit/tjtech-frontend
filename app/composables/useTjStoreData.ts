@@ -335,11 +335,6 @@ Our specialized PropTech modules automate scheduled lease billing, track facilit
   'cryptocurrencies': defaultTjArticles[1]
 }
 
-const PRODUCTS_STORAGE_KEY = 'tjtech_store_products_v2'
-const ARTICLES_STORAGE_KEY = 'tjtech_store_articles_v2'
-const FAQS_STORAGE_KEY = 'tjtech_store_faqs_v2'
-const ORDERS_STORAGE_KEY = 'tjtech_store_orders_v1'
-
 export const normalizeProduct = (p: any) => {
   const slug = p.slug || slugifyText(p.name) || `product-${p.id}`
   const images = Array.isArray(p.images)
@@ -432,84 +427,6 @@ export const useTjStoreData = () => {
   const products = useState<any[]>('tj_store_products', () => defaultTjProducts.map(normalizeProduct))
   const articles = useState<any[]>('tj_store_articles', () => defaultTjArticles.map(normalizeArticle))
   const faqs = useState<any[]>('tj_store_faqs', () => [...defaultTjFaqs])
-  const localOrders = useState<any[]>('tj_store_orders', () => [])
-  const hydrated = useState<boolean>('tj_store_hydrated', () => false)
-  const isSeedingProducts = useState<boolean>('tj_seeding_products', () => false)
-
-  if (import.meta.client && !hydrated.value) {
-    hydrated.value = true
-    try {
-      const savedProducts = localStorage.getItem(PRODUCTS_STORAGE_KEY)
-      if (savedProducts) {
-        const parsed = JSON.parse(savedProducts)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          products.value = parsed.map(normalizeProduct)
-        }
-      }
-    } catch {}
-
-    try {
-      const savedArticles = localStorage.getItem(ARTICLES_STORAGE_KEY)
-      if (savedArticles) {
-        const parsed = JSON.parse(savedArticles)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          articles.value = parsed.map(normalizeArticle)
-        }
-      }
-    } catch {}
-
-    try {
-      const savedFaqs = localStorage.getItem(FAQS_STORAGE_KEY)
-      if (savedFaqs) {
-        const parsed = JSON.parse(savedFaqs)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          faqs.value = parsed
-        }
-      }
-    } catch {}
-
-    try {
-      const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY)
-      if (savedOrders) {
-        const parsed = JSON.parse(savedOrders)
-        if (Array.isArray(parsed)) {
-          localOrders.value = parsed
-        }
-      }
-    } catch {}
-  }
-
-  const persistProducts = () => {
-    if (import.meta.client) {
-      try {
-        localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products.value))
-      } catch {}
-    }
-  }
-
-  const persistArticles = () => {
-    if (import.meta.client) {
-      try {
-        localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(articles.value))
-      } catch {}
-    }
-  }
-
-  const persistFaqs = () => {
-    if (import.meta.client) {
-      try {
-        localStorage.setItem(FAQS_STORAGE_KEY, JSON.stringify(faqs.value))
-      } catch {}
-    }
-  }
-
-  const persistOrders = () => {
-    if (import.meta.client) {
-      try {
-        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(localOrders.value))
-      } catch {}
-    }
-  }
 
   const syncCartIdsWithProducts = (productList: any[]) => {
     if (!import.meta.client) return
@@ -529,14 +446,15 @@ export const useTjStoreData = () => {
           }
         }
       }
-    } catch {}
+    } catch {
+      // Ignore cart ID sync failure
+    }
   }
 
   const syncProductsFromApi = (remoteVal: any) => {
     const remoteList = Array.isArray(remoteVal) ? remoteVal : (remoteVal?.data || [])
     if (Array.isArray(remoteList) && remoteList.length > 0) {
       const normalizedRemote = remoteList.map((r: any) => {
-        // Preserve rich reviews/gallery from defaultTjProducts if backend item has none yet
         const defaultMatch = defaultTjProducts.find(
           d => d.name.toLowerCase() === (r.name || '').toLowerCase() || d.slug === r.slug
         )
@@ -547,104 +465,22 @@ export const useTjStoreData = () => {
           reviews: (Array.isArray(r.reviews) && r.reviews.length > 0) ? r.reviews : (defaultMatch?.reviews || [])
         })
       })
-      const remoteNames = new Set(normalizedRemote.map((r: any) => (r.name || '').toLowerCase().trim()))
-      const remoteIds = new Set(normalizedRemote.map((r: any) => String(r.id)))
-      const localCustom = products.value.filter(
-        (p: any) => !remoteIds.has(String(p.id)) && !remoteNames.has((p.name || '').toLowerCase().trim()) && p.id > 1000
-      )
-      products.value = [...localCustom, ...normalizedRemote]
-      persistProducts()
+      products.value = normalizedRemote
       syncCartIdsWithProducts(products.value)
     }
-  }
-
-  /**
-   * Ensures that products in our store (or cart) actually exist in the Laravel backend database
-   * so that POST /v1/checkout validation (`exists:products,id`) succeeds with real database IDs.
-   */
-  const ensureBackendProductsSynced = async (apiBaseUrl: string, itemsToVerify?: any[]) => {
-    if (!import.meta.client || isSeedingProducts.value) return products.value
-    isSeedingProducts.value = true
-    try {
-      let remoteRes: any = await $fetch(`${apiBaseUrl}/v1/products`).catch(() => null)
-      let remoteList: any[] = Array.isArray(remoteRes) ? remoteRes : (remoteRes?.data || [])
-
-      const candidates = itemsToVerify && itemsToVerify.length > 0 ? itemsToVerify : products.value
-      const missingItems = candidates.filter((item: any) => {
-        const existsById = remoteList.some((r: any) => Number(r.id) === Number(item.id))
-        const existsByName = remoteList.some(
-          (r: any) => (r.name || '').toLowerCase().trim() === (item.name || '').toLowerCase().trim()
-        )
-        return !existsById && !existsByName
-      })
-
-      if (missingItems.length > 0) {
-        for (const item of missingItems) {
-          const fullSource =
-            products.value.find((p: any) => p.id === item.id || p.name === item.name) ||
-            defaultTjProducts.find(d => d.name === item.name) ||
-            item
-
-          const payload = {
-            name: fullSource.name,
-            description: fullSource.description || `${fullSource.name} - Enterprise solution by T-J Technologies Limited.`,
-            type: ['digital', 'hr_training', 'hardware'].includes(fullSource.type) ? fullSource.type : 'digital',
-            price: Number(fullSource.price || 0),
-            currency: ['NGN', 'USD'].includes(fullSource.currency) ? fullSource.currency : 'NGN',
-            image_path: fullSource.image_path || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1200',
-            r2_file_path: fullSource.r2_file_path || (fullSource.type === 'hardware' ? '' : 'products/assets/tj-digital-asset.zip'),
-            is_active: true,
-            gallery_images: Array.isArray(fullSource.images)
-              ? fullSource.images.map((img: any) => img.image_path || img).filter(Boolean)
-              : []
-          }
-
-          await $fetch(`${apiBaseUrl}/v1/admin/products`, {
-            method: 'POST',
-            body: payload
-          }).catch(() => null)
-        }
-
-        // Re-fetch authoritative product list from backend after seeding
-        remoteRes = await $fetch(`${apiBaseUrl}/v1/products`).catch(() => null)
-        remoteList = Array.isArray(remoteRes) ? remoteRes : (remoteRes?.data || [])
-      }
-
-      if (Array.isArray(remoteList) && remoteList.length > 0) {
-        syncProductsFromApi(remoteList)
-      }
-    } catch {
-      // Ignore network errors and retain local store
-    } finally {
-      isSeedingProducts.value = false
-    }
-    return products.value
   }
 
   const syncArticlesFromApi = (remoteVal: any) => {
     const remoteList = Array.isArray(remoteVal) ? remoteVal : (remoteVal?.data || [])
     if (Array.isArray(remoteList) && remoteList.length > 0) {
-      const normalizedRemote = remoteList.map(normalizeArticle)
-      const remoteIds = new Set(normalizedRemote.map((r: any) => String(r.id)))
-      const remoteTitles = new Set(normalizedRemote.map((r: any) => (r.title || '').toLowerCase().trim()))
-      const localCustom = articles.value.filter(
-        (a: any) => !remoteIds.has(String(a.id)) && !remoteTitles.has((a.title || '').toLowerCase().trim()) && a.id > 1000
-      )
-      articles.value = [...localCustom, ...normalizedRemote]
-      persistArticles()
+      articles.value = remoteList.map(normalizeArticle)
     }
   }
 
   const syncFaqsFromApi = (remoteVal: any) => {
     const remoteList = Array.isArray(remoteVal) ? remoteVal : (remoteVal?.data || [])
     if (Array.isArray(remoteList) && remoteList.length > 0) {
-      const remoteIds = new Set(remoteList.map((r: any) => String(r.id)))
-      const remoteQuestions = new Set(remoteList.map((r: any) => (r.question || '').toLowerCase().trim()))
-      const localCustom = faqs.value.filter(
-        (f: any) => !remoteIds.has(String(f.id)) && !remoteQuestions.has((f.question || '').toLowerCase().trim()) && f.id > 1000
-      )
-      faqs.value = [...localCustom, ...remoteList]
-      persistFaqs()
+      faqs.value = remoteList
     }
   }
 
@@ -666,14 +502,12 @@ export const useTjStoreData = () => {
     } else {
       products.value.unshift(normalized)
     }
-    persistProducts()
     syncCartIdsWithProducts(products.value)
     return normalized
   }
 
   const removeProduct = (id: number) => {
     products.value = products.value.filter((p: any) => p.id !== id)
-    persistProducts()
   }
 
   const upsertArticle = (item: any, existingId?: number | null) => {
@@ -692,13 +526,11 @@ export const useTjStoreData = () => {
     } else {
       articles.value.unshift(normalized)
     }
-    persistArticles()
     return normalized
   }
 
   const removeArticle = (id: number) => {
     articles.value = articles.value.filter((a: any) => a.id !== id)
-    persistArticles()
   }
 
   const upsertFaq = (item: any, existingId?: number | null) => {
@@ -717,19 +549,11 @@ export const useTjStoreData = () => {
     } else {
       faqs.value.unshift(faqItem)
     }
-    persistFaqs()
     return faqItem
   }
 
   const removeFaq = (id: number) => {
     faqs.value = faqs.value.filter((f: any) => f.id !== id)
-    persistFaqs()
-  }
-
-  const addLocalOrder = (order: any) => {
-    localOrders.value.unshift(order)
-    persistOrders()
-    return order
   }
 
   const getProductBySlugOrId = (slugOrId: string | number) => {
@@ -775,12 +599,10 @@ export const useTjStoreData = () => {
     products,
     articles,
     faqs,
-    localOrders,
     activeProducts,
     publishedArticles,
     activeFaqs,
     syncProductsFromApi,
-    ensureBackendProductsSynced,
     syncArticlesFromApi,
     syncFaqsFromApi,
     upsertProduct,
@@ -789,9 +611,7 @@ export const useTjStoreData = () => {
     removeArticle,
     upsertFaq,
     removeFaq,
-    addLocalOrder,
     getProductBySlugOrId,
-    getArticleBySlugOrId,
-    persistProducts
+    getArticleBySlugOrId
   }
 }

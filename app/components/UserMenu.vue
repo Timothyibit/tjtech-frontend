@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { computed } from 'vue'
+import { resolveAvatarUrl } from '../utils/resolveAvatarUrl'
 
 defineProps<{
   collapsed?: boolean
 }>()
 
+const config = useRuntimeConfig()
 const colorMode = useColorMode()
 const { user, isAdmin, authStatus, clearSession } = useUserSession()
 
@@ -14,17 +16,23 @@ const userName = computed(() => {
   return user.value.name || user.value.username || user.value.email?.split('@')[0] || 'User'
 })
 
-const userAvatarUrl = computed(() => user.value?.avatar || null)
+const rawAvatarUrl = computed(() => user.value?.avatar || null)
+
+const resolvedDropdownAvatarUrl = computed(() => {
+  return resolveAvatarUrl(rawAvatarUrl.value, config.public.apiBaseUrl) || undefined
+})
 
 const items = computed<DropdownMenuItem[][]>(() => [
-  ...(userName.value ? [[{
-    type: 'label' as const,
-    label: userName.value,
-    avatar: {
-      src: userAvatarUrl.value || undefined,
-      alt: userName.value
-    }
-  }]] : []),
+  ...(userName.value
+    ? [[{
+        type: 'label' as const,
+        label: userName.value,
+        avatar: {
+          src: resolvedDropdownAvatarUrl.value,
+          alt: userName.value
+        }
+      }]]
+    : []),
 
   [
     {
@@ -44,12 +52,14 @@ const items = computed<DropdownMenuItem[][]>(() => [
     }
   ],
 
-  ...(isAdmin.value ? [[{
-    label: 'Admin Control Panel',
-    icon: 'i-lucide-shield-alert',
-    to: '/admin',
-    color: 'primary' as const
-  }]] : []),
+  ...(isAdmin.value
+    ? [[{
+        label: 'Admin Control Panel',
+        icon: 'i-lucide-shield-alert',
+        to: '/admin',
+        color: 'primary' as const
+      }]]
+    : []),
 
   [{
     label: 'Appearance',
@@ -100,9 +110,15 @@ const items = computed<DropdownMenuItem[][]>(() => [
 </script>
 
 <template>
-  <div v-if="!user && authStatus === 'verifying'" class="flex items-center gap-2 p-1.5 shrink-0">
+  <div
+    v-if="!user && authStatus === 'verifying'"
+    class="flex items-center gap-2 p-1.5 shrink-0"
+  >
     <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse shrink-0" />
-    <div v-if="!collapsed" class="hidden lg:block h-4 w-20 bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
+    <div
+      v-if="!collapsed"
+      class="hidden lg:block h-4 w-20 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
+    />
   </div>
 
   <UDropdownMenu
@@ -119,12 +135,15 @@ const items = computed<DropdownMenuItem[][]>(() => [
       class="data-[state=open]:bg-elevated w-auto lg:w-full px-1.5 lg:px-2.5 shrink-0 flex items-center gap-2 cursor-pointer"
     >
       <UserAvatar
-        :src="userAvatarUrl"
+        :src="rawAvatarUrl"
         :name="userName"
         size="sm"
       />
 
-      <span v-if="!collapsed" class="hidden lg:block truncate max-w-[100px] text-left text-sm font-medium">
+      <span
+        v-if="!collapsed"
+        class="hidden lg:block truncate max-w-[100px] text-left text-sm font-medium"
+      >
         {{ userName }}
       </span>
 

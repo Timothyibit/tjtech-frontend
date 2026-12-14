@@ -69,12 +69,21 @@ onUnmounted(() => {
       v-if="status === 'uploading'"
       class="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg"
     >
-      <UIcon name="i-lucide-loader-2" class="size-6 animate-spin text-white" />
+      <UIcon
+        name="i-lucide-loader-2"
+        class="size-6 animate-spin text-white"
+      />
     </div>
 
-    <UTooltip v-if="status === 'error'" :text="error">
+    <UTooltip
+      v-if="status === 'error'"
+      :text="error"
+    >
       <div class="absolute inset-0 flex items-center justify-center bg-error/50 rounded-lg">
-        <UIcon name="i-lucide-alert-circle" class="size-6 text-white" />
+        <UIcon
+          name="i-lucide-alert-circle"
+          class="size-6 text-white"
+        />
       </div>
     </UTooltip>
 
@@ -90,7 +99,10 @@ onUnmounted(() => {
 
     <Teleport to="body">
       <AnimatePresence>
-        <div v-if="open" class="fixed inset-0 z-50">
+        <div
+          v-if="open"
+          class="fixed inset-0 z-50"
+        >
           <Motion
             :initial="{ opacity: 0 }"
             :animate="{ opacity: 1 }"

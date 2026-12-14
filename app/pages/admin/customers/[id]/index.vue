@@ -37,6 +37,8 @@ const updateUserStatus = async (newStatus: string) => {
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${customerId}/status`, {
       method: 'PUT',
+      headers: authHeaders(),
+      credentials: 'include',
       body: { status: newStatus }
     });
     toast.add({ title: 'Success', description: `Account is now ${newStatus}.`, color: 'success' });
@@ -50,6 +52,8 @@ const updateUserRole = async (newRole: string) => {
   try {
     await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers/${customerId}/role`, {
       method: 'PUT',
+      headers: authHeaders(),
+      credentials: 'include',
       body: { role: newRole }
     })
     toast.add({ title: 'Role Updated', description: `User promoted to ${newRole.toUpperCase()}.`, color: 'success' })

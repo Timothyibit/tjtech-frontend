@@ -56,7 +56,19 @@ const openOAuthPopup = (provider: 'google' | 'github') => {
   )
 
   if (!popup) {
-    window.open(url, '_blank')
+    const newTab = window.open(url, '_blank')
+    if (!newTab) {
+      toast.add({
+        title: 'Popup Blocked',
+        description: 'Please allow popups or open the sign-up window directly.',
+        color: 'warning',
+        actions: [{
+          label: `Continue with ${provider === 'google' ? 'Google' : 'GitHub'}`,
+          to: url,
+          target: '_blank'
+        }]
+      })
+    }
   }
 }
 
@@ -108,16 +120,18 @@ onUnmounted(() => {
 const providers = [{
   label: 'Google',
   icon: 'i-simple-icons-google',
+  type: 'button' as const,
   onClick: () => openOAuthPopup('google')
 }, {
   label: 'GitHub',
   icon: 'i-simple-icons-github',
+  type: 'button' as const,
   onClick: () => openOAuthPopup('github')
 }]
 
 const schema = z.object({
   name: z.string().min(1, 'Name is required'),
-  email: z.email('Invalid email'),
+  email: z.string().trim().min(1, 'Email is required').email('Invalid email'),
   password: z.string().min(8, 'Must be at least 8 characters'),
   password_confirmation: z.string()
 }).refine(data => data.password === data.password_confirmation, {

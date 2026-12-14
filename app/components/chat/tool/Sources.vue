@@ -5,7 +5,10 @@ defineProps<{
 </script>
 
 <template>
-  <div v-if="sources.length" class="p-1 border border-default rounded-md max-h-40 overflow-y-auto">
+  <div
+    v-if="sources.length"
+    class="p-1 border border-default rounded-md max-h-40 overflow-y-auto"
+  >
     <a
       v-for="source in sources"
       :key="source.url"
@@ -22,7 +25,10 @@ defineProps<{
         @error="($event.target as HTMLImageElement).style.display = 'none'"
       >
       <span class="truncate">{{ source.title || getDomain(source.url) }}</span>
-      <span v-if="source.title" class="text-xs text-dimmed ms-auto shrink-0">{{ getDomain(source.url) }}</span>
+      <span
+        v-if="source.title"
+        class="text-xs text-dimmed ms-auto shrink-0"
+      >{{ getDomain(source.url) }}</span>
     </a>
   </div>
 </template>

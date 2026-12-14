@@ -14,10 +14,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const isProtected = isProtectedAdmin || isProtectedDashboard || isProtectedCheckout || isVerifyEmail
   const isAuthPage = to.path === '/login' || to.path === '/signup'
 
-  const { loggedIn, isAdmin, authStatus, fetchUser, getStoredToken } = useUserSession()
+  const { loggedIn, hasPendingTwoFactor, isAdmin, authStatus, fetchUser, getStoredToken } = useUserSession()
   const activeToken = getStoredToken()
 
-  // 1. On /login or /signup, only auto-redirect if backend verifies an active session
+  // 1. On /login or /signup, only auto-redirect if backend verifies an active session and 2FA is satisfied
   if (isAuthPage) {
     if (loggedIn.value) {
       return navigateTo(isAdmin.value ? '/admin' : '/dashboard')
@@ -26,6 +26,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
       await fetchUser()
       if (loggedIn.value) {
         return navigateTo(isAdmin.value ? '/admin' : '/dashboard')
+      }
+      if (hasPendingTwoFactor.value && to.path === '/signup') {
+        return navigateTo('/login')
       }
     }
     return
@@ -45,6 +48,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (authStatus.value === 'backend_unavailable') {
     return navigateTo(`/login?error=backend_unavailable&redirect=${encodeURIComponent(to.fullPath)}`)
+  }
+
+  if (hasPendingTwoFactor.value) {
+    return navigateTo(`/login?redirect=${encodeURIComponent(to.fullPath)}`)
   }
 
   if (!loggedIn.value) {

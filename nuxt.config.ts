@@ -62,6 +62,15 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: [
+        'zod',
+        'scule',
+        'marked',
+        'ai',
+        '@ai-sdk/vue',
+        '@internationalized/date',
+        '@tanstack/vue-table',
+        '@unovis/ts',
+        '@unovis/vue',
         '@comark/vue',
         'striptags',
         'date-fns',

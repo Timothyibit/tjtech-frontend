@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const open = ref(false)
-const { loggedIn, isAdmin, authStatus, fetchUser, getStoredToken } = useUserSession()
+const { loggedIn, hasPendingTwoFactor, isAdmin, authStatus, fetchUser, getStoredToken } = useUserSession()
 
 onMounted(async () => {
   if (!getStoredToken()) {
@@ -20,6 +20,11 @@ onMounted(async () => {
     return
   }
 
+  if (hasPendingTwoFactor.value) {
+    await navigateTo(`/login?redirect=${encodeURIComponent(route.fullPath)}`)
+    return
+  }
+
   if (!loggedIn.value) {
     await navigateTo(`/login?error=session_expired&redirect=${encodeURIComponent(route.fullPath)}`)
   }
@@ -28,14 +33,16 @@ onMounted(async () => {
 // Convert links to a computed array so it reacts dynamically to verified user state
 const links = computed<NavigationMenuItem[][]>(() => [
   [
-    ...(isAdmin.value ? [{
-      label: 'Admin Control Panel',
-      icon: 'i-lucide-shield-alert',
-      to: '/admin',
-      badge: 'Admin',
-      class: 'text-primary font-semibold',
-      onSelect: () => { open.value = false }
-    }] : []),
+    ...(isAdmin.value
+      ? [{
+          label: 'Admin Control Panel',
+          icon: 'i-lucide-shield-alert',
+          to: '/admin',
+          badge: 'Admin',
+          class: 'text-primary font-semibold',
+          onSelect: () => { open.value = false }
+        }]
+      : []),
     {
       label: 'Home Storefront',
       icon: 'i-lucide-house',
@@ -79,12 +86,20 @@ const links = computed<NavigationMenuItem[][]>(() => [
     {
       label: 'Browse Products',
       icon: 'i-lucide-shopping-bag',
-      to: '/products'
+      to: '/products',
+      onSelect: async () => {
+        open.value = false
+        await navigateTo('/products')
+      }
     },
     {
       label: 'Help & Support',
-      icon: 'i-lucide-life-buoy',
-      to: 'mailto:support@tjtech.com'
+      icon: 'i-lucide-headphones',
+      to: '/chat',
+      onSelect: async () => {
+        open.value = false
+        await navigateTo('/chat')
+      }
     }
   ]
 ])
@@ -92,7 +107,10 @@ const links = computed<NavigationMenuItem[][]>(() => [
 
 <template>
   <ClientOnly>
-    <UDashboardGroup v-if="loggedIn" unit="rem">
+    <UDashboardGroup
+      v-if="loggedIn"
+      unit="rem"
+    >
       <UDashboardSidebar
         id="customer-sidebar"
         v-model:open="open"
@@ -111,8 +129,11 @@ const links = computed<NavigationMenuItem[][]>(() => [
               src="/assets/aistudio/T-J_Technologies_Logo__Silver_-removebg-preview_3d9d91d1.png"
               alt="T-J Tech Logo"
               class="h-7 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
-            />
-            <div v-if="!collapsed" class="flex flex-col justify-center leading-tight">
+            >
+            <div
+              v-if="!collapsed"
+              class="flex flex-col justify-center leading-tight"
+            >
               <span class="font-bold text-sm tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">
                 T-J Tech
               </span>
@@ -148,15 +169,28 @@ const links = computed<NavigationMenuItem[][]>(() => [
       <slot />
     </UDashboardGroup>
 
-    <div v-else class="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-950 gap-3 px-4">
-      <UIcon name="i-lucide-loader-circle" class="size-8 text-primary animate-spin" />
-      <p class="text-sm text-muted">Verifying your session...</p>
+    <div
+      v-else
+      class="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-950 gap-3 px-4"
+    >
+      <UIcon
+        name="i-lucide-loader-circle"
+        class="size-8 text-primary animate-spin"
+      />
+      <p class="text-sm text-muted">
+        Verifying your session...
+      </p>
     </div>
 
     <template #fallback>
       <div class="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-950 gap-3 px-4">
-        <UIcon name="i-lucide-loader-circle" class="size-8 text-primary animate-spin" />
-        <p class="text-sm text-muted">Verifying your session...</p>
+        <UIcon
+          name="i-lucide-loader-circle"
+          class="size-8 text-primary animate-spin"
+        />
+        <p class="text-sm text-muted">
+          Verifying your session...
+        </p>
       </div>
     </template>
   </ClientOnly>

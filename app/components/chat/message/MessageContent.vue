@@ -15,18 +15,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <template v-for="(part, index) in getMergedParts(message.parts)" :key="`${message.id}-${part.type}-${index}`">
-    <UChatReasoning
-      v-if="isReasoningUIPart(part)"
-      :text="part.text"
-      :streaming="isPartStreaming(part)"
-      chevron="leading"
-    >
-      <ChatComark
-        :markdown="part.text"
-        :streaming="isPartStreaming(part)"
-      />
-    </UChatReasoning>
+  <template
+    v-for="(part, index) in getMergedParts(message.parts)"
+    :key="`${message.id}-${part.type}-${index}`"
+  >
+    <template v-if="isReasoningUIPart(part)" />
 
     <template v-else-if="isToolUIPart(part)">
       <ChatToolChart
@@ -62,7 +55,10 @@ const emit = defineEmits<{
           @save="(msg, text) => emit('save', msg, text)"
           @cancel="emit('cancelEdit')"
         />
-        <p v-else class="whitespace-pre-wrap">
+        <p
+          v-else
+          class="whitespace-pre-wrap"
+        >
           {{ part.text }}
         </p>
       </template>

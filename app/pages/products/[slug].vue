@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
+import { resolveAvatarUrl } from '../../utils/resolveAvatarUrl'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -44,9 +45,8 @@ const formatPrice = (price: number | string, currencyCode?: string) => {
 }
 
 const getImageUrl = (path: string | null) => {
-  if (!path) return 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
-  if (path.startsWith('http') || path.startsWith('/')) return path
-  return `${config.public.apiBaseUrl}/storage/${path}`
+  return resolveAvatarUrl(path, config.public.apiBaseUrl)
+    || 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
 }
 
 const thumbnails = computed(() => {
@@ -159,7 +159,7 @@ const copyShareLink = async (reviewId: number) => {
     const url = `${window.location.origin}${route.path}#review-${reviewId}`
     await navigator.clipboard.writeText(url)
     toast.add({ title: 'Link Copied', description: 'Review link copied to clipboard.', color: 'info' })
-  } catch (err) {
+  } catch {
     toast.add({ title: 'Copy Failed', description: 'Could not copy link.', color: 'error' })
   }
 }
@@ -261,7 +261,8 @@ const changePage = (page: number) => {
 </script>
 
 <template>
-  <GlobalLoader v-if="pending && !product" />
+  <div>
+    <GlobalLoader v-if="pending && !product" />
 
   <div v-else-if="error || !product" class="min-h-screen flex items-center justify-center text-center">
     <div>
@@ -517,7 +518,7 @@ const changePage = (page: number) => {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <NuxtLink v-for="related in product.related_products" :key="related.id" :to="`/products/${related.slug}`" class="group block overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-all">
             <div class="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
-              <img :src="related.image_path || 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              <img :src="getImageUrl(related.image_path)" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
             </div>
             <div class="p-4 border-t border-gray-100 dark:border-gray-800">
               <p class="font-semibold text-gray-900 dark:text-white">{{ formatPrice(related.price, related.currency) }}</p>
@@ -532,11 +533,12 @@ const changePage = (page: number) => {
 
   <CartSlideover/>
 
-  <ModalConfirm 
+  <ModalConfirm
     v-model="isConfirmModalOpen"
     title="Delete Review"
     description="Are you sure you want to delete your review? This action cannot be undone."
     color="error"
     @close="handleModalClose"
   />
+  </div>
 </template>
