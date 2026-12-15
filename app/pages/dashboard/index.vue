@@ -52,6 +52,7 @@ const formatPrice = (price: number) => {
             variant="ghost"
             size="sm"
           />
+          <UserNotificationsSlideover />
           <UserMenu collapsed />
         </template>
       </UDashboardNavbar>
@@ -112,12 +113,15 @@ const formatPrice = (price: number) => {
 
         <div class="mt-8">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
             <UButton block size="lg" color="neutral" variant="outline" icon="i-lucide-download" to="/dashboard/orders" class="justify-start">
               Access My Downloads
             </UButton>
             <UButton block size="lg" color="neutral" variant="outline" icon="i-lucide-settings" to="/dashboard/settings" class="justify-start">
               Update Profile Settings
+            </UButton>
+            <UButton block size="lg" color="neutral" variant="outline" icon="i-lucide-shield-check" to="/dashboard/settings/security" class="justify-start">
+              Setup 2FA & Security
             </UButton>
           </div>
         </div>

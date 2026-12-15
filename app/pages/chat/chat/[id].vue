@@ -110,6 +110,7 @@ async function triggerStream() {
   activeStatus.value = 'streaming'
   promptError.value = undefined
   let replyBoxCreated = false
+  let streamedAssistantText = ''
   abortController.value = new AbortController()
 
   try {
@@ -143,6 +144,56 @@ async function triggerStream() {
       throw new Error('No response stream received from support service.')
     }
 
+    const appendStreamDelta = (delta: string) => {
+      if (!delta) return
+      streamedAssistantText += delta
+      if (!replyBoxCreated) {
+        activeMessages.value = [
+          ...activeMessages.value,
+          {
+            id: `tmp-assistant-${Date.now()}`,
+            role: 'assistant',
+            senderType: 'support_assistant',
+            senderName: 'T-J Tech Support',
+            content: delta,
+            parts: [{ type: 'text', text: delta }]
+          }
+        ]
+        replyBoxCreated = true
+        return
+      }
+
+      const lastIndex = activeMessages.value.length - 1
+      const targetMsg = activeMessages.value[lastIndex]
+      if (targetMsg) {
+        const nextContent = (targetMsg.content || '') + delta
+        activeMessages.value.splice(lastIndex, 1, {
+          ...targetMsg,
+          content: nextContent,
+          parts: [{ type: 'text', text: nextContent }]
+        })
+      }
+    }
+
+    const parseStreamLines = (lines: string[]) => {
+      let delta = ''
+      for (const rawLine of lines) {
+        const line = rawLine.trim()
+        if (!line) continue
+        if (line.startsWith('0:')) {
+          try {
+            const parsed = JSON.parse(line.substring(2))
+            if (typeof parsed === 'string') {
+              delta += parsed
+            }
+          } catch { /* ignore malformed partial chunk */ }
+        }
+      }
+      if (delta) {
+        appendStreamDelta(delta)
+      }
+    }
+
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
     let buffer = ''
@@ -154,40 +205,14 @@ async function triggerStream() {
       }
       const lines = buffer.split('\n')
       buffer = done ? '' : (lines.pop() || '')
-
-      let newText = ''
-      for (const line of lines) {
-        if (line.startsWith('0:')) {
-          try {
-            newText += JSON.parse(line.substring(2))
-          } catch { /* ignore */ }
+      parseStreamLines(lines)
+      if (done) {
+        if (buffer.trim()) {
+          parseStreamLines([buffer])
+          buffer = ''
         }
+        break
       }
-
-      if (newText) {
-        if (!replyBoxCreated) {
-          activeMessages.value.push({
-            id: `tmp-${Date.now() + 1}`,
-            role: 'assistant',
-            senderType: 'support_assistant',
-            senderName: 'T-J Tech Support',
-            content: '',
-            parts: [{ type: 'text', text: '' }]
-          })
-          replyBoxCreated = true
-        }
-
-        const lastIndex = activeMessages.value.length - 1
-        const targetMsg = activeMessages.value[lastIndex]
-        if (targetMsg) {
-          targetMsg.content = (targetMsg.content || '') + newText
-          if (targetMsg.parts && targetMsg.parts.length > 0 && targetMsg.parts[0]?.type === 'text') {
-            (targetMsg.parts[0] as { text: string }).text += newText
-          }
-          activeMessages.value = [...activeMessages.value]
-        }
-      }
-      if (done) break
     }
   } catch (error: unknown) {
     if ((error as { name?: string })?.name !== 'AbortError') {
@@ -209,8 +234,11 @@ async function triggerStream() {
         headers: getSupportHeaders(),
         credentials: 'include'
       })
-      if (freshConv?.messages) {
-        activeMessages.value = [...freshConv.messages]
+      if (freshConv?.messages && Array.isArray(freshConv.messages)) {
+        const lastRemote = freshConv.messages[freshConv.messages.length - 1]
+        if (freshConv.messages.length >= activeMessages.value.length || !streamedAssistantText || lastRemote?.role === 'assistant') {
+          activeMessages.value = [...freshConv.messages]
+        }
         if (freshConv.title) title.value = freshConv.title
         if (freshConv.status) status.value = freshConv.status
         if (freshConv.channel) channel.value = freshConv.channel
@@ -276,7 +304,7 @@ watch(() => user.value?.id, () => {
 })
 
 watch(data, async (newData) => {
-  if (newData?.messages) {
+  if (newData?.messages && activeStatus.value !== 'streaming') {
     activeMessages.value = [...newData.messages]
 
     if (

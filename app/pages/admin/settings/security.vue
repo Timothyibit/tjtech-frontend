@@ -121,6 +121,8 @@ async function onToggle2FA(val: boolean) {
 
 <template>
   <div class="flex flex-col gap-6">
+    <TwoFactorSetupCard />
+
     <UPageCard
       title="Change Password"
       description="Update your T-J Tech administrative password regularly to maintain platform security."
@@ -164,8 +166,8 @@ async function onToggle2FA(val: boolean) {
     </UPageCard>
 
     <UPageCard
-      title="Two-Factor Authentication (2FA)"
-      description="Add an extra layer of security to your admin account by requiring verification codes on sign-in."
+      title="Organization 2FA Policy"
+      description="Require all users with Administrator and Owner privileges to configure two-factor authentication."
       variant="subtle"
     >
       <div class="flex items-center justify-between py-2">

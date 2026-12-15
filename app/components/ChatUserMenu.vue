@@ -49,6 +49,11 @@ const items = computed<DropdownMenuItem[][]>(() => {
         label: 'Edit Profile & Avatar',
         icon: 'i-lucide-user-pen',
         to: '/dashboard/settings'
+      },
+      {
+        label: 'Security & 2FA',
+        icon: 'i-lucide-shield-check',
+        to: '/dashboard/settings/security'
       }
     ],
     // Inject admin link if authenticated account has Spatie admin role

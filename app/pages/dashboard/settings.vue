@@ -31,6 +31,7 @@ const links = [
     <template #header>
       <UDashboardNavbar title="Settings">
         <template #right>
+          <UserNotificationsSlideover />
           <UserMenu collapsed />
         </template>
       </UDashboardNavbar>
