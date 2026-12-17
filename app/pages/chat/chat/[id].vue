@@ -110,7 +110,6 @@ async function triggerStream() {
   activeStatus.value = 'streaming'
   promptError.value = undefined
   let replyBoxCreated = false
-  let streamedAssistantText = ''
   abortController.value = new AbortController()
 
   try {
@@ -146,7 +145,6 @@ async function triggerStream() {
 
     const appendStreamDelta = (delta: string) => {
       if (!delta) return
-      streamedAssistantText += delta
       if (!replyBoxCreated) {
         activeMessages.value = [
           ...activeMessages.value,
@@ -235,16 +233,40 @@ async function triggerStream() {
         credentials: 'include'
       })
       if (freshConv?.messages && Array.isArray(freshConv.messages)) {
-        const lastRemote = freshConv.messages[freshConv.messages.length - 1]
-        if (freshConv.messages.length >= activeMessages.value.length || !streamedAssistantText || lastRemote?.role === 'assistant') {
-          activeMessages.value = [...freshConv.messages]
-        }
+        mergeRemoteMessages(freshConv.messages)
         if (freshConv.title) title.value = freshConv.title
         if (freshConv.status) status.value = freshConv.status
         if (freshConv.channel) channel.value = freshConv.channel
       }
       await refreshNuxtData('user-chats-sidebar')
     } catch { /* ignore */ }
+  }
+}
+
+function mergeRemoteMessages(remoteMessages: SupportThreadMessage[]) {
+  if (!Array.isArray(remoteMessages)) return
+
+  const current = activeMessages.value
+  if (current.length === 0) {
+    activeMessages.value = [...remoteMessages]
+    return
+  }
+
+  const lastLocal = current[current.length - 1]
+  const lastRemote = remoteMessages[remoteMessages.length - 1]
+
+  // Never let a stale/shorter remote poll wipe a locally streamed assistant reply
+  if (
+    remoteMessages.length < current.length
+    && lastLocal?.role === 'assistant'
+    && lastRemote?.role !== 'assistant'
+  ) {
+    return
+  }
+
+  // If remote has strictly more messages or ends with an assistant reply covering our state, sync it cleanly
+  if (remoteMessages.length >= current.length || lastRemote?.role === 'assistant') {
+    activeMessages.value = [...remoteMessages]
   }
 }
 
@@ -305,7 +327,7 @@ watch(() => user.value?.id, () => {
 
 watch(data, async (newData) => {
   if (newData?.messages && activeStatus.value !== 'streaming') {
-    activeMessages.value = [...newData.messages]
+    mergeRemoteMessages(newData.messages)
 
     if (
       !hasTriggeredInitial.value
@@ -329,8 +351,8 @@ onMounted(() => {
         headers: getSupportHeaders(),
         credentials: 'include'
       })
-      if (fresh?.messages && fresh.messages.length !== activeMessages.value.length) {
-        activeMessages.value = [...fresh.messages]
+      if (fresh?.messages && fresh.messages.length > activeMessages.value.length) {
+        mergeRemoteMessages(fresh.messages)
         status.value = fresh.status || status.value
         channel.value = fresh.channel || channel.value
       }
