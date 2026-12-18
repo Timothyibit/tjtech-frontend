@@ -49,6 +49,12 @@ const links = [
       onSelect: () => { open.value = false }
     },
     {
+      label: 'Product Reviews',
+      icon: 'i-lucide-star',
+      to: '/admin/reviews',
+      onSelect: () => { open.value = false }
+    },
+    {
       label: 'FAQs',
       icon: 'i-lucide-help-circle',
       to: '/admin/faqs',

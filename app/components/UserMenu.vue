@@ -46,6 +46,11 @@ const items = computed<DropdownMenuItem[][]>(() => [
       to: '/dashboard/orders'
     },
     {
+      label: 'Saved Favorites',
+      icon: 'i-lucide-heart',
+      to: '/wishlist'
+    },
+    {
       label: 'Edit Profile & Avatar',
       icon: 'i-lucide-user-pen',
       to: '/dashboard/settings'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Period, Range, Stat } from '~/types'
+import type { Period, Range } from '~/types'
 
 const props = defineProps<{
   period: Period
@@ -8,6 +8,7 @@ const props = defineProps<{
 }>()
 
 const config = useRuntimeConfig()
+const { getStoredToken } = useUserSession()
 
 // Formats the value into dynamic currency (defaults to NGN)
 function formatCurrency(value: number, currencyCode: string = 'NGN'): string {
@@ -18,9 +19,14 @@ function formatCurrency(value: number, currencyCode: string = 'NGN'): string {
   })
 }
 
-// Switched to useAsyncData with lazy: true so the page renders instantly!
 const { data: apiResponse, pending } = useAsyncData('dashboard-stats', async () => {
+  const token = getStoredToken()
   return await $fetch(`${config.public.apiBaseUrl}/v1/dashboard/stats`, {
+    headers: {
+      Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    credentials: 'include',
     query: {
       period: props.period,
       start: props.range.start,
@@ -34,48 +40,57 @@ const { data: apiResponse, pending } = useAsyncData('dashboard-stats', async () 
   default: () => ({})
 })
 
-const stats = computed<Stat[]>(() => {
-  const data = apiResponse.value || {}
+const stats = computed(() => {
+  const data: any = apiResponse.value || {}
 
   return [
     {
       title: 'Customers',
       icon: 'i-lucide-users',
+      to: '/admin/customers',
       value: data.customers?.value || 0,
       variation: data.customers?.variation || 0
     },
     {
       title: 'Conversions',
       icon: 'i-lucide-chart-pie',
-      // Added the % sign to reflect real conversion rates
+      to: '/admin/orders',
       value: `${data.conversions?.value || 0}%`,
       variation: data.conversions?.variation || 0
     },
     {
       title: 'Revenue',
       icon: 'i-lucide-circle-dollar-sign',
-      // Formats the real amount from the database
+      to: '/admin/orders',
       value: formatCurrency(data.revenue?.value || 0),
       variation: data.revenue?.variation || 0
     },
     {
       title: 'Orders',
       icon: 'i-lucide-shopping-cart',
+      to: '/admin/orders',
       value: data.orders?.value || 0,
       variation: data.orders?.variation || 0
+    },
+    {
+      title: `Reviews (${data.reviews?.total || 0})`,
+      icon: 'i-lucide-star',
+      to: '/admin/reviews',
+      value: `${data.reviews?.average_rating || 0} / 5`,
+      variation: null as number | null
     }
   ]
 })
 </script>
 
 <template>
-  <UPageGrid class="lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-px" :class="{ 'opacity-50 transition-opacity': pending }">
+  <UPageGrid class="sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 lg:gap-px" :class="{ 'opacity-50 transition-opacity': pending }">
     <UPageCard
       v-for="(stat, index) in stats"
       :key="index"
       :icon="stat.icon"
       :title="stat.title"
-      to="/admin/customers"
+      :to="stat.to"
       variant="subtle"
       :ui="{
         container: 'gap-y-1.5',
@@ -91,6 +106,7 @@ const stats = computed<Stat[]>(() => {
         </span>
 
         <UBadge
+          v-if="stat.variation !== null"
           :color="stat.variation >= 0 ? 'success' : 'error'"
           variant="subtle"
           class="text-xs"

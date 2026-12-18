@@ -66,6 +66,7 @@ provide('navigation', navigation)
         :links="links"
         :fuse="{ resultLimit: 42 }"
       />
+      <CartSlideover />
     </ClientOnly>
   </UApp>
 </template>

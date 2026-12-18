@@ -134,9 +134,27 @@ const downloadAsset = async (productId: number) => {
                 <p class="text-sm font-mono text-highlighted mt-1">{{ order.reference_number }}</p>
               </div>
             </div>
-            <UBadge :color="order.status === 'paid' ? 'success' : 'warning'" variant="subtle" class="uppercase">
+            <UBadge
+              :color="order.status === 'paid' || order.status === 'shipped' ? 'success' : (order.status === 'refunded' || order.status === 'failed' ? 'error' : (order.status === 'cancelled' ? 'neutral' : 'warning'))"
+              variant="subtle"
+              class="uppercase"
+            >
               {{ order.status }}
             </UBadge>
+          </div>
+
+          <div
+            v-if="order.status === 'refunded' || order.status === 'cancelled'"
+            class="px-4 sm:px-6 py-2.5 text-xs border-b border-default bg-elevated/30 text-muted"
+          >
+            <span v-if="order.status === 'refunded'">
+              Refunded {{ formatPrice(order.refund_amount || order.total_amount, order.currency) }}
+              <template v-if="order.refund_reason"> &mdash; {{ order.refund_reason }}</template>
+            </span>
+            <span v-else-if="order.status === 'cancelled'">
+              Order Cancelled
+              <template v-if="order.cancelled_reason"> &mdash; {{ order.cancelled_reason }}</template>
+            </span>
           </div>
 
           <ul class="divide-y divide-default">

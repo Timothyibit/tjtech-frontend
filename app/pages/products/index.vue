@@ -1,9 +1,22 @@
 <script setup lang="ts">
+import { computed, onMounted, watch } from 'vue'
 import { resolveAvatarUrl } from '../../utils/resolveAvatarUrl'
 
 const config = useRuntimeConfig()
-const { addToCart, removeFromCart, isInCart, toggleCart } = useCart()
+const {
+  addToCart,
+  isInCart,
+  getItemQuantity,
+  canAdjustQuantity,
+  openCart,
+  cartNotice,
+  dismissCartNotice,
+  cartTotal,
+  cartCount
+} = useCart()
 const { activeProducts, syncProductsFromApi } = useTjStoreData()
+const { isWishlisted, toggleWishlist, fetchWishlist } = useWishlist()
+const { loggedIn } = useUserSession()
 
 const { data: remoteProducts, pending } = useAsyncData('public-products', async () => {
   try {
@@ -17,6 +30,10 @@ watch(remoteProducts, (val) => {
   if (val) syncProductsFromApi(val)
 }, { immediate: true })
 
+onMounted(() => {
+  if (loggedIn.value) fetchWishlist()
+})
+
 const products = computed(() => activeProducts.value)
 
 useSeoMeta({
@@ -24,33 +41,72 @@ useSeoMeta({
   description: 'Explore our digital skills courses, HR training modules, and hardware solutions.'
 })
 
-const formatPrice = (price: number | string, currency: string) => {
+const formatPrice = (price: number | string, currency?: string) => {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: currency || 'USD'
-  }).format(Number(price))
+  }).format(Number(price || 0))
+}
+
+const handleAddOrIncrement = (product: any) => {
+  if (isInCart(product.id) && !canAdjustQuantity(product)) {
+    openCart()
+    return
+  }
+  addToCart(product, 1, { showNotice: true })
 }
 
 const handleBuyNow = (product: any) => {
   if (!isInCart(product.id)) {
-    addToCart(product)
+    addToCart(product, 1, { openDrawer: true, showNotice: false })
+  } else {
+    openCart()
   }
-  toggleCart()
 }
 
 const getImageUrl = (path: string | null) => {
-  return resolveAvatarUrl(path, config.public.apiBaseUrl)
-    || 'https://images.unsplash.com/photo-1628202926206-c63a34b1618f?auto=format&fit=crop&q=80&w=1160'
+  return resolveAvatarUrl(path, config.public.apiBaseUrl) || null
 }
 </script>
 
 <template>
-  <UContainer>
-    <UPageHeader 
-      title="Store" 
-      description="Level up your skills or upgrade your business infrastructure." 
-      class="py-[50px]" 
+  <UContainer class="pb-16">
+    <UPageHeader
+      title="Store"
+      description="Level up your skills or upgrade your business infrastructure."
+      class="py-[50px]"
     />
+
+    <!-- Live Quantity / Cart Popup Banner -->
+    <div
+      v-if="cartNotice?.open"
+      class="mb-8 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/90 dark:bg-emerald-950/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+    >
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="p-2 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">
+          <UIcon name="i-lucide-check-circle-2" class="w-5 h-5" />
+        </div>
+        <div class="text-sm">
+          <p class="font-semibold text-gray-900 dark:text-white">
+            {{ cartNotice.blockedQuantity
+              ? `${cartNotice.name} — Single license already in cart`
+              : cartNotice.isIncrement
+                ? `${cartNotice.name} quantity updated to ${cartNotice.quantity}`
+                : `${cartNotice.name} added to your cart` }}
+          </p>
+          <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 tabular-nums">
+            Item subtotal: {{ formatPrice(cartNotice.lineTotal, cartNotice.currency) }} &middot;
+            Cart total ({{ cartCount }} items): {{ formatPrice(cartTotal, cartNotice.currency) }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <UButton size="xs" color="primary" label="View Cart" @click="openCart" />
+        <UButton size="xs" color="neutral" variant="outline" to="/checkout" label="Checkout" />
+        <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-x" @click="dismissCartNotice" />
+      </div>
+    </div>
 
     <UPageBody>
       <div v-if="pending && (!products || products.length === 0)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -62,69 +118,89 @@ const getImageUrl = (path: string | null) => {
       </div>
 
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        <NuxtLink 
-          v-for="product in products" 
-          :key="product.id" 
-          :to="`/products/${product.slug || product.id}`" 
-          class="group relative block overflow-hidden rounded-lg shadow-sm hover:shadow-md transition-shadow"
+        <NuxtLink
+          v-for="product in products"
+          :key="product.id"
+          :to="`/products/${product.slug || product.id}`"
+          class="group relative flex flex-col overflow-hidden rounded-xl border border-gray-200/80 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all"
         >
-          <!-- Wishlist Button -->
-          <button class="absolute end-4 top-4 z-10 rounded-full bg-white p-1.5 text-gray-900 transition hover:text-gray-900/75" @click.prevent>
-            <span class="sr-only">Wishlist</span>
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-            </svg>
+          <!-- Wishlist Toggle Button -->
+          <button
+            type="button"
+            class="absolute end-3 top-3 z-10 rounded-full bg-white/95 dark:bg-gray-900/95 p-2 shadow-sm transition hover:scale-105"
+            :class="isWishlisted(product.id) ? 'text-rose-500' : 'text-gray-600 dark:text-gray-300 hover:text-rose-500'"
+            :aria-label="isWishlisted(product.id) ? 'Remove from favorites' : 'Save to favorites'"
+            @click.prevent.stop="toggleWishlist(product)"
+          >
+            <UIcon
+              :name="isWishlisted(product.id) ? 'i-heroicons-heart-solid' : 'i-heroicons-heart'"
+              class="w-4 h-4"
+            />
           </button>
 
-          <!-- Adjusted Image Height -->
-          <img
-            :src="getImageUrl(product.image_path)"
-            :alt="product.name"
-            class="h-48 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-56 bg-gray-100"
-          />
+          <div class="aspect-[4/3] w-full overflow-hidden bg-gray-100 dark:bg-gray-800/70">
+            <img
+              v-if="getImageUrl(product.image_path)"
+              :src="getImageUrl(product.image_path)!"
+              :alt="product.name"
+              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            >
+            <div v-else class="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-2">
+              <UIcon :name="product.type === 'hardware' ? 'i-lucide-cpu' : 'i-lucide-layers'" class="w-10 h-10" />
+              <span class="text-xs uppercase tracking-wider">{{ (product.type || 'digital').replace('_', ' ') }}</span>
+            </div>
+          </div>
 
-          <div class="relative border-t border-gray-100 bg-white dark:bg-gray-900 p-6">
-            <p class="text-gray-900 dark:text-white font-semibold">
-              {{ formatPrice(product.price, product.currency) }}
-            </p>
+          <div class="relative flex-1 flex flex-col justify-between border-t border-gray-100 dark:border-gray-800 p-6">
+            <div>
+              <div class="flex items-center justify-between text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span>{{ (product.type || 'digital').replace('_', ' ') }}</span>
+                <span v-if="product.reviews_count > 0" class="flex items-center gap-1 font-medium text-gray-700 dark:text-gray-300">
+                  <UIcon name="i-heroicons-star-solid" class="w-3.5 h-3.5 text-amber-400" />
+                  {{ product.average_rating }} ({{ product.reviews_count }})
+                </span>
+              </div>
 
-            <h3 class="mt-1.5 text-lg font-medium text-gray-900 dark:text-white line-clamp-1">
-              {{ product.name }}
-            </h3>
+              <h3 class="mt-2 text-base font-semibold text-gray-900 dark:text-white line-clamp-1">
+                {{ product.name }}
+              </h3>
 
-            <p class="mt-1.5 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
-              {{ product.description }}
-            </p>
+              <p class="mt-1.5 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
+                {{ product.description }}
+              </p>
 
-            <form @submit.prevent class="mt-4 flex gap-4">
-              
-              <!-- TOGGLEABLE CART BUTTON -->
+              <p class="mt-3 text-base font-bold tabular-nums text-gray-900 dark:text-white">
+                {{ formatPrice(product.price, product.currency) }}
+              </p>
+            </div>
+
+            <div class="mt-5 flex gap-3">
               <button
-                v-if="isInCart(product.id)"
+                v-if="isInCart(product.id) && !canAdjustQuantity(product)"
                 type="button"
-                @click.prevent="removeFromCart(product.id)"
-                class="block w-full rounded-sm bg-green-500/10 px-4 py-3 text-sm font-medium text-green-600 transition hover:bg-red-500/10 hover:text-red-600"
+                class="flex-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-4 py-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-500/20"
+                @click.prevent.stop="openCart"
               >
-                Added ✓
+                In Cart &check;
               </button>
-              
+
               <button
                 v-else
                 type="button"
-                @click.prevent="addToCart(product)"
-                class="block w-full rounded-sm bg-gray-100 dark:bg-gray-800 px-4 py-3 text-sm font-medium text-gray-900 dark:text-white transition hover:scale-105"
+                class="flex-1 rounded-lg bg-gray-100 dark:bg-gray-800 px-4 py-2.5 text-sm font-medium text-gray-900 dark:text-white transition hover:bg-gray-200 dark:hover:bg-gray-700"
+                @click.prevent.stop="handleAddOrIncrement(product)"
               >
-                Add to Cart
+                {{ isInCart(product.id) ? `Add (+1) · Qty ${getItemQuantity(product.id)}` : 'Add to Cart' }}
               </button>
 
               <button
                 type="button"
-                @click.prevent="handleBuyNow(product)"
-                class="block w-full rounded-sm bg-gray-900 dark:bg-primary-600 px-4 py-3 text-sm font-medium text-white transition hover:scale-105"
+                class="flex-1 rounded-lg bg-gray-900 dark:bg-primary-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+                @click.prevent.stop="handleBuyNow(product)"
               >
                 Buy Now
               </button>
-            </form>
+            </div>
           </div>
         </NuxtLink>
       </div>

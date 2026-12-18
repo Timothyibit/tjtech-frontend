@@ -3,7 +3,7 @@ import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 
 const config = useRuntimeConfig()
-const { cartItems, cartTotal } = useCart()
+const { cartItems, cartTotal, updateQuantity, removeFromCart, canAdjustQuantity } = useCart()
 const { products: storeProducts } = useTjStoreData()
 const router = useRouter()
 const toast = useToast()
@@ -256,12 +256,46 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
           </template>
 
           <div class="space-y-4">
-            <div v-for="item in cartItems" :key="item.id" class="flex items-center justify-between">
-              <div>
-                <span class="text-gray-900 dark:text-white font-medium">{{ item.name }}</span>
-                <div class="text-sm text-gray-500">Qty: {{ item.quantity }}</div>
+            <div v-for="item in cartItems" :key="item.id" class="flex items-start justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <span class="text-gray-900 dark:text-white font-medium block truncate">{{ item.name }}</span>
+                <div class="mt-1.5 flex items-center gap-3">
+                  <div
+                    v-if="canAdjustQuantity(item)"
+                    class="inline-flex items-center rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60"
+                  >
+                    <button
+                      type="button"
+                      class="px-2 py-0.5 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                      aria-label="Decrease quantity"
+                      @click="updateQuantity(item.id, item.quantity - 1)"
+                    >
+                      -
+                    </button>
+                    <span class="px-2 text-xs font-semibold tabular-nums text-gray-900 dark:text-white">
+                      {{ item.quantity }}
+                    </span>
+                    <button
+                      type="button"
+                      class="px-2 py-0.5 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white disabled:opacity-40"
+                      :disabled="typeof item.stock_quantity === 'number' && item.quantity >= item.stock_quantity"
+                      aria-label="Increase quantity"
+                      @click="updateQuantity(item.id, item.quantity + 1)"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span v-else class="text-xs text-gray-500">Single License &middot; Qty: {{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    class="text-xs text-red-500 hover:underline"
+                    @click="removeFromCart(item.id)"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
-              <span class="text-gray-900 dark:text-white">{{ formatPrice(item.price * item.quantity) }}</span>
+              <span class="text-gray-900 dark:text-white font-medium tabular-nums shrink-0">{{ formatPrice(item.price * item.quantity) }}</span>
             </div>
           </div>
 
