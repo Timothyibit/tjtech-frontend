@@ -62,6 +62,12 @@ const links = computed<NavigationMenuItem[][]>(() => [
       onSelect: () => { open.value = false }
     },
     {
+      label: 'Saved Favorites',
+      icon: 'i-lucide-heart',
+      to: '/dashboard/favorites',
+      onSelect: () => { open.value = false }
+    },
+    {
       label: 'Settings',
       to: '/dashboard/settings',
       icon: 'i-lucide-settings',

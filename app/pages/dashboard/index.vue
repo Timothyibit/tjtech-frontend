@@ -4,7 +4,14 @@ definePageMeta({
 })
 
 const config = useRuntimeConfig()
-const { isAdmin, getStoredToken } = useUserSession()
+const { isAdmin, loggedIn, getStoredToken } = useUserSession()
+const { wishlistCount, fetchWishlist } = useWishlist()
+
+onMounted(() => {
+  if (loggedIn.value) {
+    fetchWishlist()
+  }
+})
 
 const { data: orders, pending, error, refresh } = useAsyncData('user-orders-summary', async () => {
   const token = getStoredToken()
@@ -83,6 +90,7 @@ const formatPrice = (price: number) => {
         <div v-if="pending" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <USkeleton class="h-32 w-full rounded-xl" />
           <USkeleton class="h-32 w-full rounded-xl" />
+          <USkeleton class="h-32 w-full rounded-xl" />
         </div>
 
         <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -109,13 +117,30 @@ const formatPrice = (price: number) => {
               </div>
             </div>
           </UCard>
+
+          <NuxtLink to="/dashboard/favorites" class="block group">
+            <UCard :ui="{ ring: 'ring-1 ring-gray-200 dark:ring-gray-800', shadow: 'shadow-sm' }" class="h-full transition-colors group-hover:bg-elevated/40">
+              <div class="flex items-center gap-4">
+                <div class="p-3 bg-rose-500/10 rounded-lg">
+                  <UIcon name="i-lucide-heart" class="w-6 h-6 text-rose-500" />
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Saved Favorites</p>
+                  <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ wishlistCount }}</p>
+                </div>
+              </div>
+            </UCard>
+          </NuxtLink>
         </div>
 
         <div class="mt-8">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl">
             <UButton block size="lg" color="neutral" variant="outline" icon="i-lucide-download" to="/dashboard/orders" class="justify-start">
               Access My Downloads
+            </UButton>
+            <UButton block size="lg" color="neutral" variant="outline" icon="i-lucide-heart" to="/dashboard/favorites" class="justify-start">
+              View Saved Favorites
             </UButton>
             <UButton block size="lg" color="neutral" variant="outline" icon="i-lucide-settings" to="/dashboard/settings" class="justify-start">
               Update Profile Settings

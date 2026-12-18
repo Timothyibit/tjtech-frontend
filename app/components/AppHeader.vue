@@ -1,21 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const { loggedIn, isAdmin } = useUserSession()
 const { cartCount, toggleCart } = useCart()
-const { wishlistCount, fetchWishlist } = useWishlist()
-
-onMounted(() => {
-  if (loggedIn.value) {
-    fetchWishlist()
-  }
-})
-
-watch(loggedIn, (val) => {
-  if (val) fetchWishlist()
-})
 
 const items = computed(() => [
   {
@@ -64,58 +53,33 @@ const items = computed(() => [
 
     <template #right>
       <ClientOnly>
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Saved Favorites Icon -->
-          <UTooltip :text="wishlistCount > 0 ? `Saved Favorites (${wishlistCount})` : 'Saved Favorites'">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              to="/wishlist"
-              square
-              class="relative shrink-0"
-              aria-label="Open Saved Favorites"
+        <UTooltip :text="cartCount > 0 ? `Shopping Cart (${cartCount} items)` : 'Shopping Cart'">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            square
+            class="relative shrink-0"
+            aria-label="Open Shopping Cart"
+            @click="toggleCart"
+          >
+            <UIcon name="i-lucide-shopping-bag" class="size-5" />
+            <span
+              v-if="cartCount > 0"
+              class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center leading-none"
             >
-              <UIcon name="i-lucide-heart" class="size-5" />
-              <span
-                v-if="wishlistCount > 0"
-                class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none"
-              >
-                {{ wishlistCount > 99 ? '99+' : wishlistCount }}
-              </span>
-            </UButton>
-          </UTooltip>
-
-          <!-- Shopping Cart Icon & Item Counter -->
-          <UTooltip :text="cartCount > 0 ? `Shopping Cart (${cartCount} items)` : 'Shopping Cart'">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              square
-              class="relative shrink-0"
-              aria-label="Open Shopping Cart"
-              @click="toggleCart"
-            >
-              <UIcon name="i-lucide-shopping-bag" class="size-5" />
-              <span
-                v-if="cartCount > 0"
-                class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center leading-none"
-              >
-                {{ cartCount > 99 ? '99+' : cartCount }}
-              </span>
-            </UButton>
-          </UTooltip>
-        </div>
+              {{ cartCount > 99 ? '99+' : cartCount }}
+            </span>
+          </UButton>
+        </UTooltip>
 
         <template #fallback>
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              square
-              aria-label="Open Shopping Cart"
-              icon="i-lucide-shopping-bag"
-            />
-          </div>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            square
+            aria-label="Open Shopping Cart"
+            icon="i-lucide-shopping-bag"
+          />
         </template>
       </ClientOnly>
 
@@ -207,15 +171,6 @@ const items = computed(() => [
             @click="toggleCart"
           />
 
-          <UButton
-            :label="`Saved Favorites (${wishlistCount})`"
-            icon="i-lucide-heart"
-            color="neutral"
-            variant="outline"
-            to="/wishlist"
-            block
-          />
-
           <template v-if="!loggedIn">
             <UButton
               label="Sign in"
@@ -256,6 +211,14 @@ const items = computed(() => [
               color="neutral"
               variant="ghost"
               to="/dashboard/orders"
+              block
+            />
+            <UButton
+              label="Saved Favorites"
+              icon="i-lucide-heart"
+              color="neutral"
+              variant="ghost"
+              to="/dashboard/favorites"
               block
             />
             <UButton

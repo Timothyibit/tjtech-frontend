@@ -95,8 +95,8 @@ export const useWishlist = () => {
         toast.add({
           title: added ? 'Saved to Favorites' : 'Removed from Favorites',
           description: added
-            ? `${product.name} was added to your saved wishlist.`
-            : `${product.name} was removed from your wishlist.`,
+            ? `${product.name} was saved to Favorites in your Customer Dashboard.`
+            : `${product.name} was removed from your Saved Favorites.`,
           color: added ? 'success' : 'neutral'
         })
         return added
@@ -126,7 +126,7 @@ export const useWishlist = () => {
       title: exists ? 'Removed from Favorites' : 'Saved to Favorites',
       description: exists
         ? `${product.name} removed from favorites.`
-        : `${product.name} saved on this device. Sign in anytime to sync your wishlist.`,
+        : `${product.name} saved locally. Sign in to view it in your Customer Dashboard Favorites.`,
       color: exists ? 'neutral' : 'success'
     })
     return !exists
