@@ -73,7 +73,7 @@ const getImageUrl = (path: string | null) => {
   <UContainer class="pb-16">
     <UPageHeader
       title="Store"
-      description="Level up your skills or upgrade your business infrastructure."
+      description="Explore practical courses, digital tools, and hardware built to help you work faster."
       class="py-[50px]"
     />
 

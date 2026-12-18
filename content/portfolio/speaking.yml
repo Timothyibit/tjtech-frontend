@@ -1,32 +1,32 @@
-title: Technical Sessions & Workshops
-description: Workshops, accredited masterclasses, and community sessions delivered on AI engineering, cloud security, and system architecture.
+title: Workshops & Speaking Sessions
+description: Training sessions, masterclasses, and talks covering smart automation, cloud security, and practical software design.
 links:
   - label: Book Speaking or Workshop
     size: md
     to: "mailto:tjtechnologiesltd@gmail.com"
 events:
   - category: Live talk
-    title: "Building Enterprise RAG Agents with LLMs & Vector Databases"
+    title: "Designing Helpful Support Assistants With Clear Knowledge Guardrails"
     date: 2025-12-12T00:00:00.000Z
     location: "NVIDIA Deep Learning Institute / AI Studio"
     url: "https://www.linkedin.com/in/timothyibit"
   - category: Conference
-    title: "Securing Modern Web Architectures & Cloud Identity"
+    title: "Securing Modern Web Platforms & Account Identity"
     date: 2024-09-18T00:00:00.000Z
     location: "Microsoft Learn Student Ambassadors Workshop"
     url: "https://www.linkedin.com/in/timothyibit"
   - category: Conference
-    title: "Cloud-Native Infrastructure & HCIA Cloud Computing"
+    title: "Cloud Reliability & Infrastructure Essentials (HCIA)"
     date: 2024-03-22T00:00:00.000Z
     location: "Huawei ICT Academy Masterclass"
     url: "https://www.linkedin.com/in/timothyibit"
   - category: Live talk
-    title: "Full-Stack System Architecture: Decoupling Vue.js & Laravel"
+    title: "Building Scalable Web & Mobile Products for Growing Teams"
     date: 2024-07-15T00:00:00.000Z
     location: "NACOS, University of Abuja Chapter"
     url: "https://www.linkedin.com/in/timothyibit"
   - category: Podcast
-    title: "The Future of African EdTech & Continental LMS Scaling"
+    title: "The Future of African EdTech & Online Learning Platforms"
     date: 2024-11-05T00:00:00.000Z
     location: "TrendNarra Tech Podcast (Guest)"
     url: "https://www.linkedin.com/company/t-j-tech"

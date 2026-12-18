@@ -1,8 +1,8 @@
 title: "Timothy Ibitoye"
-description: "Software Engineer, Systems Architect & Founder at T-J Technologies Limited"
+description: "Software Engineer, Product Builder & Founder at T-J Technologies Limited"
 seo:
-  title: "Timothy Ibitoye - Software Engineer & Systems Architect"
-  description: "Official portfolio of Timothy Ibitoye, Founder & Managing Director at T-J Technologies Limited. NVIDIA-certified RAG developer, full-stack engineer, and cloud architect."
+  title: "Timothy Ibitoye - Software Engineer & Product Founder"
+  description: "Official portfolio of Timothy Ibitoye, Founder & Managing Director at T-J Technologies Limited. Building reliable business software, smart customer tools, and digital learning platforms."
 hero:
   links:
     - label: "View Projects & Assets"
@@ -22,28 +22,28 @@ hero:
       icon: "i-simple-icons-fiverr"
   images:
     - src: /hero/random-1.avif
-      alt: Architecture 1
+      alt: Product Showcase 1
     - src: /hero/random-2.avif
-      alt: Architecture 2
+      alt: Product Showcase 2
     - src: /hero/random-3.avif
-      alt: Architecture 3
+      alt: Product Showcase 3
     - src: /hero/random-4.avif
-      alt: Architecture 4
+      alt: Product Showcase 4
     - src: /hero/random-5.avif
-      alt: Architecture 5
+      alt: Product Showcase 5
     - src: /hero/random-6.avif
-      alt: Architecture 6
+      alt: Product Showcase 6
     - src: /hero/random-7.avif
-      alt: Architecture 7
+      alt: Product Showcase 7
     - src: /hero/random-8.avif
-      alt: Architecture 8
+      alt: Product Showcase 8
     - src: /hero/random-9.avif
-      alt: Architecture 9
+      alt: Product Showcase 9
 about:
-  title: "Engineering from First Principles"
+  title: "Engineering Built Around People"
   description: |
-    As a Software Engineer and Lead Consultant at T-J Technologies Limited, I engineer decoupled full-stack systems, RAG AI customer agents, and cloud architectures for institutions and businesses worldwide.
-    Holding verified accreditations from NVIDIA in RAG Agent Engineering, Microsoft in Cybersecurity Innovation, and Huawei in Cloud Computing, I transform intricate operational requirements into robust, high-performance software.
+    As a Software Engineer and Lead Consultant at T-J Technologies Limited, I design dependable web platforms, smart customer support tools, and cloud solutions for institutions and businesses worldwide.
+    Backed by recognized certifications from NVIDIA in AI Agent Engineering, Microsoft in Cybersecurity Pathways, and Huawei in Cloud Computing, I turn complex operational goals into clean, intuitive software.
 experience:
   title: Experience & Leadership
   items:
@@ -54,14 +54,14 @@ experience:
         logo: "i-lucide-shield-check"
         url: "https://www.linkedin.com/company/t-j-tech"
         color: "#00DC82"
-    - position: "Lead Systems Architect & Consultant"
+    - position: "Lead Software Consultant"
       date: "2023 - Present"
       company:
         name: Upwork & Fiverr Enterprise
         logo: "i-simple-icons-upwork"
         url: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
         color: "#14A800"
-    - position: "Proprietary LMS & Media Architect"
+    - position: "Learning & Media Platform Founder"
       date: "2023 - Present"
       company:
         name: Edges Africa & TrendNarra
@@ -69,47 +69,47 @@ experience:
         url: "https://github.com/Timothyibit"
         color: "#3B82F6"
 testimonials:
-  - quote: "Timothy's architecture on our decoupled web platform was impeccable. The Laravel API with Vue frontend handles high traffic flawlessly, and the code quality exceeded our corporate standards."
+  - quote: "Timothy's design for our web platform was rock-solid. Our storefront and customer portal handle heavy traffic smoothly, and the overall quality exceeded our standards."
     author:
       name: "Corporate Client"
       description: "Enterprise SaaS Project"
       avatar:
         src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=80"
-  - quote: "Working with Timothy was seamless. His NVIDIA-certified mastery of LLMs and vector embeddings enabled us to launch an AI support agent that actually understands our business documentation."
+  - quote: "Working with Timothy was seamless. He helped us launch an automated support assistant that accurately answers customer questions using our product guides while keeping private records safe."
     author:
       name: "FinTech Founder"
-      description: "AI Advisory Client"
+      description: "Software Advisory Client"
       avatar:
         src: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=80"
-  - quote: "Timothy delivers on time, communicates with extreme precision, and writes clean, well-tested code. One of the top engineering consultants I have worked with."
+  - quote: "Timothy delivers on time, communicates clearly, and builds dependable products without unnecessary complexity. One of the best engineering partners we have worked with."
     author:
       name: "Agency Director"
-      description: "Full-Stack Development Engagement"
+      description: "Custom Web Development Engagement"
       avatar:
         src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=80"
 blog:
-  title: "Technical Insights & Articles"
-  description: "Recent publications on AI engineering, system architecture, and cloud deployment."
+  title: "Insights & Articles"
+  description: "Practical articles on digital products, customer support systems, and modern web platforms."
 faq:
   title: Frequently Asked Questions
   description: Common questions about software consulting, engineering engagements, and project delivery.
   categories:
     - title: Services & Advisory
       questions:
-        - label: What technical services does T-J Technologies provide?
+        - label: What services does T-J Technologies provide?
           content: |
-            We provide full-lifecycle software engineering and technical advisory: full-stack application development (Vue/Nuxt frontends + Laravel backend APIs), RAG AI agent implementations, cloud architecture (Huawei/AWS/Render), database optimization (PostgreSQL/pgvector), and security audits.
+            We provide end-to-end software development and technical advisory: custom web applications, customer portals, smart helpdesk tools, cloud reliability improvements, performance optimization, and security reviews.
         - label: What is your typical development process?
           content: |
-            Every project begins with architectural blueprinting and data modeling. We then move into iterative sprint-based development with decoupled APIs, rigorous automated testing, and zero-downtime deployment pipelines with continuous client visibility.
-        - label: Can you integrate custom AI support agents?
+            Every project starts with understanding your workflow and customer goals. From there, we deliver in structured milestones with regular demos, thorough quality testing, and smooth, interruption-free launches.
+        - label: Can you set up a smart customer helpdesk for our business?
           content: |
-            Yes. Certified by NVIDIA in Building RAG Agents with LLMs, I build custom retrieval systems that ingest your documentation, blog posts, and FAQs into vector databases to answer user queries with zero data leaks to private financial tables.
+            Yes. We build helpful automated support assistants trained specifically on your approved FAQs, guides, and catalog—helping customers fast while keeping sensitive account records private and handing off complex tickets to your human team.
     - title: Pricing & Contracts
       questions:
-        - label: How do you structure contract pricing?
+        - label: How do you structure project pricing?
           content: |
-            We offer fixed-scope milestones for defined applications, hourly consulting via Upwork and Fiverr, or monthly dedicated engineering retainers for scaling enterprises. Real-time digital skills courses and hardware modules can be purchased directly via our store.
-        - label: What payment gateways do you support?
+            We offer fixed-scope milestones for well-defined projects, hourly consulting via Upwork and Fiverr, or ongoing monthly support retainers for growing teams. Digital courses and hardware items can also be ordered directly in our store.
+        - label: What payment methods do you support?
           content: |
-            We accept global payments in USD and NGN through Paystack, Flutterwave, Squad (GTCO), bank transfers, and Escrow-protected contracts on Upwork and Fiverr.
+            We accept payments in USD and NGN through Paystack, Flutterwave, Squad (GTCO), bank transfers, and escrow-protected contracts on Upwork and Fiverr.

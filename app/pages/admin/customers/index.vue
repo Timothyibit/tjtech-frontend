@@ -74,7 +74,7 @@ const refresh = async () => {
     })
     data.value = Array.isArray(res) ? res : (res?.data || [])
   } catch (error: any) {
-    loadError.value = error?.response?._data?.message || error?.message || 'Unable to load customers from backend API.'
+    loadError.value = error?.response?._data?.message || error?.message || 'Unable to load customers right now.'
     data.value = []
   } finally {
     pending.value = false
@@ -105,7 +105,7 @@ const updateUserRole = async (id: number, newRole: string) => {
   } catch (error: any) {
     toast.add({
       title: 'Update Failed',
-      description: error?.response?._data?.message || 'Could not update user role on the backend.',
+      description: error?.response?._data?.message || 'Could not update customer role right now.',
       color: 'error'
     })
   }
@@ -125,7 +125,7 @@ const updateUserStatus = async (id: number, newStatus: string) => {
   } catch (error: any) {
     toast.add({
       title: 'Update Failed',
-      description: error?.response?._data?.message || 'Could not update user status on the backend.',
+      description: error?.response?._data?.message || 'Could not update customer status right now.',
       color: 'error'
     })
   }
@@ -147,12 +147,12 @@ const executeSingleDelete = async () => {
       credentials: 'include'
     })
     data.value = data.value.filter(u => u.id !== id)
-    toast.add({ title: 'Customer Deleted', description: 'The customer has been removed from the database.', color: 'success' })
+    toast.add({ title: 'Customer Deleted', description: 'The customer account has been removed.', color: 'success' })
     isSingleDeleteOpen.value = false
   } catch (error: any) {
     toast.add({
       title: 'Delete Failed',
-      description: error?.response?._data?.message || 'Could not delete customer from the backend.',
+      description: error?.response?._data?.message || 'Could not delete customer right now.',
       color: 'error'
     })
   } finally {
@@ -182,7 +182,7 @@ const handleBulkDelete = async () => {
   } catch (error: any) {
     toast.add({
       title: 'Bulk Delete Failed',
-      description: error?.response?._data?.message || 'One or more deletions failed on the backend.',
+      description: error?.response?._data?.message || 'One or more customer deletions could not be completed.',
       color: 'error'
     })
     await refresh()
@@ -232,7 +232,7 @@ const executeBulkAction = async () => {
   } catch (error: any) {
     toast.add({
       title: 'Bulk Action Failed',
-      description: error?.response?._data?.message || 'Could not complete bulk update on the backend.',
+      description: error?.response?._data?.message || 'Could not complete bulk update right now.',
       color: 'error'
     })
     await refresh()
@@ -364,7 +364,7 @@ const columns: TableColumn<User>[] = [
         icon="i-lucide-alert-triangle"
         color="error"
         variant="subtle"
-        title="Backend Error"
+        title="Unable to Load Customers"
         :description="loadError"
         :actions="[{ label: 'Retry', onClick: refresh }]"
         class="mb-4"
@@ -446,7 +446,7 @@ const columns: TableColumn<User>[] = [
         />
       </div>
 
-      <UModal v-model:open="isSingleDeleteOpen" title="Delete Customer" description="This will permanently delete the customer from the database.">
+      <UModal v-model:open="isSingleDeleteOpen" title="Delete Customer" description="This will permanently delete the customer account.">
         <template #footer>
           <div class="flex justify-end gap-2 w-full">
             <UButton label="Cancel" color="neutral" variant="subtle" @click="isSingleDeleteOpen = false" />

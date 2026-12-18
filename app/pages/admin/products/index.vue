@@ -181,7 +181,7 @@ const triggerUpload = (
     } catch (err: any) {
       toast.add({
         title: 'Upload Failed',
-        description: err.response?._data?.message || 'Ensure you are logged in and API is running.',
+        description: err.response?._data?.message || 'Upload failed. Please sign in again and check your connection.',
         color: 'error'
       })
     } finally {
@@ -251,7 +251,7 @@ const saveProduct = async () => {
   } catch (err: any) {
     toast.add({
       title: 'Save Failed',
-      description: err?.response?._data?.message || err?.data?.message || 'Could not save product to backend.',
+      description: err?.response?._data?.message || err?.data?.message || 'Could not save product. Please try again.',
       color: 'error'
     })
   } finally {
@@ -287,7 +287,7 @@ const executeDelete = async () => {
   } catch (err: any) {
     toast.add({
       title: 'Delete Failed',
-      description: err?.response?._data?.message || 'Could not delete product from backend.',
+      description: err?.response?._data?.message || 'Could not delete product. Please try again.',
       color: 'error'
     })
   } finally {
@@ -330,8 +330,8 @@ const allowsMultiQty = (row: any) => {
         icon="i-lucide-alert-triangle"
         color="error"
         variant="subtle"
-        title="Backend Error"
-        :description="error.message || 'Could not load products from backend API.'"
+        title="Unable to Load Products"
+        :description="error.message || 'Could not load products right now.'"
         :actions="[{ label: 'Retry', onClick: () => refresh() }]"
         class="mb-4"
       />
@@ -477,7 +477,7 @@ const allowsMultiQty = (row: any) => {
                 </div>
 
                 <UFormField label="Key Highlights (One per line)" description="Shown as key feature checkmarks on the product detail page.">
-                  <UTextarea v-model="formState.highlightsText" :rows="3" placeholder="Pre-configured Linux / Docker ready&#10;2-Year Enterprise Warranty" class="w-full" />
+                  <UTextarea v-model="formState.highlightsText" :rows="3" placeholder="Ready to use out of the box&#10;2-Year Warranty Included" class="w-full" />
                 </UFormField>
               </div>
 
@@ -525,9 +525,9 @@ const allowsMultiQty = (row: any) => {
                   </div>
                 </UFormField>
 
-                <UFormField v-if="formState.type !== 'hardware'" label="Digital Asset (Cloudflare R2)" description="The secure file users download after purchasing.">
+                <UFormField v-if="formState.type !== 'hardware'" label="Downloadable Digital File" description="The secure file customers download after purchasing.">
                   <div class="flex gap-2 w-full">
-                    <UInput v-model="formState.r2_file_path" placeholder="products/assets/file.pdf" size="lg" class="flex-1" icon="i-heroicons-document-arrow-down" />
+                    <UInput v-model="formState.r2_file_path" placeholder="Upload or enter file path (PDF, ZIP, MP4)" size="lg" class="flex-1" icon="i-heroicons-document-arrow-down" />
                     <UButton icon="i-heroicons-cloud-arrow-up" color="neutral" variant="outline" size="lg" :loading="isUploadingAsset" @click="triggerUpload('.pdf,.zip,.mp4', (url) => formState.r2_file_path = url, (val) => isUploadingAsset = val, '/v1/storage/product-asset', 'file')" />
                   </div>
                 </UFormField>

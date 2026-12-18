@@ -200,7 +200,7 @@ const saveArticle = async () => {
   } catch (err: any) {
     toast.add({
       title: 'Save Failed',
-      description: err?.response?._data?.message || err?.data?.message || 'Could not save article to backend.',
+      description: err?.response?._data?.message || err?.data?.message || 'Could not save article right now.',
       color: 'error'
     })
   } finally {
@@ -232,7 +232,7 @@ const executeDelete = async () => {
   } catch (err: any) {
     toast.add({
       title: 'Delete Failed',
-      description: err?.response?._data?.message || 'Could not delete article from backend.',
+      description: err?.response?._data?.message || 'Could not delete article right now.',
       color: 'error'
     })
   } finally {
@@ -269,8 +269,8 @@ const formatDate = (dateString: string) => {
         icon="i-lucide-alert-triangle"
         color="error"
         variant="subtle"
-        title="Backend Error"
-        :description="error.message || 'Could not load articles from backend API.'"
+        title="Unable to Load Articles"
+        :description="error.message || 'Could not load articles right now.'"
         :actions="[{ label: 'Retry', onClick: () => refresh() }]"
         class="mb-4"
       />

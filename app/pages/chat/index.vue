@@ -271,7 +271,7 @@ function handleQuickTopic(topic: { label: string, action: 'chat' | 'message' }) 
                 <div class="flex items-center gap-2">
                   <ChatFileUploadButton :open="open" />
                   <UButton
-                    label="Message a specialist instead"
+                    label="Message Support Team"
                     icon="i-lucide-user-round-check"
                     size="xs"
                     color="neutral"

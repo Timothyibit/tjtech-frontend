@@ -14,7 +14,7 @@ export const defaultTjProducts = [
     id: 1,
     slug: 'tj-enterprise-ai-cloud-vault-suite',
     name: 'T-J Enterprise AI & Cloud Vault Suite',
-    description: 'Zero-egress secure cloud vault with AI-powered document processing, automated indexing, and team collaboration built on Cloudflare R2 and PostgreSQL pgvector.',
+    description: 'Secure cloud workspace with smart document search, organized folders, and private team collaboration built for growing businesses.',
     type: 'digital',
     price: 150000,
     currency: 'NGN',
@@ -32,7 +32,7 @@ export const defaultTjProducts = [
         id: 501,
         user_id: 901,
         rating: 5,
-        comment: 'Seamless deployment for our engineering team. Zero-egress R2 signed URLs saved us over 60% on monthly cloud bandwidth.',
+        comment: 'Smooth setup for our team. Uploading and sharing large project files has been fast and reliable.',
         created_at: '2026-03-15T10:30:00.000Z',
         user: { name: 'Adebayo Ogunlesi' }
       },
@@ -40,7 +40,7 @@ export const defaultTjProducts = [
         id: 502,
         user_id: 902,
         rating: 5,
-        comment: 'The pgvector RAG indexing and role-based access controls worked out of the box with our Laravel backend.',
+        comment: 'Smart file search and team permissions worked right out of the box for our daily workflow.',
         created_at: '2026-03-22T14:15:00.000Z',
         user: { name: 'Chidinma Nwosu' }
       }
@@ -50,7 +50,7 @@ export const defaultTjProducts = [
     id: 2,
     slug: 'tj-developer-workstation-pro-core',
     name: 'T-J Developer Workstation Pro Core',
-    description: 'Custom engineered high-performance workstation for machine learning, local LLM inference, container orchestration, and full-stack compilation workflows.',
+    description: 'High-performance workstation built for software development, AI workflows, data analysis, and heavy everyday multitasking.',
     type: 'hardware',
     price: 850000,
     currency: 'NGN',
@@ -68,7 +68,7 @@ export const defaultTjProducts = [
         id: 601,
         user_id: 903,
         rating: 5,
-        comment: 'Rock-solid thermal performance under sustained Docker and CUDA workloads. Delivered with full 2-year T-J Tech warranty.',
+        comment: 'Runs quietly and stays cool even under heavy workloads. Arrived quickly with a full 2-year T-J Tech warranty.',
         created_at: '2026-03-18T09:00:00.000Z',
         user: { name: 'Ibrahim Musa' }
       },
@@ -76,7 +76,7 @@ export const defaultTjProducts = [
         id: 602,
         user_id: 904,
         rating: 5,
-        comment: 'Best developer hardware investment our studio has made this year.',
+        comment: 'Best hardware investment our studio has made this year.',
         created_at: '2026-03-26T16:40:00.000Z',
         user: { name: 'Funke Akindele-Bello' }
       }
@@ -89,15 +89,15 @@ export const defaultTjFaqs = [
     id: 1,
     category: 'Hardware & Warranty',
     question: 'What warranty and support is included with T-J Tech hardware?',
-    answer: 'All T-J Tech workstation and server hardware comes with a 2-year enterprise warranty, complimentary diagnostic support, and on-demand replacement parts.',
+    answer: 'All T-J Tech workstation and server hardware comes with a 2-year warranty, complimentary diagnostic support, and reliable replacement parts.',
     is_active: true,
     sort_order: 1
   },
   {
     id: 2,
-    category: 'Software & Cloud',
-    question: 'How does T-J Tech secure cloud data and prevent egress fees?',
-    answer: 'Our platform leverages Cloudflare R2 object storage paired with time-limited HMAC cryptographic signatures, eliminating data egress taxes while ensuring zero unauthorized access.',
+    category: 'Downloads & Security',
+    question: 'How does T-J Tech keep my digital files and downloads secure?',
+    answer: 'Every digital product is stored privately and delivered through time-protected download links inside your verified account.',
     is_active: true,
     sort_order: 2
   }
@@ -106,16 +106,16 @@ export const defaultTjFaqs = [
 export const defaultTjArticles = [
   {
     id: 1,
-    slug: 'zero-egress-asset-vaults-cloudflare-r2',
-    title: 'Zero-Egress Asset Vaults: Delivering Video Courses with Cloudflare R2',
-    excerpt: 'How Edges Africa distributes high-definition digital learning modules and enterprise assets without incurring cloud egress penalties.',
+    slug: 'fast-reliable-delivery-digital-courses',
+    title: 'Fast & Reliable Delivery for Digital Courses and Downloads',
+    excerpt: 'How Edges Africa delivers high-definition video lessons and digital kits smoothly to learners across the continent.',
     status: 'published',
     published_at: '2026-03-05',
     image: {
       src: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1200'
     },
     badge: {
-      label: 'Cloud Infrastructure'
+      label: 'Digital Delivery'
     },
     authors: [
       {
@@ -130,29 +130,24 @@ export const defaultTjArticles = [
       {
         id: 'b-r2-1',
         type: 'rich-text',
-        content: `In recent years, cloud storage economics have become one of the most decisive factors in scaling digital education and enterprise SaaS platforms across Africa. Delivering high-definition vocational training video modules and downloadable engineering kits requires fast, globally distributed object storage—without unpredictable bandwidth bills.
+        content: `Delivering high-definition training videos and digital resource kits across Africa requires fast, dependable delivery that stays smooth as student numbers grow.
 
-![Cloud Infrastructure](https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&q=80&w=1200)
+![Digital Delivery](https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&q=80&w=1200)
 
-## The Evolution of Zero-Egress Storage
+## Smooth, Protected Access for Every Buyer
 
-Traditional cloud providers levy steep data transfer fees whenever customers stream multi-gigabyte video courses or download software bundles. At **T-J Technologies Limited**, we architected our digital fulfillment engine around **Cloudflare R2** paired with Laravel 12 cryptographic presigned URLs.
+Traditional file hosting often slows down during peak study hours. At **T-J Technologies Limited**, our digital delivery prioritizes speed, ease of use, and buyer peace of mind:
 
-## 📈 Key Architectural Advantages
-
-Our zero-egress vault infrastructure delivers measurable advantages for both enterprise clients and learners:
-
-- **Zero Egress Bandwidth Penalties:** Distribute 4K training modules, firmware images, and software packages globally without paying per-gigabyte transfer taxes.
-- **Time-Limited Cryptographic Access:** Paying customers receive an HMAC-SHA256 signed URL valid for a strict 15-minute window, preventing unauthorized link sharing.
-- **Direct Edge Streaming:** Media streams directly from Cloudflare's global edge network without saturating our Laravel API application threads.
-- **Multi-Currency Ledger Integration:** Instant fulfillment triggered automatically via verified Paystack, Flutterwave, and Squad webhooks.`
+- **Private Account Links:** Once payment is confirmed, buyers unlock time-protected access directly in their dashboard so paid files cannot be shared without permission.
+- **Smooth Streaming & Downloads:** Videos and course files open quickly across mobile and broadband connections without slowing down checkout.
+- **Automatic Order Unlocking:** Purchases in Naira or USD become available right away with an official receipt in My Orders & Downloads.`
       },
       {
         id: 'b-r2-2',
         type: 'callout',
         content: {
           type: 'info',
-          text: 'Every digital purchase on the T-J Tech Store is protected by isolated R2 bucket policies and verified against the customer order ledger before generating a download token.'
+          text: 'Every digital purchase on the T-J Tech Store is tied directly to your verified customer account so you can access your files safely whenever you sign in.'
         }
       },
       {
@@ -160,7 +155,7 @@ Our zero-egress vault infrastructure delivers measurable advantages for both ent
         type: 'rich-text',
         content: `## Conclusion
 
-By decoupling media delivery from application compute and eliminating egress overhead, T-J Technologies Limited enables predictable, high-margin scaling for digital products and vocational training across the continent.`
+By focusing on fast regional delivery and straightforward account access, T-J Technologies Limited makes online learning and digital software seamless across Africa.`
       }
     ]
   },
@@ -168,7 +163,7 @@ By decoupling media delivery from application compute and eliminating egress ove
     id: 2,
     slug: 'human-capacity-development-scaling-technical-vocational-education-in-africa',
     title: 'Human Capacity Development: Scaling Technical Vocational Education in Africa',
-    excerpt: 'The founding mission of Edges Africa and how practical systems engineering curricula bridge the continental digital skills deficit.',
+    excerpt: 'The founding mission of Edges Africa and how hands-on technology training bridges the continental skills gap.',
     status: 'published',
     published_at: '2026-03-28',
     image: {
@@ -190,26 +185,26 @@ By decoupling media delivery from application compute and eliminating egress ove
       {
         id: 'b-ed-1',
         type: 'rich-text',
-        content: `Africa's rapidly expanding digital economy demands more than passive theoretical instruction—it requires battle-tested software engineers, cloud architects, and hardware systems specialists capable of building resilient infrastructure.
+        content: `Africa's growing digital economy needs more than theory—it needs skilled software builders, cloud practitioners, and IT specialists ready to create dependable products.
 
 ![Technical Education](https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1200)
 
-## Bridging the Continental Skills Deficit
+## Bridging the Continental Skills Gap
 
-Through **Edges Africa**, T-J Technologies Limited develops accessible, project-driven technical curricula that pair foundational computer science with production software engineering.
+Through **Edges Africa**, T-J Technologies Limited designs practical, project-based courses that connect classroom concepts with real-world teamwork.
 
-## 🚀 Core Pillars of the Edges Africa Curriculum
+## Core Pillars of the Edges Africa Curriculum
 
-- **Production Systems Engineering:** Hands-on mastery of decoupled architectures using Nuxt 4, TypeScript, and Laravel 12 REST APIs.
-- **Applied AI & RAG Pipelines:** Training engineers to deploy secure LLM agents grounded with PostgreSQL pgvector and strict role-based firewalls.
-- **FinTech & Enterprise Security:** Implementing cryptographic webhook verification, multi-currency ledgers, and OAuth/Sanctum security perimeters.
-- **Hardware & Infrastructure Readiness:** Equipping developers and organizations with reliable workstations and cloud toolchains.`
+- **Practical Product Building:** Guided training in designing responsive websites, customer dashboards, and reliable web platforms.
+- **Smart Automation & Support:** Teaching teams how to build helpful customer tools while respecting data privacy and security.
+- **Safe Online Payments & Accounts:** Building trustworthy checkout flows, user protection, and clear account permissions.
+- **Hardware & Tool Readiness:** Supporting learners and teams with dependable workstations and modern work tools.`
       },
       {
         id: 'b-ed-2',
         type: 'quote',
         content: {
-          text: 'True human capacity development happens when emerging engineers transition from consuming technology to architecting the platforms that power commerce, education, and governance.',
+          text: 'True human capacity development happens when emerging talent transitions from using technology to building platforms that power everyday commerce, education, and services.',
           author: 'Timothy Ibitoye, Founder & CEO at T-J Technologies Limited'
         }
       },
@@ -218,7 +213,7 @@ Through **Edges Africa**, T-J Technologies Limited develops accessible, project-
         type: 'rich-text',
         content: `## Conclusion
 
-As T-J Technologies Limited continues to expand its product ecosystem across SaaS, PropTech, and EdTech, our commitment remains anchored in empowering the next generation of African technology leaders.`
+As T-J Technologies Limited continues expanding its digital courses and software platforms, our commitment stays centered on empowering people with practical, career-ready skills.`
       }
     ]
   }
@@ -229,59 +224,55 @@ export const legacyContentArticles: Record<string, any> = {
   'asian-cuisine': {
     id: 101,
     slug: 'asian-cuisine',
-    title: 'Building Enterprise RAG Agents with LLMs and PostgreSQL pgvector',
-    excerpt: 'A comprehensive architectural guide on implementing retrieval-augmented generation with strict data firewalls.',
+    title: 'Designing Smart Support That Keeps Customer Data Private',
+    excerpt: 'How well-structured help tools answer customer questions quickly using verified company knowledge without exposing private records.',
     status: 'published',
     published_at: '2026-02-10',
     image: { src: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=1200' },
-    badge: { label: 'AI Engineering' },
+    badge: { label: 'Customer Experience' },
     authors: [{ name: 'Timothy Ibitoye', to: 'https://www.linkedin.com/in/timothyibit', avatar: { src: '/assets/aistudio/timothy_photo_66d453d4.jpg' } }],
     content: [
       {
         id: 'leg-1',
         type: 'rich-text',
-        content: `Retrieval-Augmented Generation (RAG) has matured from experimental prototypes into mission-critical corporate infrastructure.
+        content: `Automated support works best when it gives clear, accurate answers rooted strictly in helpful product guides and verified company policies.
 
-## The Problem with Naive RAG
+## Why Guardrails Matter
 
-Most introductory implementations simply dump internal documents into a vector database and instruct an LLM to generate answers. In production environments, this introduces two fatal security hazards:
+Without proper boundaries, generic help tools can confuse visitors with guesswork or expose sensitive details:
 
-- **Context Leakage:** Unrestricted vector queries risk returning private financial or personal records.
-- **Hallucinated Citations:** Generating confident assertions without grounding in verified corporate documentation.
+- **Strict Privacy Boundaries:** Support tools should only use approved public guides and product details—never private account records.
+- **Reliable Guidance:** Customers get clear answers about warranty terms, downloads, and orders, plus a fast handoff to our support team whenever needed.
 
-## The Enterprise Architecture
+## Our Approach at T-J Technologies
 
-At **T-J Technologies Limited**, our NVIDIA-certified RAG architecture enforces strict database firewalls:
-
-- **Isolated Vector Namespace:** Knowledge base documentation and FAQs reside in a dedicated pgvector schema.
-- **Role-Based Retrieval Filters:** Queries are tagged with the user's Spatie permissions, preventing unauthorized document chunks from entering the prompt context.
-- **Sub-Second Streaming:** Responses stream in real time via Server-Sent Events (SSE) with low latency.`
+At **T-J Technologies Limited**, our support tools put privacy and clarity first, connecting customers directly with real specialists whenever human help is best.`
       }
     ]
   },
   'pyrenees': {
     id: 102,
     slug: 'pyrenees',
-    title: 'Decoupled Architecture: Nuxt 4 Frontend Paired with Laravel 12 API',
-    excerpt: 'Why modern technology conglomerates choose decoupled web layers for long-term scalability and mobile readiness.',
+    title: 'Designing Fast Web Platforms Built to Grow With Your Business',
+    excerpt: 'Why clean, modular software design helps growing companies launch quickly on web today and expand smoothly tomorrow.',
     status: 'published',
     published_at: '2026-02-25',
     image: { src: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&q=80&w=1200' },
-    badge: { label: 'Systems Architecture' },
+    badge: { label: 'Product Design' },
     authors: [{ name: 'Timothy Ibitoye', to: 'https://www.linkedin.com/in/timothyibit', avatar: { src: '/assets/aistudio/timothy_photo_66d453d4.jpg' } }],
     content: [
       {
         id: 'leg-2',
         type: 'rich-text',
-        content: `Monolithic architectures can lead to scaling friction as organizations diversify across e-commerce, media, and EdTech.
+        content: `Rigid all-in-one templates often slow teams down as businesses expand into online stores, digital learning, and customer portals.
 
-## Decoupling by Design
+## Modular by Design
 
-By pairing a Vue.js (Nuxt 4) SSR frontend with a headless Laravel 12 REST API, T-J Technologies achieves:
+By structuring each part of a platform cleanly, organizations benefit every day:
 
-- **Instant Edge Performance:** Static and hybrid SSR pages delivered globally with minimal latency.
-- **Shared API Surface:** A single backend serves the web frontend, mobile applications, and third-party webhook integrations.
-- **Independent Security Perimeters:** Sanctum tokens and cookie authentication maintain security across isolated services.`
+- **Fast Page Loads Everywhere:** Storefront and account pages work smoothly across desktop and mobile devices.
+- **Ready for Growth:** Adding a mobile app or new features later is straightforward without rebuilding from scratch.
+- **Stronger Account Safety:** Two-factor verification and clear permissions protect customer accounts.`
       }
     ]
   },
@@ -289,34 +280,34 @@ By pairing a Vue.js (Nuxt 4) SSR frontend with a headless Laravel 12 REST API, T
   'meditation': {
     id: 104,
     slug: 'meditation',
-    title: 'Engineering Multi-Gateway Payment Ledgers for Pan-African Commerce',
-    excerpt: 'Asynchronous webhook verification and invoice reconciliation for Paystack, Flutterwave, and Squad.',
+    title: 'Seamless Multi-Currency Online Payments for Pan-African Commerce',
+    excerpt: 'Providing smooth Naira and US Dollar checkout, instant verification, and automatic order receipts with trusted payment providers.',
     status: 'published',
     published_at: '2026-03-12',
     image: { src: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&q=80&w=1200' },
-    badge: { label: 'FinTech & Payments' },
+    badge: { label: 'Commerce & Payments' },
     authors: [{ name: 'Timothy Ibitoye', to: 'https://www.linkedin.com/in/timothyibit', avatar: { src: '/assets/aistudio/timothy_photo_66d453d4.jpg' } }],
     content: [
       {
         id: 'leg-4',
         type: 'rich-text',
-        content: `Operating across Nigeria and international markets necessitates multi-currency support in both USD and NGN.
+        content: `Serving customers in Nigeria and internationally means making checkout effortless in both Naira (NGN) and US Dollars (USD).
 
-## Webhook Resilience & Queue Workers
+## Reliable Order Confirmation Every Time
 
-Payment callbacks should never execute synchronous work on HTTP request threads. Our payment pipeline leverages Laravel Queue Workers:
+Great checkout experiences never leave buyers guessing whether their payment went through:
 
-1. **Cryptographic Verification:** Webhook payloads are verified using HMAC signatures.
-2. **Asynchronous Dispatch:** Jobs are dispatched to background workers for resilient processing.
-3. **Atomic Reconciliation:** Orders are updated atomically, and PDF invoices bearing our official CAC registration (RC: 9232247) are generated instantly.`
+1. **Trusted Payment Providers:** Customers pay easily with Paystack, Flutterwave, or Squad.
+2. **Automatic Confirmation:** Payments verify quickly so digital downloads unlock without waiting.
+3. **Clear Receipts & Records:** Every order generates an official T-J Technologies Limited receipt (RC: 9232247) inside your dashboard.`
       }
     ]
   },
   'animals': {
     id: 105,
     slug: 'animals',
-    title: 'PropTech Innovation: Modernizing Facility Operations and Tenant Logistics',
-    excerpt: 'How digital workflows and automated billing streamline property management across African urban centers.',
+    title: 'Modernizing Property Operations and Tenant Services',
+    excerpt: 'How digital tools and clear billing streamline property management across growing cities.',
     status: 'published',
     published_at: '2026-03-20',
     image: { src: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=1200' },
@@ -326,9 +317,9 @@ Payment callbacks should never execute synchronous work on HTTP request threads.
       {
         id: 'leg-5',
         type: 'rich-text',
-        content: `Modern property management requires real-time transparency between property managers, landlords, and tenants.
+        content: `Modern property management requires clear communication between property managers, landlords, and tenants.
 
-Our specialized PropTech modules automate scheduled lease billing, track facility maintenance tickets with photographic proof, and manage real estate logistics with end-to-end audit trails.`
+Our property tools help simplify rent schedules, track maintenance requests with photos, and keep clear billing records in one convenient portal.`
       }
     ]
   },

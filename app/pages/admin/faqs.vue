@@ -99,7 +99,7 @@ const saveFaq = async () => {
   } catch (err: any) {
     toast.add({
       title: 'Save Failed',
-      description: err?.response?._data?.message || 'Could not save FAQ to backend.',
+      description: err?.response?._data?.message || 'Could not save FAQ right now.',
       color: 'red'
     })
   } finally {
@@ -134,7 +134,7 @@ const executeDelete = async () => {
   } catch (err: any) {
     toast.add({
       title: 'Delete Failed',
-      description: err?.response?._data?.message || 'Could not delete FAQ from backend.',
+      description: err?.response?._data?.message || 'Could not delete FAQ right now.',
       color: 'red'
     })
   } finally {
@@ -166,8 +166,8 @@ const executeDelete = async () => {
         icon="i-lucide-alert-triangle"
         color="error"
         variant="subtle"
-        title="Backend Error"
-        :description="error.message || 'Could not load FAQs from backend API.'"
+        title="Unable to Load FAQs"
+        :description="error.message || 'Could not load FAQs right now.'"
         :actions="[{ label: 'Retry', onClick: () => refresh() }]"
         class="mb-4"
       />
@@ -284,7 +284,7 @@ const executeDelete = async () => {
           </template>
 
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            Are you sure you want to permanently delete this FAQ? This action cannot be undone, and the AI will no longer use it for context.
+            Are you sure you want to permanently delete this FAQ? This action cannot be undone, and our support helper will no longer reference it.
           </p>
 
           <template #footer>

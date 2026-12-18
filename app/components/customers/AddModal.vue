@@ -48,7 +48,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     const validationMsg = error?.data?.errors ? Object.values(error.data.errors).flat().join(' ') : null
     toast.add({
       title: 'Failed to Create Customer',
-      description: validationMsg || error?.response?._data?.message || error?.data?.message || 'Could not create customer on the backend.',
+      description: validationMsg || error?.response?._data?.message || error?.data?.message || 'Could not create customer right now.',
       color: 'error'
     })
   } finally {
@@ -58,7 +58,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <UModal v-model:open="open" title="New customer" description="Register a new customer account in the database">
+  <UModal v-model:open="open" title="New customer" description="Create a new customer account">
     <UButton label="New customer" icon="i-lucide-plus" />
 
     <template #body>

@@ -140,7 +140,7 @@ async function triggerStream() {
     }
 
     if (!response.body) {
-      throw new Error('No response stream received from support service.')
+      throw new Error('No response received from support right now.')
     }
 
     const appendStreamDelta = (delta: string) => {
@@ -214,7 +214,7 @@ async function triggerStream() {
     }
   } catch (error: unknown) {
     if ((error as { name?: string })?.name !== 'AbortError') {
-      const errMsg = (error as Error)?.message || 'Connection interrupted. You can send an in-app message to our team directly.'
+      const errMsg = (error as Error)?.message || 'Connection interrupted. Switch to Message Team below to send your message directly to our team.'
       promptError.value = new Error(errMsg)
       toast.add({
         title: 'Support Notice',
@@ -724,7 +724,7 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
                   <ChatFileUploadButton :open="open" />
                   <div class="inline-flex rounded-md border border-default p-0.5 bg-default/60">
                     <UButton
-                      label="Instant Help"
+                      label="Quick Help"
                       size="xs"
                       :color="messageMode === 'ai_support' ? 'primary' : 'neutral'"
                       :variant="messageMode === 'ai_support' ? 'soft' : 'ghost'"

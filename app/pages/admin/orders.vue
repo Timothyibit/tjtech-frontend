@@ -241,7 +241,7 @@ const overrideActions = (order: any) => [
     <template #header>
       <UDashboardNavbar title="Orders & Revenue">
         <template #right>
-          <UButton label="Refresh Ledger" icon="i-lucide-refresh-cw" color="neutral" variant="ghost" :loading="ordersPending" @click="refreshOrders(); refreshStats()" />
+          <UButton label="Refresh Orders" icon="i-lucide-refresh-cw" color="neutral" variant="ghost" :loading="ordersPending" @click="refreshOrders(); refreshStats()" />
         </template>
       </UDashboardNavbar>
 
@@ -272,7 +272,7 @@ const overrideActions = (order: any) => [
           color="error"
           variant="subtle"
           title="Unable to Load Orders"
-          :description="ordersError.message || 'Could not reach the backend API.'"
+          :description="ordersError.message || 'Could not load orders right now.'"
           :actions="[{ label: 'Retry', onClick: () => { refreshOrders(); refreshStats(); } }]"
         />
 
@@ -405,7 +405,7 @@ const overrideActions = (order: any) => [
 
               <div class="flex flex-col items-start lg:items-end justify-between gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-gray-100 dark:border-gray-800 shrink-0">
                 <div class="text-left lg:text-right">
-                  <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">Total Ledger</p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">Order Total</p>
                   <p class="text-xl font-black text-gray-900 dark:text-white font-mono mt-0.5 tabular-nums">
                     {{ formatPrice(order.total_amount, order.currency) }}
                   </p>
@@ -515,7 +515,7 @@ const overrideActions = (order: any) => [
             </UFormField>
 
             <UFormField label="Refund Reason">
-              <UTextarea v-model="refundReason" :rows="3" placeholder="Explain the refund reason for internal audit logs..." class="w-full" />
+              <UTextarea v-model="refundReason" :rows="3" placeholder="Add a short note explaining the reason for this refund..." class="w-full" />
             </UFormField>
 
             <UCheckbox

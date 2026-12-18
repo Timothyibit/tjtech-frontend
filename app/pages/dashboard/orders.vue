@@ -62,8 +62,8 @@ const downloadAsset = async (productId: number) => {
     }
   } catch (err: any) {
     toast.add({
-      title: 'Access Denied',
-      description: err.response?._data?.message || 'Unable to fetch the secure asset.',
+      title: 'Download Unavailable',
+      description: err.response?._data?.message || 'Unable to start your download right now. Please try again.',
       color: 'error'
     })
   } finally {
@@ -96,7 +96,7 @@ const downloadAsset = async (productId: number) => {
         color="error"
         variant="subtle"
         title="Unable to Load Orders"
-        :description="error.message || 'Could not reach the backend server.'"
+        :description="error.message || 'Could not load your orders right now. Please try again.'"
         :actions="[{ label: 'Retry', onClick: () => refresh() }]"
         class="mb-6"
       />

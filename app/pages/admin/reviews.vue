@@ -182,7 +182,7 @@ const confirmDeleteReview = async () => {
           color="error"
           variant="subtle"
           title="Unable to Load Reviews"
-          :description="error.message || 'Could not fetch review statistics from backend.'"
+          :description="error.message || 'Could not load review statistics right now.'"
           :actions="[{ label: 'Retry', onClick: () => refresh() }]"
         />
 

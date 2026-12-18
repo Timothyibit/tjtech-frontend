@@ -82,7 +82,7 @@ async function handleDeleteAccount() {
     const errObj = err as { response?: { _data?: { message?: string } } }
     toast.add({
       title: 'Account Deletion Unavailable',
-      description: errObj?.response?._data?.message || 'Self-service account deletion is not enabled on the backend API yet.',
+      description: errObj?.response?._data?.message || 'Please contact our support team if you would like to close your account.',
       color: 'error'
     })
   } finally {

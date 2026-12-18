@@ -83,7 +83,7 @@ const formatPrice = (price: number) => {
           color="error"
           variant="subtle"
           title="Unable to Load Orders"
-          :description="error.message || 'Could not reach the backend API.'"
+          :description="error.message || 'Could not load your orders right now. Please try again.'"
           :actions="[{ label: 'Retry', onClick: () => refresh() }]"
         />
 

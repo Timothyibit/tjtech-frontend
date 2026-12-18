@@ -86,8 +86,8 @@ const formatPrice = (price: number | string, currency: string) => {
     <UContainer v-if="products && products.length" class="mb-16">
       <div class="text-center max-w-xl mx-auto mb-8">
         <UBadge label="Digital Products & Skills" color="primary" variant="subtle" size="sm" class="mb-2" />
-        <h2 class="text-2xl sm:text-3xl font-bold text-highlighted">Live Store Products</h2>
-        <p class="text-sm text-muted mt-1">Direct access to video courses, training modules, and hardware infrastructure.</p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-highlighted">Store Products &amp; Courses</h2>
+        <p class="text-sm text-muted mt-1">Explore courses, training kits, and ready-to-ship developer workstations.</p>
       </div>
 
       <UPageGrid>

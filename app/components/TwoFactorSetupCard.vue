@@ -97,7 +97,7 @@ async function fetchTwoFactorStatus() {
     })
     twoFactorStatus.value = res
   } catch (err: unknown) {
-    statusError.value = extractErrorMessage(err, 'Could not load 2FA status from the backend API.')
+    statusError.value = extractErrorMessage(err, 'Could not load your two-factor authentication settings right now.')
   } finally {
     isLoadingTwoFactor.value = false
   }

@@ -1,12 +1,12 @@
 title: A plan for every need
-description: Whether purchasing instant digital products or contracting custom enterprise engineering, T-J Technologies provides transparent pricing built for you.
+description: Whether buying ready-to-use digital products or commissioning custom business software, T-J Technologies offers clear, transparent pricing built for you.
 seo:
   title: Pricing & Consulting - T-J Technologies Limited
-  description: Transparent pricing for digital skills courses, enterprise system architecture, and custom RAG AI engineering contracts.
+  description: Transparent pricing for digital courses, business software development, and custom support solutions.
 navigation.icon: i-lucide-credit-card
 plans:
   - title: Technical Advisory & Sprints
-    description: Rapid architecture reviews, code audits, API bug fixes, or single-feature modules.
+    description: Focused platform reviews, speed optimizations, bug fixes, or single-feature additions.
     price:
       month: $250
       year: $500
@@ -19,14 +19,14 @@ plans:
       color: neutral
       variant: subtle
     features:
-      - Full codebase or API performance audit
-      - System architecture diagram & report
-      - High-priority bug fixes & refactoring
+      - Full site or application health review
+      - Clear improvement roadmap & recommendations
+      - Priority bug fixes & usability updates
       - 2 rounds of milestone revisions
       - Delivery within 3-5 business days
 
-  - title: Full-Stack Web Application
-    description: Production-grade Vue.js (Nuxt) frontend + Laravel API with secure database modeling.
+  - title: Custom Web Application
+    description: Complete, mobile-friendly web platform with customer accounts and online payments.
     price:
       month: $1,200
       year: $2,500
@@ -39,15 +39,15 @@ plans:
       to: https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share
       target: _blank
     features:
-      - Complete decoupled architecture (Nuxt 4 + Laravel)
-      - PostgreSQL database with schema migrations
-      - Sanctum token & cookie authentication
-      - Paystack / Flutterwave / Squad payment setup
-      - Automated CI/CD deployment to Vercel/Render
-      - 30 days of post-launch technical warranty
+      - Custom responsive storefront or client portal
+      - Fast search & organized customer data
+      - Secure login & two-factor protection
+      - Paystack / Flutterwave / Squad payment checkout
+      - Reliable cloud hosting setup
+      - 30 days of post-launch support included
 
-  - title: Enterprise Conglomerate Suite
-    description: Full-lifecycle enterprise engineering, custom RAG AI customer agents, and cloud vaults.
+  - title: Enterprise Business Suite
+    description: Full-lifecycle business platform with smart helpdesk tools, digital product delivery, and team roles.
     price:
       month: $3,500
       year: $5,000
@@ -59,32 +59,32 @@ plans:
       color: neutral
       variant: subtle
     features:
-      - Custom NVIDIA-accredited RAG AI Agent
-      - pgvector semantic document search
-      - Cloudflare R2 gated digital asset delivery
-      - Multi-role RBAC (Super Admin, Managers, Clients)
-      - Automated PDF invoicing & queue workers
-      - Dedicated SLA support & founder access
+      - Smart customer support assistant grounded in your FAQs
+      - Fast document & catalog search
+      - Protected digital file & course downloads
+      - Team roles for Admins, Support Agents & Customers
+      - Automated order receipts & email updates
+      - Dedicated priority support
 
 logos:
-  title: Powered by Enterprise Industry Standards
+  title: Built on Trusted Industry Standards
   icons:
     - i-simple-icons-nvidia
     - i-simple-icons-microsoft
     - i-simple-icons-huawei
-    - i-simple-icons-cloudflare
-    - i-simple-icons-postgresql
-    - i-simple-icons-laravel
+    - i-simple-icons-google
+    - i-simple-icons-github
+    - i-lucide-shield-check
 
 faq:
   title: Frequently asked questions
-  description: Clear answers about purchasing products and contracting T-J Technologies.
+  description: Clear answers about purchasing products and working with T-J Technologies.
   items:
-    - label: How do digital course and asset purchases work?
-      content: When you buy a digital course or technical module from our store, your payment is verified instantly via Paystack, Flutterwave, or Squad. Your customer dashboard immediately unlocks a cryptographically signed 15-minute expiring link to stream or download your asset from our secure Cloudflare R2 vault.
+    - label: How do digital course and file purchases work?
+      content: When you buy a digital course or software download from our store, your payment is confirmed right away via Paystack, Flutterwave, or Squad. Your dashboard immediately unlocks private access to stream or download your files anytime.
     - label: Can I hire Timothy Ibitoye via Upwork or Fiverr?
-      content: Yes. For client security and international currency handling, you can initiate contracts directly through Timothy's verified Upwork profile or Fiverr Pro gig packages.
-    - label: Do you provide custom invoices for corporate accounting?
-      content: Yes. All corporate contracts and store purchases generate verifiable VAT-compliant invoices with full business tax details for your accounting team.
+      content: Yes. For escrow protection and international currency convenience, you can start contracts directly through Timothy's verified Upwork profile or Fiverr packages.
+    - label: Do you provide official receipts for company accounting?
+      content: Yes. All store orders and client contracts generate clear, verifiable receipts and invoices for your accounting team.
     - label: What is the typical delivery timeline for custom software?
-      content: Advisory sprints take 3-5 days. Full-stack MVPs and web applications typically take 2-4 weeks. Enterprise-scale platforms with custom RAG AI agents are delivered across structured 4-6 week milestones.
+      content: Advisory sprints take 3-5 days. Custom web applications typically take 2-4 weeks. Larger business suites with custom automation and customer portals are delivered across structured 4-6 week milestones.

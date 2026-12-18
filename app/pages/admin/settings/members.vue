@@ -47,7 +47,7 @@ const refresh = async () => {
         }
       }))
   } catch (error: any) {
-    loadError.value = error?.response?._data?.message || error?.message || 'Unable to load workspace members from backend API.'
+    loadError.value = error?.response?._data?.message || error?.message || 'Unable to load workspace members right now.'
     members.value = []
   } finally {
     pending.value = false
@@ -88,7 +88,7 @@ const sendInvite = async () => {
   }
   isSubmitting.value = true
   try {
-    // Check if an account already exists and promote it, or create & promote via backend
+    // Check if an account already exists and promote it
     const res: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/customers`)
     const allUsers = Array.isArray(res) ? res : (res?.data || [])
     const existing = allUsers.find((u: any) => (u.email || '').toLowerCase() === inviteForm.email.toLowerCase().trim())
@@ -104,7 +104,7 @@ const sendInvite = async () => {
 
     toast.add({
       title: 'Member Access Updated',
-      description: `${existing.email} updated on the backend.`,
+      description: `${existing.email} access updated.`,
       color: 'success'
     })
     isInviteModalOpen.value = false
@@ -145,7 +145,7 @@ const handleRemoveMember = async (member: Member) => {
   } catch (error: any) {
     toast.add({
       title: 'Update Failed',
-      description: error?.response?._data?.message || 'Could not update member access on backend.',
+      description: error?.response?._data?.message || 'Could not update member access right now.',
       color: 'error'
     })
   }
@@ -160,14 +160,14 @@ const handleUpdateRole = async (member: Member, newRole: 'member' | 'owner') => 
     })
     toast.add({
       title: 'Role Updated',
-      description: `${member.name}'s role updated on the backend.`,
+      description: `${member.name}'s role has been updated.`,
       color: 'success'
     })
     await refresh()
   } catch (error: any) {
     toast.add({
       title: 'Update Failed',
-      description: error?.response?._data?.message || 'Could not update role on backend.',
+      description: error?.response?._data?.message || 'Could not update role right now.',
       color: 'error'
     })
   }
@@ -197,7 +197,7 @@ const handleUpdateRole = async (member: Member, newRole: 'member' | 'owner') => 
       icon="i-lucide-alert-triangle"
       color="error"
       variant="subtle"
-      title="Backend Error"
+      title="Unable to Load Team Members"
       :description="loadError"
       :actions="[{ label: 'Retry', onClick: refresh }]"
       class="mb-4"

@@ -155,7 +155,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     toast.add({ title: 'Welcome aboard!', description: 'Your account has been created.', color: 'success' })
     router.push(isAdmin.value ? '/admin' : '/dashboard')
   } catch (error: any) {
-    const errorMsg = error.data?.message || (error.data?.errors ? Object.values(error.data.errors).flat().join(' ') : null) || error.message || 'Unable to reach backend registration service. Please check your network and API status.'
+    const errorMsg = error.data?.message || (error.data?.errors ? Object.values(error.data.errors).flat().join(' ') : null) || error.message || 'Unable to complete sign up right now. Please check your connection and try again.'
     toast.add({
       title: 'Registration Failed',
       description: errorMsg,

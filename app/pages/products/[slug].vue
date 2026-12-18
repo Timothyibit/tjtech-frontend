@@ -343,8 +343,8 @@ const openAccordion = ref<string | null>('detail-1')
 const fulfillmentPromise = computed(() => {
   if (!product.value) return ''
   return product.value.type === 'hardware'
-    ? 'Tracked Courier Dispatch & 2-Year Enterprise Warranty'
-    : 'Instant Encrypted Cloudflare R2 Delivery & Official Invoice'
+    ? 'Tracked Delivery & 2-Year Warranty'
+    : 'Instant Digital Access & Official Receipt'
 })
 
 const productHighlights = computed(() => {
@@ -353,15 +353,15 @@ const productHighlights = computed(() => {
   }
   if (product.value?.type === 'hardware') {
     return [
-      'QA burn-in tested and certified before dispatch',
-      '2-year enterprise hardware warranty & technical diagnostics',
-      'Tracked nationwide and international logistics delivery'
+      'Quality-tested and inspected before shipping',
+      'Backed by a 2-year hardware warranty and repair support',
+      'Tracked nationwide and international doorstep delivery'
     ]
   }
   return [
-    'Instant encrypted Cloudflare R2 download after checkout',
-    'Verified purchase invoice issued automatically',
-    'Dedicated customer support via AI & specialist helpdesk'
+    'Ready to download right after checkout in your account',
+    'Official purchase receipt included automatically',
+    'Friendly customer support whenever you need help'
   ]
 })
 
@@ -832,7 +832,7 @@ const sortOptions = [
 
               <div v-else-if="!allowQty" class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                 <UIcon name="i-lucide-shield-check" class="w-4 h-4 text-primary shrink-0" />
-                <span>Single-license digital entitlement (1 unit per order) &middot; {{ fulfillmentPromise }}</span>
+                <span>Single-person license (1 per order) &middot; {{ fulfillmentPromise }}</span>
               </div>
 
               <div class="flex flex-col sm:flex-row gap-3">
@@ -927,9 +927,9 @@ const sortOptions = [
                 <div class="grid transition-all duration-300 ease-in-out bg-white dark:bg-gray-900" :style="{ gridTemplateRows: openAccordion === 'detail-2' ? '1fr' : '0fr' }">
                   <div class="overflow-hidden">
                     <div class="p-5 text-sm text-gray-600 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 leading-relaxed space-y-2">
-                      <p>Payments are processed securely via Paystack, Flutterwave, and Squad (GTCO) in NGN or USD.</p>
-                      <p v-if="product.type === 'hardware'">Hardware orders include tracked delivery, pre-dispatch QA verification, and a 2-year warranty. Refunds and cancellations are managed directly by T-J Tech Support.</p>
-                      <p v-else>Digital suites unlock immediately inside your dashboard under My Orders &amp; Downloads using time-limited encrypted R2 links.</p>
+                      <p>Safe and convenient checkout in NGN or USD using Paystack, Flutterwave, or Squad.</p>
+                      <p v-if="product.type === 'hardware'">Hardware orders ship with tracking updates, careful quality inspection, and a 2-year warranty. Cancellations and refunds are handled smoothly by our support team.</p>
+                      <p v-else>Your files and courses unlock immediately inside your dashboard under My Orders &amp; Downloads for private, secure access anytime.</p>
                     </div>
                   </div>
                 </div>
@@ -1006,7 +1006,7 @@ const sortOptions = [
                   rows="4"
                   required
                   class="block w-full p-3 text-sm text-gray-900 dark:text-white dark:bg-gray-800 bg-gray-50 rounded-lg border border-gray-300 dark:border-gray-700 focus:ring-primary focus:border-primary"
-                  placeholder="Share how this performed in your workflow or team..."
+                  placeholder="Share what you liked or how this product worked for you..."
                 />
 
                 <div class="text-right">

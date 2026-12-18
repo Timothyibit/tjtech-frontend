@@ -22,8 +22,7 @@ const emit = defineEmits(['update:modelValue'])
 const config = useRuntimeConfig()
 const isUploading = ref(false)
 
-// Native programmatic uploader for Cloudflare R2
-// Native programmatic uploader for Cloudflare R2
+// Native programmatic image uploader
 const triggerUpload = (callback: (url: string) => void) => {
   const input = document.createElement('input')
   input.type = 'file'
@@ -56,7 +55,7 @@ const triggerUpload = (callback: (url: string) => void) => {
         callback(response.url)
       }
     } catch (error) {
-      console.error('R2 Upload failed:', error)
+      console.error('Image upload failed:', error)
       alert('Failed to upload image. Ensure you are logged in and the image is under 10MB.')
     } finally {
       isUploading.value = false
@@ -244,7 +243,7 @@ const removeArrayItem = (blockIndex: number, field: string, itemIndex: number) =
           <UFormField label="Cover Image URL">
             <div class="flex gap-2 w-full">
               <UInput v-model="block.content.image_url" placeholder="https://..." icon="i-heroicons-photo" size="lg" class="flex-1" />
-              <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="lg" @click="triggerUpload((url) => block.content.image_url = url)" :loading="isUploading" title="Upload to Cloudflare R2" />
+              <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="lg" @click="triggerUpload((url) => block.content.image_url = url)" :loading="isUploading" title="Upload image" />
             </div>
           </UFormField>
         </div>
@@ -253,7 +252,7 @@ const removeArrayItem = (blockIndex: number, field: string, itemIndex: number) =
           <UFormField label="Image URL">
             <div class="flex gap-2 w-full">
               <UInput v-model="block.content.url" placeholder="https://..." size="lg" class="flex-1" />
-              <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="lg" @click="triggerUpload((url) => block.content.url = url)" :loading="isUploading" title="Upload to Cloudflare R2" />
+              <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="lg" @click="triggerUpload((url) => block.content.url = url)" :loading="isUploading" title="Upload image" />
             </div>
           </UFormField>
           <UFormField label="Alt Text (SEO)">
@@ -283,7 +282,7 @@ const removeArrayItem = (blockIndex: number, field: string, itemIndex: number) =
             <div class="flex-1 w-full space-y-4">
               <div class="flex gap-2 w-full">
                 <UInput v-model="img.url" placeholder="Image URL (https://...)" size="md" class="flex-1" />
-                <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="md" @click="triggerUpload((url) => img.url = url)" :loading="isUploading" title="Upload to Cloudflare R2" />
+                <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="md" @click="triggerUpload((url) => img.url = url)" :loading="isUploading" title="Upload image" />
               </div>
               <UInput v-model="img.alt" placeholder="Alt text..." size="md" class="w-full" />
             </div>
@@ -297,7 +296,7 @@ const removeArrayItem = (blockIndex: number, field: string, itemIndex: number) =
             <div class="flex-1 w-full space-y-4">
               <div class="flex gap-2 w-full">
                 <UInput v-model="img.url" placeholder="Image URL (https://...)" size="md" class="flex-1" />
-                <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="md" @click="triggerUpload((url) => img.url = url)" :loading="isUploading" title="Upload to Cloudflare R2" />
+                <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="md" @click="triggerUpload((url) => img.url = url)" :loading="isUploading" title="Upload image" />
               </div>
               <UInput v-model="img.alt" placeholder="Alt text..." size="md" class="w-full" />
             </div>
@@ -311,7 +310,7 @@ const removeArrayItem = (blockIndex: number, field: string, itemIndex: number) =
             <UInput v-model="block.content.url" placeholder="e.g., dQw4w9WgXcQ" size="lg" class="w-full" />
           </UFormField>
           <UFormField label="Hosting Platform">
-            <USelect v-model="block.content.platform" :items="[{label: 'YouTube', value: 'youtube'}, {label: 'Vimeo', value: 'vimeo'}, {label: 'Cloudflare R2 (MP4)', value: 'r2'}]" size="lg" class="w-full" />
+            <USelect v-model="block.content.platform" :items="[{label: 'YouTube', value: 'youtube'}, {label: 'Vimeo', value: 'vimeo'}, {label: 'Uploaded Video (MP4)', value: 'r2'}]" size="lg" class="w-full" />
           </UFormField>
         </div>
 
@@ -328,7 +327,7 @@ const removeArrayItem = (blockIndex: number, field: string, itemIndex: number) =
             <UFormField label="Image URL">
               <div class="flex gap-2 w-full">
                 <UInput v-model="block.content.image_url" placeholder="https://..." icon="i-heroicons-photo" size="lg" class="flex-1" />
-                <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="lg" @click="triggerUpload((url) => block.content.image_url = url)" :loading="isUploading" title="Upload to Cloudflare R2" />
+                <UButton icon="i-heroicons-cloud-arrow-up" color="white" size="lg" @click="triggerUpload((url) => block.content.image_url = url)" :loading="isUploading" title="Upload image" />
               </div>
             </UFormField>
             <UFormField label="Text Content">
@@ -370,7 +369,7 @@ const removeArrayItem = (blockIndex: number, field: string, itemIndex: number) =
 
         <div v-else-if="block.type === 'code'" class="space-y-4">
           <UFormField label="Programming Language">
-            <USelect v-model="block.content.language" :items="[{label: 'JavaScript/TS', value: 'javascript'}, {label: 'PHP / Laravel', value: 'php'}, {label: 'Vue / HTML', value: 'vue'}, {label: 'CSS', value: 'css'}, {label: 'Bash / Terminal', value: 'bash'}]" size="lg" class="w-full md:w-1/3" />
+            <USelect v-model="block.content.language" :items="[{label: 'JavaScript/TS', value: 'javascript'}, {label: 'PHP', value: 'php'}, {label: 'Vue / HTML', value: 'vue'}, {label: 'CSS', value: 'css'}, {label: 'Bash / Terminal', value: 'bash'}]" size="lg" class="w-full md:w-1/3" />
           </UFormField>
           <UFormField label="Code Block">
             <UTextarea v-model="block.content.code" placeholder="console.log('Hello World');" :rows="6" class="w-full font-mono text-sm bg-gray-900 text-gray-100 dark:bg-black p-4 rounded-lg" />

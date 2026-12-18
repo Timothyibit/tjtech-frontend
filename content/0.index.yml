@@ -1,8 +1,8 @@
-title: Scale Your Enterprise with [T-J Technologies]{class="text-primary"}
-description: High-performance decoupled web applications, NVIDIA-certified RAG AI customer agents, continental EdTech systems, and cloud infrastructure engineered for longevity. Built for you.
+title: Scale Your Business with [T-J Technologies]{class="text-primary"}
+description: Custom software platforms, smart customer support tools, digital education systems, and reliable hardware built to help your business grow. Built for you.
 seo:
-  title: T-J Technologies Limited - Enterprise Software, RAG AI & Cloud Infrastructure
-  description: T-J Technologies Limited delivers production-grade Vue.js frontends, Laravel APIs, RAG AI agents, and secure cloud infrastructure. Built for you.
+  title: T-J Technologies Limited - Business Software, Digital Products & IT Solutions
+  description: T-J Technologies Limited delivers reliable custom software, smart customer support, digital courses, and business hardware. Built for you.
 navigation: false
 hero:
   links:
@@ -18,62 +18,62 @@ hero:
       variant: subtle
       to: /chat
 sections:
-  - title: Enterprise Software & AI Advisory
-    description: High-level consultancy and full-stack implementation across software architecture, artificial intelligence, cybersecurity frameworks, and digital transformation for corporate and government entities.
+  - title: Business Software & Smart Automation
+    description: Practical consulting and end-to-end software development covering web platforms, smart automation, digital security, and team tools for growing companies.
     id: features
     orientation: horizontal
     features:
-      - name: NVIDIA-Certified RAG AI Engineering
-        description: Custom LLM agents with Retrieval-Augmented Generation, vector embeddings, and strict firewalls to keep your enterprise data safe.
+      - name: Smart Knowledge & Support Tools
+        description: Custom automated assistants trained on your approved help guides and product documentation while keeping private company data strictly protected.
         icon: i-lucide-cpu
-      - name: Modern Decoupled Architecture
-        description: High-performance Vue.js (Nuxt 4) frontends paired with robust Laravel APIs for modular scaling and seamless future mobile app pivots.
+      - name: Fast, Future-Ready Platforms
+        description: Clean, responsive web and mobile experiences designed to load quickly, stay easy to maintain, and grow smoothly alongside your business.
         icon: i-lucide-layers
-      - name: Cloud Infrastructure & Security
-        description: Certified cloud computing (Huawei HCIA) and Microsoft security frameworks ensuring 99.99% uptime and zero-vulnerability deployments.
+      - name: Certified Security & Uptime
+        description: Industry-recognized security and cloud practices that protect customer accounts, safeguard payments, and keep your services online around the clock.
         icon: i-lucide-shield-check
-  - title: Built for High-Impact Enterprises
-    description: Everything you need to launch, scale, and automate your operations. From customer-facing marketing portals to multi-gateway payment ledgers, ship faster with production-ready patterns.
+  - title: Built for Growing Organizations
+    description: Everything you need to launch, sell, and manage operations smoothly—from customer portals and online stores to multi-currency billing.
     orientation: horizontal
     reverse: true
     features:
-      - name: EdTech & Human Capacity Building
-        description: Designing and managing proprietary Learning Management Systems (Edges Africa) to scale digital education and vocational skills.
+      - name: Learning & Workforce Training
+        description: Building and operating online learning platforms (Edges Africa) to deliver courses, technical training, and team upskilling at scale.
         icon: i-lucide-graduation-cap
-      - name: PropTech & Smart Real Estate
-        description: Advanced Laravel-based platforms powering digital property management, smart-home integration, and real estate logistics.
+      - name: Real Estate & Property Operations
+        description: Modern software platforms simplifying property management, automated tenant billing, maintenance tracking, and real estate operations.
         icon: i-lucide-building-2
-      - name: Multi-Gateway Pan-African Commerce
-        description: Multi-currency checkout in USD and NGN with high-speed automated processing via Paystack, Flutterwave, and Squad.
+      - name: Flexible African & Global Payments
+        description: Smooth online checkout in Naira (NGN) and US Dollars (USD) with instant confirmation via Paystack, Flutterwave, and Squad.
         icon: i-lucide-globe
 features:
-  title: Everything You Need to Scale
-  description: Stop rebuilding infrastructure from scratch. Focus on your unique business goals while T-J Technologies handles the architectural foundations with battle-tested patterns.
+  title: Everything You Need to Grow
+  description: Focus on serving your customers while T-J Technologies handles the software, store experience, and day-to-day reliability.
   items:
-    - title: Unique & Lasting Solutions
-      description: Tailored architecture engineered from first principles to solve exact business bottlenecks without technical debt.
+    - title: Tailored to Your Goals
+      description: Solutions designed around your exact workflow and customer needs instead of forcing your team into rigid templates.
       icon: i-lucide-sparkles
-    - title: Professionally In-Depth
-      description: Founded and led by certified full-stack engineers with deep competencies in AI agents, systems architecture, and security.
+    - title: Experienced Engineering Team
+      description: Led by certified engineers and specialists focused on clean design, practical usability, and long-term reliability.
       icon: i-lucide-award
-    - title: Gated Digital Delivery
-      description: Cloudflare R2 cloud vaults with zero egress fees and cryptographically signed 15-minute download links for digital courses and video assets.
+    - title: Private Digital Delivery
+      description: Courses, guides, and digital downloads unlock automatically inside your customer account right after checkout with protected access.
       icon: i-lucide-lock
-    - title: Asynchronous Processing
-      description: Resilient queue workers handling transaction verification, automated PDF invoicing, and real-time email dispatch.
+    - title: Instant Receipts & Updates
+      description: Automatic order confirmations, official receipts, and timely email notifications keep your buyers informed at every step.
       icon: i-lucide-workflow
-    - title: Strict Role-Based Access (RBAC)
-      description: Database-enforced multi-tiered separation of concerns between Super Admins, Managers, Support Agents, and Customers.
+    - title: Clear Team Permissions
+      description: Organized workspace roles so managers, support staff, and customers each see the tools and information meant for them.
       icon: i-lucide-users
-    - title: Enterprise Grade & Certified
-      description: Built to rigorous industry standards with battle-tested security, robust automated testing, and guaranteed uptime.
+    - title: Dependable & Verified Quality
+      description: Every release is carefully tested for speed, security, and ease of use across desktop and mobile devices.
       icon: i-lucide-badge-check
 testimonials:
-  headline: Trusted by Partners & Enterprises
-  title: Delivering High-Impact Engineering Globally
-  description: See how corporate clients, founders, and educational institutions leverage T-J Technologies to build and scale with confidence.
+  headline: Trusted by Partners & Businesses
+  title: Delivering Reliable Digital Solutions
+  description: See how business owners, founders, and institutions work with T-J Technologies to launch and grow with confidence.
   items:
-    - quote: T-J Technologies brought architectural clarity to our LMS infrastructure. Their mastery of decoupled frontends and high-throughput APIs allowed us to scale without performance hiccups.
+    - quote: T-J Technologies brought clarity and speed to our learning platform. Our students and instructors enjoy a smooth, reliable experience even during peak enrollment.
       user:
         name: Edges Africa Operations
         description: Educational Technology Partner
@@ -81,7 +81,7 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=1
-    - quote: The RAG customer support agent developed for our platform cut query response times to zero while strictly keeping our core financial database firewalled. Remarkable engineering.
+    - quote: The smart helpdesk built for our platform answers common customer questions immediately while keeping sensitive account records private. Remarkable work.
       user:
         name: Enterprise FinTech Client
         description: Upwork Enterprise Client
@@ -89,15 +89,15 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=7
-    - quote: From system design to production deployment, Timothy and T-J Technologies deliver world-class code with zero fluff. Every deadline was beaten, and the system runs effortlessly.
+    - quote: From early planning to launch day, Timothy and T-J Technologies delivered clean, dependable work. Every deadline was met and our team loves using the platform.
       user:
         name: Real Estate Logistics Firm
-        description: PropTech Solutions Partner
+        description: Property Operations Partner
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=3
-    - quote: The digital skills modules and Cloudflare R2 video delivery system are lightning fast. Our students across Nigeria and Ghana stream technical lectures with zero buffering.
+    - quote: The video courses and downloadable study kits load fast and reliably. Students across Nigeria and Ghana access lessons with zero hassle.
       user:
         name: Dr. Aisha Bello
         description: University Academic Lead
@@ -105,7 +105,7 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=5
-    - quote: TrendNarra needed a high-performance content hub capable of handling sudden traffic spikes during major tech breaking news. T-J Technologies engineered exactly that.
+    - quote: TrendNarra needed a fast publishing hub capable of handling sudden reader traffic during breaking news. T-J Technologies delivered exactly that.
       user:
         name: Michael Okonjo
         description: Digital Media Director
@@ -113,15 +113,15 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=8
-    - quote: Bank-grade security and zero technical debt. Timothy structured our Laravel API and Sanctum authentication to pass our corporate compliance audit on day one.
+    - quote: Strong security practices and zero shortcuts. Their team structured our login and account protections so we passed our compliance review on day one.
       user:
         name: David Adeyemi
-        description: Cloud Security Consultant
+        description: Security Consultant
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=9
-    - quote: Integrating Paystack, Flutterwave, and Squad into a single automated payment ledger with background invoice generation saved our accounting team 20 hours a week.
+    - quote: Bringing Paystack, Flutterwave, and Squad together with automatic order receipts saved our finance team more than 20 hours every week.
       user:
         name: Sarah Mensah
         description: FinTech Operations Lead
@@ -129,7 +129,7 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=10
-    - quote: Professionalism from consultation to deployment. T-J Technologies is our go-to engineering partner for custom system design and hardware procurement.
+    - quote: Clear communication from consultation to delivery. T-J Technologies is our go-to partner for custom software and developer hardware.
       user:
         name: Emmanuel Chinedu
         description: Industrial Procurement Director
@@ -137,7 +137,7 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=11
-    - quote: The Nuxt 4 architecture and clean API contracts made onboarding our internal development team effortless. We were shipping new features in days.
+    - quote: Their clean setup and clear documentation made it easy for our internal team to jump right in and launch new customer features within days.
       user:
         name: Marcus Adebayo
         description: VP of Engineering
@@ -145,7 +145,7 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=12
-    - quote: Their technical advisory sprint saved us months of wasted R&D. The architecture report clearly pinpointed our database bottlenecks and security holes.
+    - quote: Their advisory sprint saved us months of trial and error. The review clearly highlighted quick wins for speed and customer security.
       user:
         name: Rachel Zimmerman
         description: Operations Director
@@ -153,15 +153,15 @@ testimonials:
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=14
-    - quote: Exceptional execution speed and deep cloud knowledge. The deployment pipelines on Vercel and Render run seamlessly with zero downtime.
+    - quote: Fast turnaround and dependable delivery. Our site updates roll out smoothly without interrupting active customers.
       user:
         name: Thomas Weber
-        description: Infrastructure Lead
+        description: Operations Lead
         to: https://github.com/Timothyibit
         target: _blank
         avatar:
           src: https://i.pravatar.cc/120?img=13
-    - quote: Having a dedicated RAG agent trained strictly on our product docs reduced our level-1 customer support tickets by over 60% within the first month.
+    - quote: Having an automated help tool trained strictly on our product guides cut routine support questions by over 60% in the first month.
       user:
         name: Sophia Martinez
         description: Head of Customer Experience
@@ -170,8 +170,8 @@ testimonials:
         avatar:
           src: https://i.pravatar.cc/120?img=15
 cta:
-  title: Ready to Build Something Extraordinary?
-  description: Partner with T-J Technologies Limited for software advisory, enterprise full-stack engineering, or explore our digital products.
+  title: Ready to Build Something Great?
+  description: Partner with T-J Technologies Limited for custom software, business advisory, or explore our ready-to-use digital products.
   links:
     - label: View Solutions & Pricing
       to: /pricing

@@ -115,7 +115,7 @@ function senderBadge(senderType: string, senderName: string) {
     return { label: `${senderName} (Specialist)`, color: 'success' as const }
   }
   if (senderType === 'support_assistant') {
-    return { label: 'Support Assistant', color: 'neutral' as const }
+    return { label: 'Automated Helper', color: 'neutral' as const }
   }
   return { label: senderName || 'Customer', color: 'primary' as const }
 }

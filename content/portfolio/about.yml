@@ -1,35 +1,35 @@
 title: About Timothy Ibitoye
-description: Founder & Managing Director at T-J Technologies Limited. Full-Stack Software Engineer, Systems Architect, and NVIDIA-Certified AI Agent Developer.
+description: Founder & Managing Director at T-J Technologies Limited. Software Engineer, Cloud Practitioner, and Builder of Customer-Focused Platforms.
 content: |
-  Hi, I'm **Timothy Ibitoye**, a Software Engineer, Systems Architect, and the Founder & Managing Director of **T-J Technologies Limited**.
+  Hi, I'm **Timothy Ibitoye**, a Software Engineer and the Founder & Managing Director of **T-J Technologies Limited**.
 
-  With an academic background in Computer Science from the **University of Abuja** and extensive industry practice, I specialize in building mission-critical digital systems—decoupling frontend interfaces with **Vue.js & Nuxt** from enterprise **Laravel APIs**, while architecting scalable PostgreSQL databases and vector memory engines.
+  With a background in Computer Science from the **University of Abuja** and hands-on industry experience, I specialize in building dependable digital platforms—pairing fast, intuitive customer storefronts and dashboards with reliable security, clean data management, and scalable cloud hosting.
 
-  ### Verified Certifications & Technical Accreditations
+  ### Verified Certifications & Accreditations
 
-  My engineering approach is grounded in continuous mastery and world-class technical standards:
+  My work is grounded in continuous learning and recognized industry standards:
 
-  * **NVIDIA:** Certificate of Competency in *Building RAG Agents with LLMs* (awarded by Greg Estes, VP NVIDIA).
+  * **NVIDIA:** Certificate of Competency in *Building AI Agents* (awarded by Greg Estes, VP NVIDIA).
   * **Microsoft Learn Student Ambassador:** Recognition in *Microsoft Security Solutions, Innovation, and Cybersecurity Pathways*.
-  * **Huawei ICT Academy:** Certified in *HCIA-Cloud Computing V5.5* (Certificate Code: 20260322000622).
-  * **NACOS (University of Abuja Chapter):** Department of Computer Science leader and technical mentor.
+  * **Huawei ICT Academy:** Certified in *Cloud Computing (HCIA V5.5)* (Certificate Code: 20260322000622).
+  * **NACOS (University of Abuja Chapter):** Computer Science student leader and technical mentor.
 
-  ### Engineering Philosophy
+  ### Approach to Building Software
 
-  I believe that world-class software is defined by **clarity of architecture, longevity, and measurable business impact**. Rather than cobbling together brittle abstractions, I build modular, service-oriented systems that companies can scale for a decade without technical debt.
+  I believe great software should feel **effortless to use, dependable under load, and built to last**. Rather than overcomplicating products with fragile shortcuts, I design practical systems that teams can grow and maintain for years.
 
-  Whether implementing enterprise RAG AI support agents with strict database firewalls, building multi-gateway payment ledgers in USD/NGN, or delivering high-throughput continental Learning Management Systems, my focus is unwavering: delivering software that is *Built For You*.
+  Whether creating smart customer help tools that protect private data, integrating smooth multi-currency online payments in USD and NGN, or operating large-scale digital learning portals, my goal stays consistent: building software that is *Built For You*.
 
-  ### Key Ventures & Flagship Deployments
+  ### Key Ventures & Projects
 
-  * **Edges Africa:** A proprietary continental Learning Management System (LMS) designed to scale digital education and technical vocational skills across Africa.
-  * **TrendNarra:** A digital media and journalism platform focused on high-impact information technology reporting.
-  * **PropTech Solutions:** Advanced Laravel-based platforms powering modern property management, real estate logistics, and smart-home integration.
-  * **T-J Technologies Platform:** A decoupled micro-tier enterprise commerce, LMS, and RAG AI customer support system.
+  * **Edges Africa:** An online Learning Management System (LMS) helping learners across Africa build practical technical and career skills.
+  * **TrendNarra:** A digital media and journalism platform covering technology stories and regional innovation.
+  * **PropTech Solutions:** Modern digital platforms simplifying property management, billing, and real estate operations.
+  * **T-J Technologies Store & Platform:** Our flagship storefront, customer portal, and dedicated support experience.
 
-  ### Collaborate & Hire
+  ### Work With Me
 
-  I consult for corporate institutions, government bodies, and high-growth startups globally across my verified platforms:
+  I partner with businesses, institutions, and founders worldwide across trusted platforms:
 
   * [Upwork Profile](https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share)
   * [Fiverr Pro Gigs](https://www.fiverr.com/users/timothyibit/seller_dashboard)
@@ -39,4 +39,4 @@ images:
   - src: /assets/aistudio/timothy_photo_66d453d4.jpg
     alt: Timothy Ibitoye - Founder & Managing Director, T-J Technologies Limited
   - src: https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=1200
-    alt: Systems Architecture & Engineering
+    alt: Software Engineering & Product Design

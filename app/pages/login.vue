@@ -57,7 +57,7 @@ const config = useRuntimeConfig()
 const errorBanner = computed(() => {
   const err = route.query.error ? String(route.query.error) : ''
   if (err === 'backend_unavailable' || authStatus.value === 'backend_unavailable') {
-    return 'Unable to verify your session because the backend server is currently unreachable. Please try again once the server is online.'
+    return 'We could not verify your session right now. Please try again in a moment.'
   }
   if (err === 'session_expired') {
     return 'Your session has expired or is no longer valid. Please sign in again.'
@@ -210,8 +210,8 @@ onMounted(async () => {
       })
     } else if (err === 'backend_unavailable') {
       toast.add({
-        title: 'Backend Unreachable',
-        description: 'Cannot verify session while the backend API server is offline.',
+        title: 'Connection Issue',
+        description: 'We could not reach our servers right now. Please try again in a moment.',
         color: 'error'
       })
     } else if (err === 'session_expired') {
@@ -282,7 +282,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     await navigatePostAuth()
   } catch (error: unknown) {
     const errObj = error as { data?: { message?: string }, message?: string, statusCode?: number }
-    const errorMsg = errObj.data?.message || errObj.message || (errObj.statusCode ? `Server returned HTTP ${errObj.statusCode}` : 'Unable to connect to the backend API server. Please check that your API server is running.')
+    const errorMsg = errObj.data?.message || errObj.message || (errObj.statusCode ? `Unable to sign in right now (error ${errObj.statusCode}).` : 'Unable to connect right now. Please check your connection and try again.')
     toast.add({
       title: 'Login Failed',
       description: errorMsg,
