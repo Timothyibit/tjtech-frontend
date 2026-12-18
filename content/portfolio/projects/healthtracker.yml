@@ -1,21 +1,26 @@
-title: HealthTracker — UniAbuja Wellness & Telemetry App
-category: Health & Analytics
-role: Team Lead & Backend/Systems Engineer (Group 8 · UA-CSC204/206)
-description: Full-stack wellness and activity tracking web application built by Computer Science students at the University of Abuja. Combines Node.js, Express, MongoDB, Passport.js + bcrypt authentication, Chart.js visual telemetry, and an integrated BMI calculator across nutrition, hydration, weight, and exercise logs.
-impact: Shipped complete authentication, multi-chart progress analytics, and daily biometric calculators under academic systems engineering requirements.
-image: /assets/aistudio/ft1_428ba7a1.png
+title: "HealthTracker — Digital Wellness & Health Analytics"
+category: "HealthTech"
+role: "Technical Lead & Full-Stack Software Engineer"
+description: "A collaborative academic software engineering project developed by Computer Science students at the University of Abuja. Enables users to monitor nutrition, hydration, physical activity and personal wellness through interactive dashboards, secure user accounts and integrated health calculators."
+impact: "Demonstrated the practical application of software engineering and data visualization to personal health and wellness management."
+image: "/assets/aistudio/ft1_428ba7a1.png"
 screenshots:
-  - /assets/aistudio/ft1_428ba7a1.png
-  - /assets/aistudio/ft2_0961aebd.png
-  - /assets/aistudio/ft3_773f43f7.png
-  - /assets/aistudio/ft4_2763dc3f.png
-  - /assets/aistudio/ft5_e47c0179.png
-  - /assets/aistudio/ft6_b8299f0b.png
-  - /assets/aistudio/ft7_ed49b34e.png
-  - /assets/aistudio/ft8_3a497563.png
-  - /assets/aistudio/ft9_d9099a76.png
-  - /assets/aistudio/ft10_70cd41d5.png
-url: https://lnkd.in/dCsGGFqu
-repoUrl: https://github.com/Timothyibit
-tags: ["Node.js", "Express", "MongoDB", "Passport.js", "Chart.js", "MaterialUI"]
-date: 2025-06-01T00:00:00.000Z
+  - "/assets/aistudio/ft1_428ba7a1.png"
+  - "/assets/aistudio/ft2_0961aebd.png"
+  - "/assets/aistudio/ft3_773f43f7.png"
+  - "/assets/aistudio/ft4_2763dc3f.png"
+  - "/assets/aistudio/ft5_e47c0179.png"
+  - "/assets/aistudio/ft6_b8299f0b.png"
+  - "/assets/aistudio/ft7_ed49b34e.png"
+  - "/assets/aistudio/ft8_3a497563.png"
+  - "/assets/aistudio/ft9_d9099a76.png"
+  - "/assets/aistudio/ft10_70cd41d5.png"
+url: "https://lnkd.in/dCsGGFqu"
+repoUrl: "https://github.com/Timothyibit"
+tags:
+  - "HealthTech"
+  - "Data Visualization & Analytics"
+  - "Node.js"
+  - "Express"
+  - "MongoDB"
+date: "2025-06-01T00:00:00.000Z"

@@ -1,18 +1,21 @@
-title: Selected Projects & Shipped Platforms
-description: Production web platforms, offline-first mobile apps, EdTech ecosystems, real estate engines, and applied engineering case studies delivered by Timothy Ibitoye and T-J Technologies Limited.
+title: "Selected Work & Case Studies"
+description: "A collection of digital products, software platforms and technology solutions developed by Timothy Ibitoye and T-J Technologies. Each project reflects a commitment to engineering excellence, thoughtful design and practical innovation — transforming real-world challenges into reliable digital experiences."
+seo:
+  title: "Projects & Case Studies — Timothy Ibitoye"
+  description: "Explore digital platforms, mobile applications, PropTech systems, EdTech ecosystems and AI-driven solutions developed by Timothy Ibitoye and T-J Technologies."
 links:
   - label: "Hire on Upwork"
     to: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
     target: "_blank"
     color: "primary"
     icon: "i-simple-icons-upwork"
-  - label: "View Online CV"
+  - label: "View CV"
     to: "https://timothyibitoye.cv/"
     target: "_blank"
     color: "neutral"
     variant: "outline"
     icon: "i-lucide-file-text"
-  - label: "Email Timothy"
+  - label: "Get in Touch"
     to: "mailto:timothyibit@gmail.com"
     color: "neutral"
     variant: "subtle"

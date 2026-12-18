@@ -38,34 +38,31 @@ defineProps<{
           :key="index"
           :initial="{ opacity: 0, transform: 'translateY(14px)' }"
           :while-in-view="{ opacity: 1, transform: 'translateY(0)' }"
-          :transition="{ delay: 0.15 * index }"
+          :transition="{ delay: 0.12 * index }"
           :in-view-options="{ once: true }"
-          class="text-muted flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-1 min-w-0"
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-x-3 gap-y-0.5 py-2 border-b border-default/40 last:border-b-0 min-w-0"
         >
-          <p class="text-xs sm:text-sm tabular-nums whitespace-nowrap shrink-0">
-            {{ experience.date }}
-          </p>
-          <USeparator class="hidden sm:block flex-1 min-w-4" />
-          <ULink
-            class="flex items-center gap-1.5 min-w-0 sm:ml-auto"
-            :to="experience.company.url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="text-xs sm:text-sm truncate">
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-highlighted leading-snug">
               {{ experience.position }}
-            </span>
-            <div
-              class="inline-flex items-center gap-1 shrink-0"
+            </p>
+            <ULink
+              class="inline-flex items-center gap-1 text-xs font-medium hover:underline mt-0.5"
               :style="{ color: experience.company.color }"
+              :to="experience.company.url"
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              <span class="text-xs sm:text-sm font-medium whitespace-nowrap">{{ experience.company.name }}</span>
+              <span>{{ experience.company.name }}</span>
               <UIcon
                 :name="experience.company.logo"
-                class="size-4 shrink-0"
+                class="size-3.5 shrink-0"
               />
-            </div>
-          </ULink>
+            </ULink>
+          </div>
+          <p class="text-xs text-muted tabular-nums whitespace-nowrap shrink-0">
+            {{ experience.date }}
+          </p>
         </Motion>
       </div>
     </template>

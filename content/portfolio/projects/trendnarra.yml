@@ -1,19 +1,24 @@
-title: TrendNarra — Digital Media & Editorial Hub
-category: Media & Publishing
-role: Full-Stack Software Engineer & UI/UX Designer
-contributors: Built in collaboration with Precious Ibitoye
-description: Modern digital storytelling and journalism platform built with Next.js App Router, MongoDB Atlas, and Prisma ORM. Includes OAuth login (Google & GitHub), rich editorial publishing studio, Editor's Pick curation, live comments, topic search, and dark/light reading themes.
-impact: Fast, distraction-free publishing and reader discovery engineered for storytelling across Africa and global audiences.
-image: /assets/aistudio/tr_Home_Page_51287f3d.png
+title: "TrendNarra — Digital Media & Publishing Platform"
+category: "Digital Media"
+role: "Full-Stack Software Engineer & Digital Product Designer"
+contributors: "Built in collaboration with Precious Ibitoye"
+description: "A modern editorial and digital publishing platform designed to support independent journalism, storytelling and audience engagement. Features an integrated editorial workspace, secure authentication, content discovery, editorial curation, reader engagement and customizable reading experiences."
+impact: "Delivered a streamlined publishing environment that supports content creators and improves the digital reading experience."
+image: "/assets/aistudio/tr_Home_Page_51287f3d.png"
 screenshots:
-  - /assets/aistudio/tr_Home_Page_51287f3d.png
-  - /assets/aistudio/home_page_a797902b.png
-  - /assets/aistudio/tr_blog_5b88662b.png
-  - /assets/aistudio/tr_add_blog_5119e667.png
-  - /assets/aistudio/tr_admin_dashboard_8410dd76.png
-  - /assets/aistudio/blog_white_theme_698ca81e.png
-  - /assets/aistudio/blog_comment_80a8f996.png
-url: https://lnkd.in/dWkgC-D5
-repoUrl: https://github.com/Timothyibit
-tags: ["Next.js", "MongoDB Atlas", "Prisma", "NextAuth", "Rich Text Studio"]
-date: 2025-10-15T00:00:00.000Z
+  - "/assets/aistudio/tr_Home_Page_51287f3d.png"
+  - "/assets/aistudio/home_page_a797902b.png"
+  - "/assets/aistudio/tr_blog_5b88662b.png"
+  - "/assets/aistudio/tr_add_blog_5119e667.png"
+  - "/assets/aistudio/tr_admin_dashboard_8410dd76.png"
+  - "/assets/aistudio/blog_white_theme_698ca81e.png"
+  - "/assets/aistudio/blog_comment_80a8f996.png"
+url: "https://lnkd.in/dWkgC-D5"
+repoUrl: "https://github.com/Timothyibit"
+tags:
+  - "Digital Media"
+  - "Content Management"
+  - "Next.js"
+  - "MongoDB Atlas"
+  - "Prisma"
+date: "2025-10-15T00:00:00.000Z"

@@ -1,38 +1,41 @@
-title: Speaking, Workshops & Technical Mentorship
-description: Practical sessions, campus bootcamps, cloud fundamentals briefings, and design-to-code workshops led by Timothy Ibitoye.
+title: "Speaking, Technical Education & Mentorship"
+description: "Sharing knowledge. Inspiring innovation. Empowering the next generation of technology professionals through presentations, workshops and mentorship across software engineering, artificial intelligence, cloud computing, cybersecurity and digital product development."
+seo:
+  title: "Speaking, Workshops & Mentorship — Timothy Ibitoye"
+  description: "Technical presentations, workshops, mentorship and community conversations led by Timothy Ibitoye across AI, cloud architecture, cybersecurity and product engineering."
 links:
-  - label: Invite Timothy to Speak
-    size: md
+  - label: "Invite Timothy to Speak"
+    size: "md"
     to: "mailto:timothyibit@gmail.com"
     icon: "i-lucide-mail"
 events:
-  - category: Live talk
-    title: "From Figma Mockups to Production Next.js: Shipping 3 Student Products in One Semester"
-    date: 2025-11-14T00:00:00.000Z
-    location: "Google Developer Students Club (GDSC UR), University of Abuja"
-    url: "https://www.linkedin.com/in/timothyibit/"
-  - category: Conference
-    title: "Designing Guardrailed RAG Workflows With NVIDIA LLM Agent Patterns"
-    date: 2025-12-12T00:00:00.000Z
+  - category: "Conference"
+    title: "Building Reliable AI Systems with Retrieval-Augmented Generation (RAG)"
+    date: "2025-12-12T00:00:00.000Z"
     location: "AI Engineering Showcase · Abuja"
     url: "https://www.linkedin.com/in/timothyibit/"
-  - category: Conference
-    title: "Huawei HCIA Cloud Computing & Resilient Multi-Currency Platform Design"
-    date: 2025-10-20T00:00:00.000Z
+  - category: "Conference"
+    title: "Cloud Architecture and Resilient Digital Payment Systems"
+    date: "2025-10-20T00:00:00.000Z"
     location: "Huawei ICT Academy Study Group"
     url: "https://www.linkedin.com/in/timothyibit/"
-  - category: Conference
-    title: "Zero-Trust Identity, Microsoft Entra ID & Securing Modern Web Apps"
-    date: 2024-11-18T00:00:00.000Z
+  - category: "Conference"
+    title: "Zero-Trust Architecture, Identity Management and Modern Application Security"
+    date: "2024-11-18T00:00:00.000Z"
     location: "Microsoft Security & Compliance Track"
     url: "https://www.linkedin.com/in/timothyibit/"
-  - category: Live talk
-    title: "Human Profit Engineering: Building Offline-First Software for Real-World Constraints"
-    date: 2025-07-15T00:00:00.000Z
+  - category: "Live talk"
+    title: "From Concept to Production: Bridging Product Design and Software Engineering"
+    date: "2025-11-14T00:00:00.000Z"
+    location: "Google Developer Student Clubs, University of Abuja"
+    url: "https://www.linkedin.com/in/timothyibit/"
+  - category: "Live talk"
+    title: "Human-Centered Engineering: Building Accessible and Offline-First Digital Solutions"
+    date: "2025-07-15T00:00:00.000Z"
     location: "NACOS, University of Abuja Chapter"
     url: "https://www.linkedin.com/company/t-j-tech"
-  - category: Podcast
-    title: "Why Practical Skills, Live Projects & Systems Thinking Matter in Digital Careers"
-    date: 2025-10-15T00:00:00.000Z
+  - category: "Podcast"
+    title: "Building a Career in Technology Through Practical Experience and Systems Thinking"
+    date: "2025-10-15T00:00:00.000Z"
     location: "TrendNarra Tech & Career Dialogue"
     url: "https://lnkd.in/dWkgC-D5"

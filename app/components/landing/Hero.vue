@@ -7,10 +7,12 @@ interface HeroImage {
 
 interface HeroPage {
   title?: string
+  tagline?: string
   description?: string
   hero?: {
     links?: Array<Record<string, unknown>>
     images?: HeroImage[]
+    availabilityLabel?: string
   }
 }
 
@@ -29,7 +31,8 @@ const emit = defineEmits<{
   <UPageHero
     :ui="{
       headline: 'flex items-center justify-center',
-      title: 'text-shadow-md max-w-lg mx-auto',
+      title: 'text-shadow-md max-w-2xl mx-auto',
+      description: 'max-w-2xl mx-auto',
       links: 'mt-4 flex-col justify-center items-center'
     }"
   >
@@ -77,7 +80,13 @@ const emit = defineEmits<{
           delay: 0.15
         }"
       >
-        {{ page.title }}
+        <span class="block">{{ page.title }}</span>
+        <span
+          v-if="page.tagline"
+          class="block text-sm sm:text-base font-medium text-primary tracking-normal mt-2.5 text-shadow-none"
+        >
+          {{ page.tagline }}
+        </span>
       </Motion>
     </template>
 
@@ -134,7 +143,7 @@ const emit = defineEmits<{
             class="gap-2"
             :to="global.available ? global.meetingLink : ''"
             :target="global.available ? '_blank' : undefined"
-            :label="global.available ? 'Available for new projects' : 'Not available at the moment'"
+            :label="global.available ? (page.hero?.availabilityLabel || 'Available for Projects & Strategic Collaborations') : 'Not available at the moment'"
           >
             <template #leading>
               <span class="relative flex size-2">

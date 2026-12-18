@@ -9,7 +9,7 @@ export default defineAppConfig({
     picture: {
       dark: '/assets/aistudio/timothy_photo_66d453d4.jpg',
       light: '/assets/aistudio/timothy_photo_66d453d4.jpg',
-      alt: 'Timothy Ibitoye — Project Manager, Systems Engineer, AI Systems Implementor & Software Engineer'
+      alt: 'Timothy Ibitoye — Founder of T-J Technologies, Software Engineer & AI Solutions Engineer'
     },
     meetingLink: 'https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share',
     cvLink: 'https://timothyibitoye.cv/',

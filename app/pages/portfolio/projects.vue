@@ -122,8 +122,8 @@ useSeoMeta({
       :title="page.title"
       :description="page.description"
       :ui="{
-        title: 'mx-0! text-left',
-        description: 'mx-0! text-left',
+        title: 'mx-0! text-left max-w-2xl',
+        description: 'mx-0! text-left max-w-2xl',
         links: 'justify-start'
       }"
     >
@@ -142,7 +142,7 @@ useSeoMeta({
           />
           <UButton
             :to="`mailto:${global.email}`"
-            label="Email Timothy"
+            label="Get in Touch"
             icon="i-lucide-mail"
             color="neutral"
             variant="subtle"
@@ -157,12 +157,12 @@ useSeoMeta({
       }"
     >
       <!-- Subtle category filters -->
-      <div class="flex flex-wrap items-center gap-2 pb-8 mb-4 border-b border-default/60">
+      <div class="flex flex-wrap items-center gap-2 pb-8 mb-2 border-b border-default/60">
         <button
           v-for="cat in categories"
           :key="cat"
           type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
           :class="activeCategory === cat
             ? 'bg-primary text-white'
             : 'bg-elevated/60 text-muted hover:text-highlighted'"
@@ -172,114 +172,114 @@ useSeoMeta({
         </button>
       </div>
 
-      <Motion
-        v-for="(project, index) in filteredProjects"
-        :key="project.title"
-        :initial="{ opacity: 0, transform: 'translateY(10px)' }"
-        :while-in-view="{ opacity: 1, transform: 'translateY(0)' }"
-        :transition="{ delay: 0.08 * index }"
-        :in-view-options="{ once: true }"
-        class="mb-12 last:mb-0"
-      >
-        <UPageCard
-          :title="project.title"
-          :description="project.description"
-          orientation="horizontal"
-          variant="naked"
-          :reverse="index % 2 === 1"
-          class="group"
-          :ui="{
-            wrapper: 'max-sm:order-last'
-          }"
+      <div class="divide-y divide-default/60">
+        <Motion
+          v-for="(project, index) in filteredProjects"
+          :key="project.title"
+          :initial="{ opacity: 0, transform: 'translateY(12px)' }"
+          :while-in-view="{ opacity: 1, transform: 'translateY(0)' }"
+          :transition="{ delay: 0.06 * index }"
+          :in-view-options="{ once: true }"
         >
-          <template #leading>
-            <span class="text-sm text-muted tabular-nums">
-              {{ new Date(project.date || Date.now()).getFullYear() }}
-              <span
-                v-if="project.category"
-                aria-hidden="true"
-              > · </span>
-              <span v-if="project.category">{{ project.category }}</span>
-            </span>
-          </template>
+          <article class="group py-10 first:pt-6 last:pb-2 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+            <!-- Narrative Copy Column -->
+            <div
+              class="lg:col-span-6 space-y-3.5 min-w-0 order-2"
+              :class="index % 2 === 1 ? 'lg:order-2' : 'lg:order-1'"
+            >
+              <p class="text-xs sm:text-sm text-muted tabular-nums">
+                <span>{{ project.category }}</span>
+                <span aria-hidden="true"> · </span>
+                <span>{{ new Date(project.date || Date.now()).getFullYear() }}</span>
+              </p>
 
-          <template #description>
-            <div class="space-y-2">
-              <p class="text-sm text-muted leading-relaxed">
+              <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-highlighted leading-snug">
+                {{ project.title }}
+              </h2>
+
+              <p class="text-sm sm:text-base text-muted leading-relaxed">
                 {{ project.description }}
               </p>
+
               <p
                 v-if="project.impact"
-                class="text-xs text-highlighted/90"
+                class="text-xs sm:text-sm text-highlighted/90 leading-relaxed"
               >
-                Outcome: {{ project.impact }}
+                <span class="font-semibold">Impact:</span> {{ project.impact }}
               </p>
+
               <p
                 v-if="project.tags?.length"
-                class="text-xs text-muted"
+                class="text-xs text-muted pt-0.5"
               >
                 {{ project.tags.join(' · ') }}
               </p>
-            </div>
-          </template>
 
-          <template #footer>
-            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <div class="flex flex-wrap items-center gap-5 pt-2">
+                <button
+                  type="button"
+                  class="text-sm text-primary flex items-center gap-1 font-medium cursor-pointer hover:underline"
+                  @click="openGallery(project, 0)"
+                >
+                  <span>View More</span>
+                  <UIcon
+                    name="i-lucide-arrow-right"
+                    class="size-4 text-primary transition-transform group-hover:translate-x-1"
+                  />
+                </button>
+
+                <ULink
+                  v-if="project.url"
+                  :to="project.url"
+                  :target="project.url.startsWith('http') ? '_blank' : undefined"
+                  rel="noopener noreferrer"
+                  class="text-xs sm:text-sm text-muted hover:text-highlighted inline-flex items-center gap-1"
+                >
+                  <span>Live Link</span>
+                  <UIcon
+                    name="i-lucide-arrow-up-right"
+                    class="size-3.5"
+                  />
+                </ULink>
+
+                <ULink
+                  v-if="project.secondaryUrl"
+                  :to="project.secondaryUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs sm:text-sm text-muted hover:text-highlighted inline-flex items-center gap-1"
+                >
+                  <span>{{ project.secondaryLabel || 'Learn More' }}</span>
+                  <UIcon
+                    name="i-lucide-external-link"
+                    class="size-3.5"
+                  />
+                </ULink>
+              </div>
+            </div>
+
+            <!-- Unsquashed Responsive Image Column -->
+            <div
+              class="lg:col-span-6 w-full min-w-0 order-1"
+              :class="index % 2 === 1 ? 'lg:order-1' : 'lg:order-2'"
+            >
               <button
                 type="button"
-                class="text-sm text-primary flex items-center gap-1 font-medium cursor-pointer hover:underline"
+                class="block w-full aspect-[16/10] rounded-xl overflow-hidden border border-default shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                :class="isSquareGameImage(project) ? 'bg-[#262626]' : 'bg-muted'"
                 @click="openGallery(project, 0)"
               >
-                <span>View More</span>
-                <UIcon
-                  name="i-lucide-arrow-right"
-                  class="size-4 text-primary transition-transform group-hover:translate-x-1"
-                />
+                <img
+                  :src="project.image"
+                  :alt="project.title"
+                  class="w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
+                  :class="isSquareGameImage(project) ? 'object-contain p-3' : 'object-cover object-top'"
+                >
               </button>
-              <ULink
-                v-if="project.url"
-                :to="project.url"
-                :target="project.url.startsWith('http') ? '_blank' : undefined"
-                rel="noopener noreferrer"
-                class="text-xs text-muted hover:text-highlighted inline-flex items-center gap-1"
-              >
-                <span>Live Link</span>
-                <UIcon
-                  name="i-lucide-arrow-up-right"
-                  class="size-3.5"
-                />
-              </ULink>
-              <ULink
-                v-if="project.secondaryUrl"
-                :to="project.secondaryUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-xs text-muted hover:text-highlighted inline-flex items-center gap-1"
-              >
-                <span>{{ project.secondaryLabel || 'Learn More' }}</span>
-                <UIcon
-                  name="i-lucide-external-link"
-                  class="size-3.5"
-                />
-              </ULink>
             </div>
-          </template>
-
-          <button
-            type="button"
-            class="block w-full h-52 sm:h-56 rounded-lg overflow-hidden border border-default cursor-pointer"
-            :class="isSquareGameImage(project) ? 'bg-[#262626]' : 'bg-muted'"
-            @click="openGallery(project, 0)"
-          >
-            <img
-              :src="project.image"
-              :alt="project.title"
-              class="w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
-              :class="isSquareGameImage(project) ? 'object-contain p-2' : 'object-cover object-top'"
-            >
-          </button>
-        </UPageCard>
-      </Motion>
+          </article>
+        </Motion>
+      </div>
     </UPageSection>
 
     <PortfolioProjectLightbox

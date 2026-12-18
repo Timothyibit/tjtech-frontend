@@ -1,17 +1,22 @@
-title: Big Dream Homes & Apartments — PropTech Platform
-category: PropTech & Web
-role: Lead Full-Stack Engineer & UI/UX Architect
-contributors: Collaboration with GenNextJs & David Ibitoye
-description: Digitized an Abuja real estate firm from manual spreadsheets into a fast Next.js 14 App Router and MongoDB/Prisma engine featuring custom RBAC admin controls, investor favorites, location & plot-size filtering, dark/light themes, and instant WhatsApp inspection booking.
-impact: Automated property inventory management across Karasana & Idu estates with mobile-first Cloudinary media delivery.
-image: /assets/aistudio/bg3_0ed03a66.png
+title: "Big Dream Homes & Apartments — Real Estate Technology Platform"
+category: "PropTech"
+role: "Lead Full-Stack Software Engineer & Digital Product Designer"
+contributors: "Collaboration with GenNextJs & David Ibitoye"
+description: "A comprehensive property management and discovery platform designed to modernize real estate operations and improve the property investment experience. Integrates digital property listings, advanced search and filtering, investor engagement tools, secure administrative workflows and WhatsApp-enabled inspection booking."
+impact: "Transformed manual property management processes into a centralized, accessible digital platform."
+image: "/assets/aistudio/bg3_0ed03a66.png"
 screenshots:
-  - /assets/aistudio/bg3_0ed03a66.png
-  - /assets/aistudio/bg4_b7f8c480.png
-  - /assets/aistudio/bg5_f4da9a2e.png
-  - /assets/aistudio/bg6_4839d36e.png
-  - /assets/aistudio/big_dream_892b6fd8.png
-url: https://lnkd.in/emxVY_4G
-repoUrl: https://github.com/Timothyibit
-tags: ["Next.js 14", "MongoDB", "Prisma", "NextAuth RBAC", "Tailwind CSS", "Cloudinary"]
-date: 2026-01-15T00:00:00.000Z
+  - "/assets/aistudio/bg3_0ed03a66.png"
+  - "/assets/aistudio/bg4_b7f8c480.png"
+  - "/assets/aistudio/bg5_f4da9a2e.png"
+  - "/assets/aistudio/bg6_4839d36e.png"
+  - "/assets/aistudio/big_dream_892b6fd8.png"
+url: "https://lnkd.in/emxVY_4G"
+repoUrl: "https://github.com/Timothyibit"
+tags:
+  - "PropTech"
+  - "Digital Transformation"
+  - "Next.js 14"
+  - "MongoDB"
+  - "Prisma"
+date: "2026-01-15T00:00:00.000Z"

@@ -1,12 +1,17 @@
-title: T-J Technologies Commerce & Support Platform
-category: Web & SaaS
-role: Founder, Systems Architect & Lead Full-Stack Engineer
-description: Unified digital commerce storefront, encrypted 2FA customer account portal, protected software delivery, multi-currency checkout (Paystack, Flutterwave, Squad), and dedicated customer support workspace.
-impact: End-to-end NGN & USD checkout, automated order fulfillment, RBAC admin suite, and unified support routing.
-image: /assets/aistudio/T-J_Technologies_3d_55267ffa.png
+title: "T-J Technologies — Digital Commerce & Customer Experience Platform"
+category: "E-Commerce"
+role: "Founder & Lead Software Engineer"
+description: "An integrated digital commerce and customer service platform designed to streamline software distribution, online payments, customer account management and technical support. Incorporates multi-currency payment processing, secure authentication, automated order fulfillment and role-based administrative controls."
+impact: "Unified commerce, customer management and support operations within a centralized digital ecosystem."
+image: "/assets/aistudio/T-J_Technologies_3d_55267ffa.png"
 screenshots:
-  - /assets/aistudio/T-J_Technologies_3d_55267ffa.png
-url: /products
-repoUrl: https://github.com/Timothyibit
-tags: ["Nuxt 4", "Laravel API", "TypeScript", "2FA Security", "Paystack & Flutterwave"]
-date: 2026-04-01T00:00:00.000Z
+  - "/assets/aistudio/T-J_Technologies_3d_55267ffa.png"
+url: "/products"
+repoUrl: "https://github.com/Timothyibit"
+tags:
+  - "E-Commerce"
+  - "Enterprise Software"
+  - "Nuxt 4"
+  - "Laravel API"
+  - "Payment Integrations"
+date: "2026-04-01T00:00:00.000Z"

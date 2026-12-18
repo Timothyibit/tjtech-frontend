@@ -1,18 +1,23 @@
-title: Edges Africa — Continental EdTech LMS
-category: EdTech & SaaS
-role: Full-Stack Software Engineer & Product Designer
-description: Full-stack learning management ecosystem built for African students and instructors—delivering Video.js course playback, interactive module/lesson curriculum authoring, quiz & assignment grading, analytics dashboards, and smart course discovery.
-impact: Dedicated student & instructor portals supporting structured video, text, quiz, and assignment workflows at scale.
-image: /assets/aistudio/home_b993fb65.png
+title: "Edges Africa — Learning Management Platform"
+category: "EdTech"
+role: "Full-Stack Software Engineer & Digital Product Designer"
+description: "A comprehensive digital learning ecosystem designed to expand access to practical education and professional development across Africa. Provides dedicated learning and instructor environments, structured course delivery, multimedia content, assessments, curriculum management and performance analytics."
+impact: "Enabled structured digital learning and streamlined educational content management through an integrated platform."
+image: "/assets/aistudio/home_b993fb65.png"
 screenshots:
-  - /assets/aistudio/home_b993fb65.png
-  - /assets/aistudio/std_dash_17fd63db.png
-  - /assets/aistudio/Course_Builder_e540c593.png
-  - /assets/aistudio/Instructor_Dsh_63f076cf.png
-  - /assets/aistudio/course__f127f1c8.png
-  - /assets/aistudio/course_play_12260367.png
-  - /assets/aistudio/Instructor_659b42f9.png
-url: https://dashboard.edgesafrica.org/
-repoUrl: https://github.com/Timothyibit
-tags: ["Next.js", "EdTech LMS", "Course Builder", "Video.js", "Instructor Analytics"]
-date: 2025-12-01T00:00:00.000Z
+  - "/assets/aistudio/home_b993fb65.png"
+  - "/assets/aistudio/std_dash_17fd63db.png"
+  - "/assets/aistudio/Course_Builder_e540c593.png"
+  - "/assets/aistudio/Instructor_Dsh_63f076cf.png"
+  - "/assets/aistudio/course__f127f1c8.png"
+  - "/assets/aistudio/course_play_12260367.png"
+  - "/assets/aistudio/Instructor_659b42f9.png"
+url: "https://dashboard.edgesafrica.org/"
+repoUrl: "https://github.com/Timothyibit"
+tags:
+  - "EdTech"
+  - "SaaS"
+  - "Learning Management Platform"
+  - "Video.js"
+  - "Analytics"
+date: "2025-12-01T00:00:00.000Z"

@@ -1,28 +1,57 @@
 <script setup lang="ts">
-import { computed, watch } from "vue";
-import type { IndexCollectionItem } from "@nuxt/content";
+import { computed, watch } from 'vue'
+
+interface BlogPostRaw {
+  id?: string | number
+  slug?: string
+  title?: string
+  excerpt?: string
+  description?: string
+  published_at?: string
+  date?: string
+  image?: string | { src: string }
+  authors?: Array<Record<string, unknown>>
+  badge?: string | { label: string }
+}
+
+interface BlogPage {
+  blog?: {
+    title?: string
+    description?: string
+  }
+}
 
 defineProps<{
-  page: IndexCollectionItem;
-}>();
+  page: BlogPage
+}>()
 
-const config = useRuntimeConfig();
-const { publishedArticles, syncArticlesFromApi } = useTjStoreData();
+const config = useRuntimeConfig()
+const { publishedArticles, syncArticlesFromApi } = useTjStoreData()
 
-const { data: rawPosts } = useAsyncData("landing-articles", async () => {
+const { data: rawPosts } = useAsyncData('landing-articles', async () => {
   try {
-    return await $fetch(`${config.public.apiBaseUrl}/v1/articles`);
+    return await $fetch(`${config.public.apiBaseUrl}/v1/articles`)
   } catch {
-    return null;
+    return null
   }
-}, { server: false, lazy: true });
+}, { server: false, lazy: true })
 
 watch(rawPosts, (val) => {
-  if (val) syncArticlesFromApi(val);
-}, { immediate: true });
+  if (val) syncArticlesFromApi(val)
+}, { immediate: true })
 
 const posts = computed(() => {
-  return (publishedArticles.value || []).slice(0, 3).map((post: any) => ({
+  const seen = new Set<string>()
+  const unique: BlogPostRaw[] = []
+
+  for (const post of (publishedArticles.value || []) as BlogPostRaw[]) {
+    const key = String(post.title || post.slug || post.id || '').trim().toLowerCase()
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    unique.push(post)
+  }
+
+  return unique.slice(0, 3).map(post => ({
     title: post.title,
     description: post.excerpt || post.description,
     path: `/blog/${post.slug || post.id}`,
@@ -30,24 +59,27 @@ const posts = computed(() => {
     image: post.image,
     authors: post.authors || [],
     badge: post.badge
-  }));
-});
+  }))
+})
 </script>
 
 <template>
   <UPageSection
-    :title="page.blog.title"
-    :description="page.blog.description"
+    :title="page.blog?.title || 'Insights & Perspectives'"
+    :description="page.blog?.description || 'Exploring software engineering, emerging technologies, digital transformation and product innovation.'"
     :ui="{
       container: 'px-0 pt-0! sm:gap-6 lg:gap-8',
       title: 'text-left text-xl sm:text-xl lg:text-2xl font-medium',
-      description: 'text-left mt-2 text-sm sm:text-md lg:text-sm text-muted',
+      description: 'text-left mt-2 text-sm sm:text-md lg:text-sm text-muted max-w-2xl'
     }"
   >
-    <UBlogPosts orientation="vertical" class="gap-4 lg:gap-y-4">
+    <UBlogPosts
+      orientation="vertical"
+      class="gap-4 lg:gap-y-4"
+    >
       <UBlogPost
         v-for="(post, index) in posts"
-        :key="index"
+        :key="post.path || index"
         orientation="horizontal"
         variant="naked"
         v-bind="post"
@@ -55,7 +87,7 @@ const posts = computed(() => {
         :ui="{
           root: 'group relative lg:items-start lg:flex ring-0 hover:ring-0',
           body: 'px-0!',
-          header: 'hidden',
+          header: 'hidden'
         }"
       >
         <template #footer>

@@ -30,8 +30,8 @@ defineProps<{
 <template>
   <UPageSection
     v-if="page.certifications?.length"
-    title="Education & Certifications"
-    description="Academic foundation in Computer Science paired with verified global credentials."
+    title="Education & Professional Credentials"
+    description="A foundation in Computer Science complemented by industry-recognized technical training and professional certifications across software engineering, artificial intelligence, cloud computing and cybersecurity."
     :ui="{
       container: 'px-0 pt-0! gap-6',
       title: 'text-left text-xl sm:text-xl lg:text-2xl font-medium',

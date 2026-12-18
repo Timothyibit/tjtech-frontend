@@ -112,6 +112,15 @@ useSeoMeta({
     <LandingTestimonials :page="page" />
     <LandingFAQ :page="page" />
 
+    <UPageCTA
+      v-if="page.cta"
+      :title="page.cta.title"
+      :description="page.cta.description"
+      :links="page.cta.links"
+      variant="subtle"
+      class="mb-10"
+    />
+
     <PortfolioProjectLightbox
       v-model:open="lightboxOpen"
       :project="activeProject"
