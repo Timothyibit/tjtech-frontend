@@ -10,18 +10,16 @@ defineProps<{
 
 <template>
   <div
-    class="bg-white p-2 flex flex-col drop-shadow-2xl transition-transform duration-300 ease-in-out hover:scale-105 hover:rotate-0 hover:z-10"
-    :class="[
-      index % 2 === 0 ? '-rotate-5' : 'rotate-5',
-      index % 2 === 0 ? 'hover:-translate-x-4' : 'hover:translate-x-4'
-    ]"
+    class="bg-white dark:bg-neutral-900 p-2.5 pb-3 rounded-xl border border-default shadow-md transition-transform duration-200 ease-out hover:scale-105 hover:rotate-0 hover:z-10"
+    :class="index % 2 === 0 ? '-rotate-2' : 'rotate-2'"
   >
     <img
       :src="image.src"
       :alt="image.alt"
-      class="size-32 object-cover"
+      class="w-36 h-36 sm:w-44 sm:h-44 rounded-lg object-cover"
+      :class="image.src.includes('timothy_photo') ? 'object-[50%_15%]' : 'object-center'"
     >
-    <span class="w-32 text-xs text-black font-serif font-medium text-center mt-2">
+    <span class="block w-36 sm:w-44 text-xs text-highlighted font-medium text-center mt-2 truncate">
       {{ image.alt }}
     </span>
   </div>

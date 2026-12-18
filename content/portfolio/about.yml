@@ -1,42 +1,32 @@
 title: About Timothy Ibitoye
-description: Founder & Managing Director at T-J Technologies Limited. Software Engineer, Cloud Practitioner, and Builder of Customer-Focused Platforms.
+description: Project Manager, Systems Engineer, AI Systems Implementor, Software Engineer, and UI/UX Product Designer building dependable software in Abuja, Nigeria.
+seo:
+  title: About Timothy Ibitoye — Systems Engineer, PM, AI & Product Designer
+  description: Learn about Timothy Ibitoye's background at the University of Abuja, leadership at T-J Technologies Limited & GDSC, verified certifications, and software craftsmanship.
 content: |
-  Hi, I'm **Timothy Ibitoye**, a Software Engineer and the Founder & Managing Director of **T-J Technologies Limited**.
+  I am **Timothy Ibitoye**, a multidisciplinary **Project Manager, Systems Engineer, AI Systems Implementor, Full-Stack Software Engineer, and Product Designer (UI/UX)** based in Abuja, Nigeria, and Founder of **T-J Technologies Limited** (RC: 9232247).
 
-  With a background in Computer Science from the **University of Abuja** and hands-on industry experience, I specialize in building dependable digital platforms—pairing fast, intuitive customer storefronts and dashboards with reliable security, clean data management, and scalable cloud hosting.
+  Studying **B.Sc. Computer Science** at the **University of Abuja** (2023–2026) alongside over six years of hands-on full-stack software delivery and creative direction since 2020, I bridge technical product strategy, pixel-accurate design in **Figma**, resilient cloud architecture, and applied cybersecurity.
 
-  ### Verified Certifications & Accreditations
+  ### The Human Profit Philosophy
 
-  My work is grounded in continuous learning and recognized industry standards:
+  At **T-J Technologies Limited**, we measure technology by **Human Profit**—accessible, unpretentious, privacy-respecting software engineered to solve tangible problems for businesses, ministries, educators, and learners rather than locking people behind bloated complexity.
 
-  * **NVIDIA:** Certificate of Competency in *Building AI Agents* (awarded by Greg Estes, VP NVIDIA).
-  * **Microsoft Learn Student Ambassador:** Recognition in *Microsoft Security Solutions, Innovation, and Cybersecurity Pathways*.
-  * **Huawei ICT Academy:** Certified in *Cloud Computing (HCIA V5.5)* (Certificate Code: 20260322000622).
-  * **NACOS (University of Abuja Chapter):** Computer Science student leader and technical mentor.
+  Whether implementing **offline-first mobile software** for thousands of ministry readers (`MDMI Devotionals`), modernizing manual **real estate operations** into automated Next.js & MongoDB workflows (`Big Dream Homes`), orchestrating **continental learning portals** (`Edges Africa`), or tuning REST APIs for a **30% speed improvement**, the goal stays constant: software that is secure, maintainable, and *Built For You*.
 
-  ### Approach to Building Software
+  ### Community, Mentorship & Leadership
 
-  I believe great software should feel **effortless to use, dependable under load, and built to last**. Rather than overcomplicating products with fragile shortcuts, I design practical systems that teams can grow and maintain for years.
+  * **Google Developer Students Club (GDSC UR, UniAbuja):** Frontend Developer & UI/UX Design Lead guiding collaborative student sprints to ship 3 production web projects and driving 40% workshop growth.
+  * **NACOS (University of Abuja) & Peer Coding Mentor:** Supporting fellow Computer Science students through hackathons, architecture reviews, and career readiness.
+  * **Cowrywise Student Ambassador:** Championing campus financial literacy and digital product awareness.
+  * **Digital Design Educator (Lily Press):** Delivering 50+ brand and publishing projects while mentoring 20+ designers in Adobe Photoshop and Illustrator.
 
-  Whether creating smart customer help tools that protect private data, integrating smooth multi-currency online payments in USD and NGN, or operating large-scale digital learning portals, my goal stays consistent: building software that is *Built For You*.
-
-  ### Key Ventures & Projects
-
-  * **Edges Africa:** An online Learning Management System (LMS) helping learners across Africa build practical technical and career skills.
-  * **TrendNarra:** A digital media and journalism platform covering technology stories and regional innovation.
-  * **PropTech Solutions:** Modern digital platforms simplifying property management, billing, and real estate operations.
-  * **T-J Technologies Store & Platform:** Our flagship storefront, customer portal, and dedicated support experience.
-
-  ### Work With Me
-
-  I partner with businesses, institutions, and founders worldwide across trusted platforms:
-
-  * [Upwork Profile](https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share)
-  * [Fiverr Pro Gigs](https://www.fiverr.com/users/timothyibit/seller_dashboard)
-  * [LinkedIn Network](https://www.linkedin.com/in/timothyibit)
-  * [GitHub Open Source](https://github.com/Timothyibit)
 images:
   - src: /assets/aistudio/timothy_photo_66d453d4.jpg
-    alt: Timothy Ibitoye - Founder & Managing Director, T-J Technologies Limited
-  - src: https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=1200
-    alt: Software Engineering & Product Design
+    alt: "Timothy Ibitoye"
+  - src: /assets/aistudio/home_b993fb65.png
+    alt: "Edges Africa LMS"
+  - src: /assets/aistudio/bg3_0ed03a66.png
+    alt: "Big Dream PropTech"
+  - src: /assets/aistudio/mdmi_devotional_app_launch_e819ee99.jpg
+    alt: "MDMI Devotionals App"

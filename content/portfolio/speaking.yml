@@ -1,32 +1,38 @@
-title: Workshops & Speaking Sessions
-description: Training sessions, masterclasses, and talks covering smart automation, cloud security, and practical software design.
+title: Speaking, Workshops & Technical Mentorship
+description: Practical sessions, campus bootcamps, cloud fundamentals briefings, and design-to-code workshops led by Timothy Ibitoye.
 links:
-  - label: Book Speaking or Workshop
+  - label: Invite Timothy to Speak
     size: md
-    to: "mailto:tjtechnologiesltd@gmail.com"
+    to: "mailto:timothyibit@gmail.com"
+    icon: "i-lucide-mail"
 events:
   - category: Live talk
-    title: "Designing Helpful Support Assistants With Clear Knowledge Guardrails"
+    title: "From Figma Mockups to Production Next.js: Shipping 3 Student Products in One Semester"
+    date: 2025-11-14T00:00:00.000Z
+    location: "Google Developer Students Club (GDSC UR), University of Abuja"
+    url: "https://www.linkedin.com/in/timothyibit/"
+  - category: Conference
+    title: "Designing Guardrailed RAG Workflows With NVIDIA LLM Agent Patterns"
     date: 2025-12-12T00:00:00.000Z
-    location: "NVIDIA Deep Learning Institute / AI Studio"
-    url: "https://www.linkedin.com/in/timothyibit"
+    location: "AI Engineering Showcase · Abuja"
+    url: "https://www.linkedin.com/in/timothyibit/"
   - category: Conference
-    title: "Securing Modern Web Platforms & Account Identity"
-    date: 2024-09-18T00:00:00.000Z
-    location: "Microsoft Learn Student Ambassadors Workshop"
-    url: "https://www.linkedin.com/in/timothyibit"
+    title: "Huawei HCIA Cloud Computing & Resilient Multi-Currency Platform Design"
+    date: 2025-10-20T00:00:00.000Z
+    location: "Huawei ICT Academy Study Group"
+    url: "https://www.linkedin.com/in/timothyibit/"
   - category: Conference
-    title: "Cloud Reliability & Infrastructure Essentials (HCIA)"
-    date: 2024-03-22T00:00:00.000Z
-    location: "Huawei ICT Academy Masterclass"
-    url: "https://www.linkedin.com/in/timothyibit"
+    title: "Zero-Trust Identity, Microsoft Entra ID & Securing Modern Web Apps"
+    date: 2024-11-18T00:00:00.000Z
+    location: "Microsoft Security & Compliance Track"
+    url: "https://www.linkedin.com/in/timothyibit/"
   - category: Live talk
-    title: "Building Scalable Web & Mobile Products for Growing Teams"
-    date: 2024-07-15T00:00:00.000Z
+    title: "Human Profit Engineering: Building Offline-First Software for Real-World Constraints"
+    date: 2025-07-15T00:00:00.000Z
     location: "NACOS, University of Abuja Chapter"
-    url: "https://www.linkedin.com/in/timothyibit"
-  - category: Podcast
-    title: "The Future of African EdTech & Online Learning Platforms"
-    date: 2024-11-05T00:00:00.000Z
-    location: "TrendNarra Tech Podcast (Guest)"
     url: "https://www.linkedin.com/company/t-j-tech"
+  - category: Podcast
+    title: "Why Practical Skills, Live Projects & Systems Thinking Matter in Digital Careers"
+    date: 2025-10-15T00:00:00.000Z
+    location: "TrendNarra Tech & Career Dialogue"
+    url: "https://lnkd.in/dWkgC-D5"

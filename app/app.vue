@@ -18,7 +18,7 @@ useHead({
 })
 
 useSeoMeta({
-  titleTemplate: '%s - Nuxt SaaS template',
+  titleTemplate: '%s · T-J Technologies Limited',
   twitterCard: 'summary_large_image'
 })
 

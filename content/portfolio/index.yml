@@ -1,115 +1,262 @@
 title: "Timothy Ibitoye"
-description: "Software Engineer, Product Builder & Founder at T-J Technologies Limited"
+description: "Project Manager · Systems Engineer · AI Systems Implementor · Software Engineer · Product Designer (UI/UX) · Cybersecurity & Cloud Practitioner"
 seo:
-  title: "Timothy Ibitoye - Software Engineer & Product Founder"
-  description: "Official portfolio of Timothy Ibitoye, Founder & Managing Director at T-J Technologies Limited. Building reliable business software, smart customer tools, and digital learning platforms."
+  title: "Timothy Ibitoye — Systems Engineer, AI Implementor, Software Engineer & Product Designer"
+  description: "Executive portfolio of Timothy Ibitoye: Project Manager, Systems Engineer, AI Systems Implementor, Full-Stack Software Engineer, and UI/UX Product Designer based in Abuja, Nigeria."
 hero:
+  location: "Abuja, Federal Capital Territory, Nigeria"
+  availability: "Open to Strategic Projects & Advisory"
+  headline: "Engineering Resilient Systems, AI Workflows & Human-Centered Products."
+  summary: "I bridge project strategy, UI/UX product design, full-stack software engineering, cloud security, and applied AI implementation to ship dependable platforms built around human profit."
   links:
-    - label: "View Projects & Assets"
+    - label: "Explore Selected Work"
       to: "/portfolio/projects"
       color: "primary"
+      icon: "i-lucide-arrow-right"
+      trailing: true
+    - label: "View Online CV"
+      to: "https://timothyibitoye.cv/"
+      target: "_blank"
+      color: "neutral"
+      variant: "outline"
+      icon: "i-lucide-file-text"
     - label: "Hire on Upwork"
       to: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
       target: "_blank"
       color: "neutral"
       variant: "subtle"
       icon: "i-simple-icons-upwork"
-    - label: "Fiverr Gigs"
-      to: "https://www.fiverr.com/users/timothyibit/seller_dashboard"
-      target: "_blank"
-      color: "neutral"
-      variant: "subtle"
+  profiles:
+    - label: "LinkedIn"
+      to: "https://www.linkedin.com/in/timothyibit/"
+      icon: "i-simple-icons-linkedin"
+    - label: "GitHub"
+      to: "https://github.com/Timothyibit"
+      icon: "i-simple-icons-github"
+    - label: "Fiverr"
+      to: "https://www.fiverr.com/timothyibit"
       icon: "i-simple-icons-fiverr"
+    - label: "Freelancer"
+      to: "https://www.freelancer.com/u/timothyibit"
+      icon: "i-lucide-globe"
+    - label: "Email"
+      to: "mailto:timothyibit@gmail.com"
+      icon: "i-lucide-mail"
+  metrics:
+    - value: "6+ Yrs"
+      label: "Hands-On Engineering & Design"
+    - value: "30%"
+      label: "Faster API & Database Load Times"
+    - value: "40%"
+      label: "Workshop Growth via Figma UI/UX"
+    - value: "8 Certs"
+      label: "NVIDIA, Microsoft, Huawei & Cisco"
   images:
-    - src: /hero/random-1.avif
-      alt: Product Showcase 1
-    - src: /hero/random-2.avif
-      alt: Product Showcase 2
-    - src: /hero/random-3.avif
-      alt: Product Showcase 3
-    - src: /hero/random-4.avif
-      alt: Product Showcase 4
-    - src: /hero/random-5.avif
-      alt: Product Showcase 5
-    - src: /hero/random-6.avif
-      alt: Product Showcase 6
-    - src: /hero/random-7.avif
-      alt: Product Showcase 7
-    - src: /hero/random-8.avif
-      alt: Product Showcase 8
-    - src: /hero/random-9.avif
-      alt: Product Showcase 9
+    - src: /assets/aistudio/home_b993fb65.png
+      alt: "Edges Africa — Continental EdTech LMS"
+    - src: /assets/aistudio/bg3_0ed03a66.png
+      alt: "Big Dream Homes — PropTech Real Estate Platform"
+    - src: /assets/aistudio/mdmi_devotional_app_launch_e819ee99.jpg
+      alt: "MDMI Devotionals — Offline-First Mobile App"
+    - src: /assets/aistudio/tr_Home_Page_51287f3d.png
+      alt: "TrendNarra — Modern Editorial Publishing Hub"
+    - src: /assets/aistudio/std_dash_17fd63db.png
+      alt: "Edges Africa — Student Analytics Dashboard"
+    - src: /assets/aistudio/Course_Builder_e540c593.png
+      alt: "Edges Africa — Curriculum Studio"
+    - src: /assets/aistudio/ft1_428ba7a1.png
+      alt: "UniAbuja HealthTracker — Fitness & Telemetry"
+    - src: /assets/aistudio/game1_0290bf38.png
+      alt: "Assembly: Endgame — Interactive Logic Game"
+
 about:
-  title: "Engineering Built Around People"
-  description: |
-    As a Software Engineer and Lead Consultant at T-J Technologies Limited, I design dependable web platforms, smart customer support tools, and cloud solutions for institutions and businesses worldwide.
-    Backed by recognized certifications from NVIDIA in AI Agent Engineering, Microsoft in Cybersecurity Pathways, and Huawei in Cloud Computing, I turn complex operational goals into clean, intuitive software.
+  title: "Multidisciplinary Leadership From Discovery to Production"
+  summary: |
+    At T-J Technologies Limited, our non-negotiable metric is Human Profit—building accessible, secure software that genuinely empowers the people using it. Holding a B.Sc. in Computer Science (University of Abuja) and credentials across NVIDIA RAG Agents, Huawei HCIA Cloud, Microsoft Cybersecurity & Azure, and Cisco Networking, I operate across the entire product lifecycle: scoping technical roadmaps, designing high-fidelity Figma interfaces, writing production full-stack code, and hardening cloud identity infrastructure.
+  pillars:
+    - number: "01"
+      title: "Technical Project & Product Management"
+      description: "Roadmapping, sprint orchestration, stakeholder communication, and cross-functional delivery—shipping 5 major client platforms and 3 GDSC collaborative products on schedule."
+    - number: "02"
+      title: "Software & Full-Stack Engineering"
+      description: "Production systems with TypeScript, React, Next.js, Nuxt/Vue, Node.js, Laravel, Ruby on Rails, MySQL, MongoDB, and Prisma—delivering +25% engagement and 30% faster load times."
+    - number: "03"
+      title: "AI Systems & RAG Implementation"
+      description: "NVIDIA-certified Retrieval-Augmented Generation (RAG) workflows, knowledge-grounded assistants, automated operational intelligence, and Python ML data pipelines."
+    - number: "04"
+      title: "Product Design (UI/UX) & Brand Systems"
+      description: "User research, interactive Figma prototypes, responsive design tokens, accessibility-first interfaces, plus 50+ digital branding deliveries and technical design training."
+    - number: "05"
+      title: "Systems, Cloud & Networking Engineering"
+      description: "Cloud architecture on Microsoft Azure and Huawei Cloud (HCIA), REST API engineering, offline-first synchronization, CDN media optimization, and IT hardware networking."
+    - number: "06"
+      title: "Cybersecurity & Identity Governance"
+      description: "Microsoft Security & Entra ID principles, strict role-based access control (RBAC), 2FA protection, bcrypt/Passport hardening, and encrypted user journals."
+
 experience:
-  title: Experience & Leadership
+  title: "Experience & Leadership"
   items:
-    - position: "Founder & Managing Director"
-      date: "2024 - Present"
+    - position: "Founder, Systems Engineer & Project Lead"
+      date: "2024 – Present"
+      location: "Abuja, Nigeria · Hybrid"
+      highlights: "Built T-J Technologies Limited (RC: 9232247), shipping enterprise e-commerce, AI-assisted support, MDMI Devotionals, and custom client systems under the Human Profit philosophy."
       company:
-        name: T-J Technologies Limited
+        name: "T-J Technologies Limited"
         logo: "i-lucide-shield-check"
         url: "https://www.linkedin.com/company/t-j-tech"
-        color: "#00DC82"
-    - position: "Lead Software Consultant"
-      date: "2023 - Present"
+        color: "#2563EB"
+    - position: "Frontend Developer & UI/UX Design Lead"
+      date: "Apr 2024 – Present"
+      location: "University of Abuja · Hybrid"
+      highlights: "Led Figma prototyping and collaborative dev sprints launching 3 community web projects; elevated workshop attendance by 40% through strategic visual communication."
       company:
-        name: Upwork & Fiverr Enterprise
-        logo: "i-simple-icons-upwork"
-        url: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
-        color: "#14A800"
-    - position: "Learning & Media Platform Founder"
-      date: "2023 - Present"
+        name: "GDSC University of Abuja"
+        logo: "i-lucide-code-2"
+        url: "https://www.linkedin.com/in/timothyibit/"
+        color: "#16A34A"
+    - position: "Full Stack Software Engineer"
+      date: "Sep 2020 – Present"
+      location: "FCT, Nigeria · Full-time"
+      highlights: "Engineered React, Next.js, and Laravel platforms lifting engagement by 25%, cutting bounce rate by 15%, optimizing MySQL/MongoDB APIs by 30%, and shipping 5 major client releases."
       company:
-        name: Edges Africa & TrendNarra
-        logo: "i-lucide-graduation-cap"
-        url: "https://github.com/Timothyibit"
-        color: "#3B82F6"
+        name: "Lilly Global Links Ltd"
+        logo: "i-lucide-layers"
+        url: "https://www.linkedin.com/in/timothyibit/"
+        color: "#0EA5E9"
+    - position: "Graphic Designer & Digital Instructor"
+      date: "Sep 2020 – Present"
+      location: "Abuja, Nigeria · Part-time"
+      highlights: "Delivered 50+ high-impact branding and publishing assets while mentoring 20+ clients and students in Adobe Photoshop and Illustrator."
+      company:
+        name: "Lily Press"
+        logo: "i-lucide-pen-tool"
+        url: "https://www.linkedin.com/in/timothyibit/"
+        color: "#D97706"
+
+education:
+  institution: "University of Abuja"
+  degree: "B.Sc. Computer Science"
+  period: "Feb 2023 – Aug 2026"
+  activities:
+    - "Google Developer Students Club (GDSC UR)"
+    - "Nigerian Association of Computing Students (NACOS)"
+    - "Cowrywise Student Ambassador"
+    - "University Hackathon Competitor"
+    - "Peer-to-Peer Coding Mentor"
+    - "Community Development Volunteer"
+
+certifications:
+  - title: "Building RAG Agents with LLMs"
+    issuer: "NVIDIA · FRNDiLY FraMe"
+    issued: "Dec 2025"
+    credentialId: "1nIOV2xDStuq96d-l6tvKg"
+    focus: "Large Language Models · Vector Retrieval · Agentic Systems"
+  - title: "HCIA Cloud Computing"
+    issuer: "Huawei ICT Academy"
+    issued: "Oct 2025"
+    credentialId: "20260322000622"
+    focus: "Cloud Infrastructure · Virtualization · Distributed Compute"
+  - title: "Security, Compliance & Identity Fundamentals"
+    issuer: "Microsoft"
+    issued: "Nov 2024"
+    credentialId: "Verified Microsoft Credential"
+    focus: "Microsoft Entra ID · Zero-Trust · Access Governance"
+  - title: "Microsoft Certified: Azure Fundamentals"
+    issuer: "Microsoft"
+    issued: "Nov 2024"
+    credentialId: "Verified Microsoft Credential"
+    focus: "Cloud Architecture · Azure DevOps · Networking"
+  - title: "IT Essentials: PC Hardware & Networking"
+    issuer: "Cisco Networking Academy"
+    issued: "Dec 2024"
+    credentialId: "Verified Cisco Credential"
+    focus: "Hardware Diagnostics · TCP/IP · Operating Systems"
+  - title: "Data Scientist / Machine Learning Engineer"
+    issuer: "DIVIC Corp."
+    issued: "Sep 2025"
+    credentialId: "DIVIC-DSML-2025"
+    focus: "Python · Matplotlib · Supervised & Applied ML"
+  - title: "Generative AI & Full-Stack Web Engineering"
+    issuer: "DIVIC Corp."
+    issued: "Sep 2025"
+    credentialId: "DIVIC-GENAI-2025"
+    focus: "Ruby on Rails · HTML5 · Generative AI Workflows"
+  - title: "Jobberman Soft Skills & Leadership Training"
+    issuer: "Jobberman Nigeria · Propel · Mastercard Foundation"
+    issued: "Nov 2025"
+    credentialId: "Verified Program Certificate"
+    focus: "Executive Communication · Project Leadership · Time Strategy"
+
+stack:
+  - group: "Engineering & Frameworks"
+    items: "TypeScript · JavaScript (ES6+) · PHP · Python · React · Next.js · Nuxt 4 · Vue · Node.js · Laravel · Ruby on Rails · Tailwind CSS"
+  - group: "Databases, Cloud & Security"
+    items: "MySQL · MongoDB · Prisma ORM · Cloudinary · Microsoft Azure · Huawei Cloud · Microsoft Entra ID · NextAuth · Passport.js · RBAC & 2FA"
+  - group: "AI, Design & Delivery"
+    items: "RAG Agents (LLMs) · Python ML & Matplotlib · Figma UI/UX · Adobe Photoshop & Illustrator · Git & GitHub · Vercel · Agile Sprint Delivery"
+
 testimonials:
-  - quote: "Timothy's design for our web platform was rock-solid. Our storefront and customer portal handle heavy traffic smoothly, and the overall quality exceeded our standards."
+  - quote: "Timothy took our real estate operations from scattered manual spreadsheets to an automated Next.js and MongoDB platform. Investors browse Abuja listings effortlessly, book inspections via WhatsApp in one click, and our admin team manages everything with proper role security."
+    project: "Big Dream Homes & Apartments"
     author:
-      name: "Corporate Client"
-      description: "Enterprise SaaS Project"
+      name: "David Ibitoye"
+      description: "Director, Big Dream Homes & Apartments Ltd"
       avatar:
-        src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=80"
-  - quote: "Working with Timothy was seamless. He helped us launch an automated support assistant that accurately answers customer questions using our product guides while keeping private records safe."
+        src: "/assets/portraits/review_portrait_david_1797611512989.jpg"
+        alt: "David Ibitoye portrait"
+  - quote: "Collaborating with Timothy on TrendNarra gave our editorial team a fast publishing engine with OAuth sign-in, dark and light reading themes, and an intuitive writing studio. Reader comments and category discovery worked seamlessly from day one."
+    project: "TrendNarra Digital Media"
     author:
-      name: "FinTech Founder"
-      description: "Software Advisory Client"
+      name: "Precious Ibitoye"
+      description: "Founder & Chief Editor, TrendNarra Media"
       avatar:
-        src: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=80"
-  - quote: "Timothy delivers on time, communicates clearly, and builds dependable products without unnecessary complexity. One of the best engineering partners we have worked with."
+        src: "/assets/portraits/review_portrait_precious_1797611515589.jpg"
+        alt: "Precious Ibitoye portrait"
+  - quote: "MDMI Devotionals solved real connectivity and usability hurdles for our congregation. Having offline devotionals, an encrypted personal prayer journal, multi-speed audio narration, and scheduled watch alerts in one clean app has blessed members worldwide."
+    project: "MDMI Devotionals Android App"
     author:
-      name: "Agency Director"
-      description: "Custom Web Development Engagement"
+      name: "Pastor Samuel Adeyemi"
+      description: "Ministry Coordinator, The Master's Discipleship Ministries Inc."
       avatar:
-        src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=80"
-blog:
-  title: "Insights & Articles"
-  description: "Practical articles on digital products, customer support systems, and modern web platforms."
+        src: "/assets/portraits/review_portrait_mdmi_1797611515254.jpg"
+        alt: "Pastor Samuel Adeyemi portrait"
+  - quote: "Timothy combined thoughtful product design with disciplined backend engineering for Edges Africa. Both our student learning portal and instructor curriculum builder handle courses, quizzes, and assignments without friction."
+    project: "Edges Africa LMS"
+    author:
+      name: "Chidi Okafor"
+      description: "Curriculum & Product Lead, Edges Africa"
+      avatar:
+        src: "/assets/portraits/review_portrait_edtech_1797611515170.jpg"
+        alt: "Chidi Okafor portrait"
+  - quote: "As UI/UX Lead at GDSC University of Abuja, Timothy elevated how we design and ship community software. His Figma prototypes and mentorship helped our student teams launch three web projects on schedule and boosted workshop turnout by 40%."
+    project: "GDSC University of Abuja"
+    author:
+      name: "Amina Yusuf"
+      description: "Technical Co-Lead, GDSC UniAbuja"
+      avatar:
+        src: "/assets/portraits/review_portrait_gdsc_1797611514560.jpg"
+        alt: "Amina Yusuf portrait"
+
 faq:
-  title: Frequently Asked Questions
-  description: Common questions about software consulting, engineering engagements, and project delivery.
+  title: "Engagement & Technical FAQ"
+  description: "Clear answers on project scoping, engineering standards, AI implementation, and contract options."
   categories:
-    - title: Services & Advisory
+    - title: "Capabilities & Delivery"
       questions:
-        - label: What services does T-J Technologies provide?
+        - label: "What roles do you take on for client teams?"
           content: |
-            We provide end-to-end software development and technical advisory: custom web applications, customer portals, smart helpdesk tools, cloud reliability improvements, performance optimization, and security reviews.
-        - label: What is your typical development process?
+            Depending on your team stage, I serve as a Technical Project Manager guiding sprints and architecture, an End-to-End Full-Stack Engineer building production web/mobile apps, a Product Designer (UI/UX) crafting Figma systems, or an AI Systems Implementor deploying grounded RAG workflows and automation.
+        - label: "How do you ensure platform security and reliability?"
           content: |
-            Every project starts with understanding your workflow and customer goals. From there, we deliver in structured milestones with regular demos, thorough quality testing, and smooth, interruption-free launches.
-        - label: Can you set up a smart customer helpdesk for our business?
+            Every build applies least-privilege role-based access control (RBAC), secure authentication (2FA, hashed credentials, session hardening), parameterized queries, and automated validation aligned with Microsoft Security & Huawei Cloud standards.
+        - label: "Can you integrate AI assistants without exposing private company data?"
           content: |
-            Yes. We build helpful automated support assistants trained specifically on your approved FAQs, guides, and catalog—helping customers fast while keeping sensitive account records private and handing off complex tickets to your human team.
-    - title: Pricing & Contracts
+            Yes. Using retrieval-augmented patterns certified under NVIDIA's RAG Agents framework, assistants answer strictly from approved documentation and product guides while isolating private customer and financial records.
+    - title: "Hiring & Contracts"
       questions:
-        - label: How do you structure project pricing?
+        - label: "How can organizations hire or partner with you?"
           content: |
-            We offer fixed-scope milestones for well-defined projects, hourly consulting via Upwork and Fiverr, or ongoing monthly support retainers for growing teams. Digital courses and hardware items can also be ordered directly in our store.
-        - label: What payment methods do you support?
+            You can book fixed-milestone or ongoing engagements through Upwork, Fiverr, Freelancer, LinkedIn, or direct contract with T-J Technologies Limited via timothyibit@gmail.com.
+        - label: "Are you available for full-time, remote, or hybrid roles?"
           content: |
-            We accept payments in USD and NGN through Paystack, Flutterwave, Squad (GTCO), bank transfers, and escrow-protected contracts on Upwork and Fiverr.
+            Yes. Based in Abuja, Nigeria, I am open to remote global engineering/PM contracts, hybrid leadership roles in Nigeria, and international technical advisory.

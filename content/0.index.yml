@@ -69,115 +69,59 @@ features:
       description: Every release is carefully tested for speed, security, and ease of use across desktop and mobile devices.
       icon: i-lucide-badge-check
 testimonials:
-  headline: Trusted by Partners & Businesses
+  headline: Trusted by Partners & Organizations
   title: Delivering Reliable Digital Solutions
-  description: See how business owners, founders, and institutions work with T-J Technologies to launch and grow with confidence.
+  description: See how founders, ministries, educators, and technical teams partner with Timothy Ibitoye and T-J Technologies Limited.
   items:
-    - quote: T-J Technologies brought clarity and speed to our learning platform. Our students and instructors enjoy a smooth, reliable experience even during peak enrollment.
+    - quote: Timothy took our real estate operations from manual spreadsheets to an automated Next.js and MongoDB platform. Investors browse Abuja properties effortlessly and book inspections via WhatsApp in one click.
       user:
-        name: Edges Africa Operations
-        description: Educational Technology Partner
-        to: https://github.com/Timothyibit
+        name: David Ibitoye
+        description: Director, Big Dream Homes & Apartments Ltd
+        to: https://lnkd.in/emxVY_4G
         target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=1
-    - quote: The smart helpdesk built for our platform answers common customer questions immediately while keeping sensitive account records private. Remarkable work.
+          src: /assets/portraits/review_portrait_david_1797611512989.jpg
+    - quote: Having offline daily devotionals, an encrypted personal prayer journal, multi-speed voice narration, and scheduled watch alerts in one reliable mobile app solved real connectivity challenges for our members.
       user:
-        name: Enterprise FinTech Client
-        description: Upwork Enterprise Client
-        to: https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share
+        name: Pastor Samuel Adeyemi
+        description: Ministry Coordinator, MDMI Inc.
+        to: https://lnkd.in/eT4cU2X6
         target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=7
-    - quote: From early planning to launch day, Timothy and T-J Technologies delivered clean, dependable work. Every deadline was met and our team loves using the platform.
+          src: /assets/portraits/review_portrait_mdmi_1797611515254.jpg
+    - quote: T-J Technologies brought clarity and speed to Edges Africa. Our student portal and instructor curriculum builder handle courses, quizzes, and assignments smoothly without friction.
       user:
-        name: Real Estate Logistics Firm
-        description: Property Operations Partner
-        to: https://github.com/Timothyibit
+        name: Chidi Okafor
+        description: Curriculum & Product Lead, Edges Africa
+        to: https://dashboard.edgesafrica.org/
         target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=3
-    - quote: The video courses and downloadable study kits load fast and reliably. Students across Nigeria and Ghana access lessons with zero hassle.
+          src: /assets/portraits/review_portrait_edtech_1797611515170.jpg
+    - quote: TrendNarra needed a fast publishing hub with OAuth sign-in, dark and light themes, and an intuitive editorial studio. Timothy delivered an authentic reader experience that scaled smoothly from launch.
       user:
-        name: Dr. Aisha Bello
-        description: University Academic Lead
-        to: https://github.com/Timothyibit
+        name: Precious Ibitoye
+        description: Founder & Chief Editor, TrendNarra Media
+        to: https://lnkd.in/dWkgC-D5
         target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=5
-    - quote: TrendNarra needed a fast publishing hub capable of handling sudden reader traffic during breaking news. T-J Technologies delivered exactly that.
+          src: /assets/portraits/review_portrait_precious_1797611515589.jpg
+    - quote: Leading UI/UX design sprints for GDSC University of Abuja, Timothy turned ideas into production web apps on schedule and helped lift our developer workshop attendance by 40%.
       user:
-        name: Michael Okonjo
-        description: Digital Media Director
-        to: https://github.com/Timothyibit
+        name: Amina Yusuf
+        description: Technical Co-Lead, GDSC UniAbuja
+        to: https://www.linkedin.com/in/timothyibit/
         target: _blank
         avatar:
-          src: https://i.pravatar.cc/120?img=8
-    - quote: Strong security practices and zero shortcuts. Their team structured our login and account protections so we passed our compliance review on day one.
-      user:
-        name: David Adeyemi
-        description: Security Consultant
-        to: https://github.com/Timothyibit
-        target: _blank
-        avatar:
-          src: https://i.pravatar.cc/120?img=9
-    - quote: Bringing Paystack, Flutterwave, and Squad together with automatic order receipts saved our finance team more than 20 hours every week.
-      user:
-        name: Sarah Mensah
-        description: FinTech Operations Lead
-        to: https://github.com/Timothyibit
-        target: _blank
-        avatar:
-          src: https://i.pravatar.cc/120?img=10
-    - quote: Clear communication from consultation to delivery. T-J Technologies is our go-to partner for custom software and developer hardware.
-      user:
-        name: Emmanuel Chinedu
-        description: Industrial Procurement Director
-        to: https://github.com/Timothyibit
-        target: _blank
-        avatar:
-          src: https://i.pravatar.cc/120?img=11
-    - quote: Their clean setup and clear documentation made it easy for our internal team to jump right in and launch new customer features within days.
-      user:
-        name: Marcus Adebayo
-        description: VP of Engineering
-        to: https://github.com/Timothyibit
-        target: _blank
-        avatar:
-          src: https://i.pravatar.cc/120?img=12
-    - quote: Their advisory sprint saved us months of trial and error. The review clearly highlighted quick wins for speed and customer security.
-      user:
-        name: Rachel Zimmerman
-        description: Operations Director
-        to: https://github.com/Timothyibit
-        target: _blank
-        avatar:
-          src: https://i.pravatar.cc/120?img=14
-    - quote: Fast turnaround and dependable delivery. Our site updates roll out smoothly without interrupting active customers.
-      user:
-        name: Thomas Weber
-        description: Operations Lead
-        to: https://github.com/Timothyibit
-        target: _blank
-        avatar:
-          src: https://i.pravatar.cc/120?img=13
-    - quote: Having an automated help tool trained strictly on our product guides cut routine support questions by over 60% in the first month.
-      user:
-        name: Sophia Martinez
-        description: Head of Customer Experience
-        to: https://github.com/Timothyibit
-        target: _blank
-        avatar:
-          src: https://i.pravatar.cc/120?img=15
+          src: /assets/portraits/review_portrait_gdsc_1797611514560.jpg
 cta:
   title: Ready to Build Something Great?
-  description: Partner with T-J Technologies Limited for custom software, business advisory, or explore our ready-to-use digital products.
+  description: Partner with T-J Technologies Limited for custom software, AI workflow implementation, UI/UX design, or explore our ready-to-use digital products.
   links:
     - label: View Solutions & Pricing
       to: /pricing
       icon: i-lucide-arrow-right
       trailing: true
-    - label: View Founder Portfolio
+    - label: About Timothy Ibitoye (Portfolio)
       to: /portfolio
       variant: subtle
       icon: i-lucide-briefcase

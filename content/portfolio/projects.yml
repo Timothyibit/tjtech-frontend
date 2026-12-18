@@ -1,11 +1,19 @@
-title: Featured Platforms & Client Solutions
-description: Explore flagship software platforms, online learning portals, and customer tools built by Timothy Ibitoye and T-J Technologies Limited.
+title: Selected Projects & Shipped Platforms
+description: Production web platforms, offline-first mobile apps, EdTech ecosystems, real estate engines, and applied engineering case studies delivered by Timothy Ibitoye and T-J Technologies Limited.
 links:
   - label: "Hire on Upwork"
     to: "https://www.upwork.com/freelancers/~0126474bed9f28753e?mp_source=share"
     target: "_blank"
     color: "primary"
-  - label: "Email Directly"
-    to: "mailto:tjtechnologiesltd@gmail.com"
+    icon: "i-simple-icons-upwork"
+  - label: "View Online CV"
+    to: "https://timothyibitoye.cv/"
+    target: "_blank"
+    color: "neutral"
+    variant: "outline"
+    icon: "i-lucide-file-text"
+  - label: "Email Timothy"
+    to: "mailto:timothyibit@gmail.com"
     color: "neutral"
     variant: "subtle"
+    icon: "i-lucide-mail"

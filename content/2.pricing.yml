@@ -14,7 +14,7 @@ plans:
     billing_cycle: /milestone
     button:
       label: Hire on Fiverr
-      to: https://www.fiverr.com/users/timothyibit/seller_dashboard
+      to: https://www.fiverr.com/timothyibit
       target: _blank
       color: neutral
       variant: subtle

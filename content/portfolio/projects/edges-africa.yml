@@ -1,6 +1,18 @@
-title: Edges Africa Learning Management System
-description: An interactive Learning Management System (LMS) designed to scale digital education, practical skills training, and workforce development across Africa.
-image: https://images.unsplash.com/photo-1501504905252-473c47e087f8?auto=format&fit=crop&q=80&w=1200
-url: https://github.com/Timothyibit
-tags: ["EdTech", "LMS", "Online Courses", "Training"]
-date: 2024-01-01T00:00:00.000Z
+title: Edges Africa — Continental EdTech LMS
+category: EdTech & SaaS
+role: Full-Stack Software Engineer & Product Designer
+description: Full-stack learning management ecosystem built for African students and instructors—delivering Video.js course playback, interactive module/lesson curriculum authoring, quiz & assignment grading, analytics dashboards, and smart course discovery.
+impact: Dedicated student & instructor portals supporting structured video, text, quiz, and assignment workflows at scale.
+image: /assets/aistudio/home_b993fb65.png
+screenshots:
+  - /assets/aistudio/home_b993fb65.png
+  - /assets/aistudio/std_dash_17fd63db.png
+  - /assets/aistudio/Course_Builder_e540c593.png
+  - /assets/aistudio/Instructor_Dsh_63f076cf.png
+  - /assets/aistudio/course__f127f1c8.png
+  - /assets/aistudio/course_play_12260367.png
+  - /assets/aistudio/Instructor_659b42f9.png
+url: https://dashboard.edgesafrica.org/
+repoUrl: https://github.com/Timothyibit
+tags: ["Next.js", "EdTech LMS", "Course Builder", "Video.js", "Instructor Analytics"]
+date: 2025-12-01T00:00:00.000Z
