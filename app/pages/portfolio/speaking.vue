@@ -43,9 +43,11 @@ useSeoMeta({
 const { global } = useAppConfig()
 
 const groupedEvents = computed((): Record<Event['category'], Event[]> => {
-  const events = page.value?.events || []
+  const events = (page.value?.events || []) as Event[]
   const sortedEvents = [...events].sort((a, b) => {
-    return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
+    const dateA = new Date(a.date || 0).getTime()
+    const dateB = new Date(b.date || 0).getTime()
+    return dateB - dateA
   })
 
   const grouped: Record<Event['category'], Event[]> = {
@@ -66,6 +68,7 @@ function formatDate(dateString?: string): string {
   if (!dateString) return ''
   const date = new Date(dateString)
   if (isNaN(date.getTime())) return dateString
+
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long'
@@ -74,80 +77,80 @@ function formatDate(dateString?: string): string {
 </script>
 
 <template>
-  <div
-    v-if="page"
-    class="space-y-12 pb-8 pt-6"
-  >
-    <header class="space-y-4 max-w-3xl border-b border-default pb-10">
-      <p class="text-xs font-semibold uppercase tracking-wider text-primary">
-        Speaking & Community Training
-      </p>
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-highlighted text-balance">
-        {{ page.title }}
-      </h1>
-      <p class="text-base text-muted leading-relaxed">
-        {{ page.description }}
-      </p>
-      <div class="pt-2">
+  <UPage v-if="page">
+    <UPageHero
+      :title="page.title"
+      :description="page.description"
+      :ui="{
+        title: 'mx-0! text-left',
+        description: 'mx-0! text-left',
+        links: 'justify-start'
+      }"
+    >
+      <template #links>
         <UButton
           v-if="page.links"
           :to="`mailto:${global.email}`"
           v-bind="page.links[0]"
         />
-      </div>
-    </header>
+      </template>
+    </UPageHero>
 
-    <div class="space-y-14">
-      <section
+    <UPageSection
+      :ui="{
+        container: 'pt-0!'
+      }"
+    >
+      <div
         v-for="(eventsInCategory, category) in groupedEvents"
         :key="category"
-        class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
+        class="grid grid-cols-1 lg:grid-cols-3 lg:gap-8 mb-16 last:mb-0"
       >
-        <div class="lg:col-span-4">
-          <h2 class="lg:sticky lg:top-24 text-xl font-bold tracking-tight text-highlighted">
-            {{ category }}s
+        <div class="lg:col-span-1 mb-4 lg:mb-0">
+          <h2 class="lg:sticky lg:top-16 text-xl font-semibold tracking-tight text-highlighted">
+            {{ category.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()) }}s
           </h2>
         </div>
 
-        <div class="lg:col-span-8 divide-y divide-default border-y border-default">
+        <div class="lg:col-span-2 space-y-8">
           <div
             v-for="(event, index) in eventsInCategory"
             :key="`${category}-${index}`"
-            class="group py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            class="group relative pl-6 border-l border-default"
           >
-            <div class="space-y-1">
-              <p class="text-xs text-muted">
-                <span>{{ event.location }}</span>
-                <span
-                  v-if="event.location && event.date"
-                  aria-hidden="true"
-                > · </span>
-                <span
-                  v-if="event.date"
-                  class="tabular-nums"
-                >{{ formatDate(event.date) }}</span>
-              </p>
-              <h3 class="text-base sm:text-lg font-semibold text-highlighted">
-                {{ event.title }}
-              </h3>
-            </div>
-
             <NuxtLink
               v-if="event.url"
               :to="event.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+              class="absolute inset-0"
+            />
+            <div class="mb-1 text-sm font-medium text-muted">
+              <span>{{ event.location }}</span>
+              <span
+                v-if="event.location && event.date"
+                class="mx-1"
+              >·</span>
+              <span v-if="event.date">{{ formatDate(event.date) }}</span>
+            </div>
+
+            <h3 class="text-lg font-semibold text-highlighted">
+              {{ event.title }}
+            </h3>
+
+            <span
+              v-if="event.url"
+              class="inline-flex items-center gap-1 text-sm text-primary pt-2"
             >
-              <span>{{ event.category === 'Podcast' ? 'Read / Listen' : 'Session Info' }}</span>
+              <span>{{ event.category === 'Podcast' ? 'Listen' : 'View More' }}</span>
               <UIcon
-                name="i-lucide-arrow-up-right"
-                class="size-3.5"
+                name="i-lucide-arrow-right"
+                class="size-4 transition-all opacity-0 group-hover:translate-x-1 group-hover:opacity-100"
               />
-            </NuxtLink>
+            </span>
           </div>
         </div>
-      </section>
-    </div>
-  </div>
+      </div>
+    </UPageSection>
+  </UPage>
 </template>

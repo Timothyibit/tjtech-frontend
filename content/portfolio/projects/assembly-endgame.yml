@@ -1,14 +1,18 @@
-title: Assembly: Endgame — Interactive Logic Game
-category: Interactive Web
-role: Frontend Software Engineer & Game UI Designer
-description: Interactive word-deduction web game challenging players to guess hidden programming terms within eight attempts using dynamic letter tiles, state feedback, and keyboard responsiveness.
-impact: Clean vanilla JavaScript state machine with crisp visual feedback and responsive touch/desktop gameplay.
-image: /assets/aistudio/game1_0290bf38.png
+title: "Assembly: Endgame — Interactive Logic Game"
+category: "Interactive Web"
+role: "Frontend Software Engineer & Game UI Designer"
+description: "Interactive word-deduction web game challenging players to guess hidden programming terms within eight attempts using dynamic letter tiles, state feedback, and keyboard responsiveness."
+impact: "Clean vanilla JavaScript state machine with crisp visual feedback and responsive touch/desktop gameplay."
+image: "/assets/aistudio/game1_0290bf38.png"
 screenshots:
-  - /assets/aistudio/game1_0290bf38.png
-  - /assets/aistudio/game2_fc97129c.png
-  - /assets/aistudio/game3_b0f9a1ba.png
-url: https://lnkd.in/dSKHpqKz
-repoUrl: https://github.com/Timothyibit
-tags: ["JavaScript", "HTML5", "CSS3", "Game State Engine"]
-date: 2025-03-01T00:00:00.000Z
+  - "/assets/aistudio/game1_0290bf38.png"
+  - "/assets/aistudio/game2_fc97129c.png"
+  - "/assets/aistudio/game3_b0f9a1ba.png"
+url: "https://lnkd.in/dSKHpqKz"
+repoUrl: "https://github.com/Timothyibit"
+tags:
+  - "JavaScript"
+  - "HTML5"
+  - "CSS3"
+  - "Game State Engine"
+date: "2025-03-01T00:00:00.000Z"

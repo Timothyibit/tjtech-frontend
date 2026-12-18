@@ -1,11 +1,28 @@
 <script setup lang="ts">
-import type { IndexCollectionItem } from "@nuxt/content";
+interface HeroImage {
+  src: string
+  alt: string
+  fit?: 'cover' | 'contain'
+}
 
-const { footer, global } = useAppConfig();
+interface HeroPage {
+  title?: string
+  description?: string
+  hero?: {
+    links?: Array<Record<string, unknown>>
+    images?: HeroImage[]
+  }
+}
+
+const { footer, global } = useAppConfig()
 
 defineProps<{
-  page: IndexCollectionItem;
-}>();
+  page: HeroPage
+}>()
+
+const emit = defineEmits<{
+  'select-image': [image: HeroImage, index: number]
+}>()
 </script>
 
 <template>
@@ -13,50 +30,51 @@ defineProps<{
     :ui="{
       headline: 'flex items-center justify-center',
       title: 'text-shadow-md max-w-lg mx-auto',
-      links: 'mt-4 flex-col justify-center items-center',
+      links: 'mt-4 flex-col justify-center items-center'
     }"
   >
     <template #headline>
       <Motion
         :initial="{
-          scale: 1.1,
+          scale: 1.08,
           opacity: 0,
-          filter: 'blur(20px)',
+          filter: 'blur(16px)'
         }"
         :animate="{
           scale: 1,
           opacity: 1,
-          filter: 'blur(0px)',
+          filter: 'blur(0px)'
         }"
         :transition="{
           duration: 0.6,
-          delay: 0.1,
+          delay: 0.1
         }"
       >
-        <UColorModeAvatar
-          class="size-18 ring ring-default ring-offset-3 ring-offset-bg"
-          :light="global.picture?.light!"
-          :dark="global.picture?.dark!"
-          :alt="global.picture?.alt!"
-        />
+        <div class="size-24 sm:size-28 rounded-full overflow-hidden ring-2 ring-default ring-offset-4 ring-offset-bg bg-elevated mx-auto shadow-sm">
+          <img
+            :src="global.picture?.light"
+            :alt="global.picture?.alt"
+            class="w-full h-full object-cover object-[50%_15%]"
+          >
+        </div>
       </Motion>
     </template>
 
     <template #title>
       <Motion
         :initial="{
-          scale: 1.1,
+          scale: 1.06,
           opacity: 0,
-          filter: 'blur(20px)',
+          filter: 'blur(16px)'
         }"
         :animate="{
           scale: 1,
           opacity: 1,
-          filter: 'blur(0px)',
+          filter: 'blur(0px)'
         }"
         :transition="{
           duration: 0.6,
-          delay: 0.1,
+          delay: 0.15
         }"
       >
         {{ page.title }}
@@ -66,18 +84,18 @@ defineProps<{
     <template #description>
       <Motion
         :initial="{
-          scale: 1.1,
+          scale: 1.04,
           opacity: 0,
-          filter: 'blur(20px)',
+          filter: 'blur(12px)'
         }"
         :animate="{
           scale: 1,
           opacity: 1,
-          filter: 'blur(0px)',
+          filter: 'blur(0px)'
         }"
         :transition="{
           duration: 0.6,
-          delay: 0.3,
+          delay: 0.25
         }"
       >
         {{ page.description }}
@@ -87,40 +105,42 @@ defineProps<{
     <template #links>
       <Motion
         :initial="{
-          scale: 1.1,
+          scale: 1.04,
           opacity: 0,
-          filter: 'blur(20px)',
+          filter: 'blur(10px)'
         }"
         :animate="{
           scale: 1,
           opacity: 1,
-          filter: 'blur(0px)',
+          filter: 'blur(0px)'
         }"
         :transition="{
           duration: 0.6,
-          delay: 0.5,
+          delay: 0.35
         }"
       >
-        <div v-if="page.hero.links" class="flex items-center gap-2">
+        <div
+          v-if="page.hero?.links"
+          class="flex flex-wrap items-center justify-center gap-2"
+        >
           <UButton v-bind="page.hero.links[0]" />
+          <UButton
+            v-if="page.hero.links[1]"
+            v-bind="page.hero.links[1]"
+          />
           <UButton
             :color="global.available ? 'success' : 'error'"
             variant="ghost"
             class="gap-2"
             :to="global.available ? global.meetingLink : ''"
-            :label="
-              global.available
-                ? 'Available for new projects'
-                : 'Not available at the moment'
-            "
+            :target="global.available ? '_blank' : undefined"
+            :label="global.available ? 'Available for new projects' : 'Not available at the moment'"
           >
             <template #leading>
               <span class="relative flex size-2">
                 <span
                   class="absolute inline-flex size-full rounded-full opacity-75"
-                  :class="
-                    global.available ? 'bg-success animate-ping' : 'bg-error'
-                  "
+                  :class="global.available ? 'bg-success animate-ping' : 'bg-error'"
                 />
                 <span
                   class="relative inline-flex size-2 scale-90 rounded-full"
@@ -132,23 +152,23 @@ defineProps<{
         </div>
       </Motion>
 
-      <div class="gap-x-4 inline-flex mt-4">
+      <div class="gap-x-3 inline-flex flex-wrap justify-center mt-4">
         <Motion
           v-for="(link, index) of footer?.links"
           :key="index"
           :initial="{
-            scale: 1.1,
+            scale: 1.08,
             opacity: 0,
-            filter: 'blur(20px)',
+            filter: 'blur(12px)'
           }"
           :animate="{
             scale: 1,
             opacity: 1,
-            filter: 'blur(0px)',
+            filter: 'blur(0px)'
           }"
           :transition="{
-            duration: 0.6,
-            delay: 0.5 + index * 0.1,
+            duration: 0.5,
+            delay: 0.4 + index * 0.06
           }"
         >
           <UButton
@@ -160,33 +180,42 @@ defineProps<{
 
     <UMarquee
       pause-on-hover
-      class="py-2 -mx-8 sm:-mx-12 lg:-mx-16 [--duration:40s]"
+      class="py-2 -mx-4 sm:-mx-12 lg:-mx-16 [--duration:45s]"
     >
       <Motion
-        v-for="(img, index) in page.hero.images"
-        :key="index"
+        v-for="(img, index) in page.hero?.images"
+        :key="img.src"
         :initial="{
-          scale: 1.1,
+          scale: 1.06,
           opacity: 0,
-          filter: 'blur(20px)',
+          filter: 'blur(12px)'
         }"
         :animate="{
           scale: 1,
           opacity: 1,
-          filter: 'blur(0px)',
+          filter: 'blur(0px)'
         }"
         :transition="{
-          duration: 0.6,
-          delay: index * 0.1,
+          duration: 0.5,
+          delay: Math.min(index * 0.08, 0.5)
         }"
       >
-        <NuxtImg
-          width="234"
-          height="234"
-          class="rounded-lg aspect-square object-cover"
-          :class="index % 2 === 0 ? '-rotate-2' : 'rotate-2'"
-          v-bind="img"
-        />
+        <button
+          type="button"
+          class="group block rounded-lg overflow-hidden border border-default shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          :class="[
+            index % 2 === 0 ? '-rotate-2' : 'rotate-2',
+            img.fit === 'contain' ? 'bg-[#262626]' : 'bg-muted'
+          ]"
+          @click="emit('select-image', img, index)"
+        >
+          <img
+            :src="img.src"
+            :alt="img.alt"
+            class="w-[234px] h-[234px] transition-transform duration-300 group-hover:scale-105"
+            :class="img.fit === 'contain' ? 'object-contain p-2' : 'object-cover object-top'"
+          >
+        </button>
       </Motion>
     </UMarquee>
   </UPageHero>

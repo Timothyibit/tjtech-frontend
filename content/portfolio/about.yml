@@ -1,32 +1,32 @@
-title: About Timothy Ibitoye
-description: Project Manager, Systems Engineer, AI Systems Implementor, Software Engineer, and UI/UX Product Designer building dependable software in Abuja, Nigeria.
+title: "About Timothy Ibitoye"
+description: "Project Manager, Systems Engineer, AI Systems Implementor, Software Engineer, and UI/UX Product Designer building dependable software in Abuja, Nigeria."
 seo:
-  title: About Timothy Ibitoye — Systems Engineer, PM, AI & Product Designer
-  description: Learn about Timothy Ibitoye's background at the University of Abuja, leadership at T-J Technologies Limited & GDSC, verified certifications, and software craftsmanship.
+  title: "About Timothy Ibitoye — Systems Engineer, PM, AI & Product Designer"
+  description: "Learn about Timothy Ibitoye's background at the University of Abuja, leadership at T-J Technologies Limited & GDSC, verified certifications, and software craftsmanship."
 content: |
-  I am **Timothy Ibitoye**, a multidisciplinary **Project Manager, Systems Engineer, AI Systems Implementor, Full-Stack Software Engineer, and Product Designer (UI/UX)** based in Abuja, Nigeria, and Founder of **T-J Technologies Limited** (RC: 9232247).
+  Hi, I'm **Timothy Ibitoye** — a multidisciplinary **Project Manager, Systems Engineer, AI Systems Implementor, Full-Stack Software Engineer, and Product Designer (UI/UX)** based in Abuja, Nigeria, and Founder of **T-J Technologies Limited** (RC: 9232247).
 
-  Studying **B.Sc. Computer Science** at the **University of Abuja** (2023–2026) alongside over six years of hands-on full-stack software delivery and creative direction since 2020, I bridge technical product strategy, pixel-accurate design in **Figma**, resilient cloud architecture, and applied cybersecurity.
+  Studying **B.Sc. Computer Science** at the **University of Abuja** (Feb 2023 – Aug 2026) alongside over six years of hands-on software engineering and design delivery since 2020, I bridge technical strategy, high-fidelity **Figma** product design, scalable full-stack engineering, and applied cybersecurity.
 
   ### The Human Profit Philosophy
 
-  At **T-J Technologies Limited**, we measure technology by **Human Profit**—accessible, unpretentious, privacy-respecting software engineered to solve tangible problems for businesses, ministries, educators, and learners rather than locking people behind bloated complexity.
+  At **T-J Technologies Limited**, we measure engineering by **Human Profit**—accessible, unpretentious, privacy-respecting software that genuinely empowers people instead of locking them behind bloated platforms.
 
-  Whether implementing **offline-first mobile software** for thousands of ministry readers (`MDMI Devotionals`), modernizing manual **real estate operations** into automated Next.js & MongoDB workflows (`Big Dream Homes`), orchestrating **continental learning portals** (`Edges Africa`), or tuning REST APIs for a **30% speed improvement**, the goal stays constant: software that is secure, maintainable, and *Built For You*.
+  Whether shipping **offline-first mobile software** for ministry communities (*MDMI Devotionals*), automating manual **real estate operations** into Next.js & MongoDB workflows (*Big Dream Homes*), building **continental learning ecosystems** (*Edges Africa*), or tuning REST APIs for **30% faster load times**, my focus remains the same: practical software that is *Built For You*.
 
-  ### Community, Mentorship & Leadership
+  ### Community, Leadership & Credentials
 
-  * **Google Developer Students Club (GDSC UR, UniAbuja):** Frontend Developer & UI/UX Design Lead guiding collaborative student sprints to ship 3 production web projects and driving 40% workshop growth.
-  * **NACOS (University of Abuja) & Peer Coding Mentor:** Supporting fellow Computer Science students through hackathons, architecture reviews, and career readiness.
-  * **Cowrywise Student Ambassador:** Championing campus financial literacy and digital product awareness.
-  * **Digital Design Educator (Lily Press):** Delivering 50+ brand and publishing projects while mentoring 20+ designers in Adobe Photoshop and Illustrator.
+  * **Google Developer Students Club (GDSC UR, UniAbuja):** Frontend & UI/UX Design Lead guiding collaborative sprints to launch 3 web projects and grow workshop attendance by 40%.
+  * **NACOS & Cowrywise Ambassador:** Peer coding mentor, hackathon competitor, and campus advocate for technology and financial literacy.
+  * **Digital Publishing & Instruction (Lily Press):** Delivered 50+ brand assets and mentored 20+ designers in Photoshop and Illustrator.
+  * **Verified Global Certifications:** NVIDIA (RAG Agents with LLMs), Huawei (HCIA Cloud Computing), Microsoft (Security, Compliance & Identity + Azure Fundamentals), Cisco (IT Essentials), DIVIC Corp. (Data Science/ML + GenAI & Web), and Jobberman Soft Skills.
 
 images:
-  - src: /assets/aistudio/timothy_photo_66d453d4.jpg
+  - src: "/assets/aistudio/timothy_photo_66d453d4.jpg"
     alt: "Timothy Ibitoye"
-  - src: /assets/aistudio/home_b993fb65.png
+  - src: "/assets/aistudio/home_b993fb65.png"
     alt: "Edges Africa LMS"
-  - src: /assets/aistudio/bg3_0ed03a66.png
-    alt: "Big Dream PropTech"
-  - src: /assets/aistudio/mdmi_devotional_app_launch_e819ee99.jpg
-    alt: "MDMI Devotionals App"
+  - src: "/assets/aistudio/bg3_0ed03a66.png"
+    alt: "Big Dream Homes"
+  - src: "/assets/aistudio/mdmi_devotional_app_launch_e819ee99.jpg"
+    alt: "MDMI Devotionals"

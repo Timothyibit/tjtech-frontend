@@ -1,14 +1,30 @@
 <script setup lang="ts">
-import type { IndexCollectionItem } from '@nuxt/content'
+interface ExperienceItem {
+  date: string
+  position: string
+  company: {
+    name: string
+    url: string
+    color?: string
+    logo: string
+  }
+}
+
+interface ExperiencePage {
+  experience?: {
+    title?: string
+    items?: ExperienceItem[]
+  }
+}
 
 defineProps<{
-  page: IndexCollectionItem
+  page: ExperiencePage
 }>()
 </script>
 
 <template>
   <UPageSection
-    :title="page.experience.title"
+    :title="page.experience?.title"
     :ui="{
       container: 'p-0! gap-4 sm:gap-4',
       title: 'text-left text-xl sm:text-xl lg:text-2xl font-medium',
@@ -16,34 +32,38 @@ defineProps<{
     }"
   >
     <template #description>
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-3">
         <Motion
-          v-for="(experience, index) in page.experience.items"
+          v-for="(experience, index) in page.experience?.items"
           :key="index"
-          :initial="{ opacity: 0, transform: 'translateY(20px)' }"
+          :initial="{ opacity: 0, transform: 'translateY(14px)' }"
           :while-in-view="{ opacity: 1, transform: 'translateY(0)' }"
-          :transition="{ delay: 0.4 + 0.2 * index }"
+          :transition="{ delay: 0.15 * index }"
           :in-view-options="{ once: true }"
-          class="text-muted flex items-center text-nowrap gap-2"
+          class="text-muted flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-1 min-w-0"
         >
-          <p class="text-sm">
+          <p class="text-xs sm:text-sm tabular-nums whitespace-nowrap shrink-0">
             {{ experience.date }}
           </p>
-          <USeparator />
+          <USeparator class="hidden sm:block flex-1 min-w-4" />
           <ULink
-            class="flex items-center gap-1"
+            class="flex items-center gap-1.5 min-w-0 sm:ml-auto"
             :to="experience.company.url"
             target="_blank"
+            rel="noopener noreferrer"
           >
-            <span class="text-sm">
+            <span class="text-xs sm:text-sm truncate">
               {{ experience.position }}
             </span>
             <div
-              class="inline-flex items-center gap-1"
+              class="inline-flex items-center gap-1 shrink-0"
               :style="{ color: experience.company.color }"
             >
-              <span class="font-medium">{{ experience.company.name }}</span>
-              <UIcon :name="experience.company.logo" />
+              <span class="text-xs sm:text-sm font-medium whitespace-nowrap">{{ experience.company.name }}</span>
+              <UIcon
+                :name="experience.company.logo"
+                class="size-4 shrink-0"
+              />
             </div>
           </ULink>
         </Motion>
@@ -51,7 +71,3 @@ defineProps<{
     </template>
   </UPageSection>
 </template>
-
-<style scoped>
-
-</style>

@@ -6,27 +6,6 @@ definePageMeta({
   layout: 'portfolio'
 })
 
-const { data: rawPage } = await useAsyncData('projects-page', () => {
-  return queryCollection('portfolio_pages').path('/portfolio/projects').first()
-})
-
-if (!rawPage.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Page not found',
-    fatal: true
-  })
-}
-
-const { data: rawProjects } = await useAsyncData('portfolio-projects', () => {
-  return queryCollection('portfolio_projects').all()
-})
-
-const page = computed(() => ({
-  ...rawPage.value,
-  ...(rawPage.value?.meta || {})
-}))
-
 interface PortfolioProject {
   title: string
   category?: string
@@ -43,6 +22,30 @@ interface PortfolioProject {
   date?: string
   meta?: Partial<PortfolioProject>
 }
+
+const { data: rawPage } = await useAsyncData('projects-page', () => {
+  return queryCollection('portfolio_pages').path('/portfolio/projects').first()
+})
+
+if (!rawPage.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Page not found',
+    fatal: true
+  })
+}
+
+const { data: rawProjects } = await useAsyncData('portfolio-projects', () => {
+  return queryCollection('portfolio_projects').all()
+})
+
+const page = computed(() => {
+  if (!rawPage.value) return null
+  return {
+    ...rawPage.value,
+    ...(rawPage.value.meta || {})
+  }
+})
 
 const projects = computed<PortfolioProject[]>(() => {
   const mappedProjects = ((rawProjects.value || []) as PortfolioProject[]).map(project => ({
@@ -76,7 +79,7 @@ const activeLightboxProject = ref<LightboxProject | null>(null)
 const activeInitialIndex = ref(0)
 
 function openGallery(project: PortfolioProject, idx = 0) {
-  const screenshots = Array.isArray(project.screenshots) && project.screenshots.length
+  const screenshots = Array.isArray(project.screenshots) && project.screenshots.length > 0
     ? project.screenshots
     : project.image
       ? [project.image]
@@ -96,6 +99,12 @@ function openGallery(project: PortfolioProject, idx = 0) {
   lightboxOpen.value = true
 }
 
+function isSquareGameImage(project: PortfolioProject): boolean {
+  return Boolean(project.image && project.image.includes('/game'))
+}
+
+const { global } = useAppConfig()
+
 const title = computed(() => page.value?.seo?.title || page.value?.title)
 const description = computed(() => page.value?.seo?.description || page.value?.description)
 
@@ -108,181 +117,175 @@ useSeoMeta({
 </script>
 
 <template>
-  <div
-    v-if="page"
-    class="space-y-12 pb-8 pt-6"
-  >
-    <!-- Hero Header -->
-    <header class="space-y-5 max-w-3xl">
-      <p class="text-xs font-semibold uppercase tracking-wider text-primary">
-        Engineering Case Studies
-      </p>
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-highlighted text-balance">
-        {{ page.title }}
-      </h1>
-      <p class="text-base text-muted leading-relaxed">
-        {{ page.description }}
-      </p>
-      <div
-        v-if="page.links"
-        class="flex flex-wrap items-center gap-3 pt-1"
-      >
-        <UButton
-          v-for="btn in page.links"
-          :key="btn.label"
-          v-bind="btn"
-          size="md"
-          class="whitespace-nowrap shrink-0"
-        />
+  <UPage v-if="page">
+    <UPageHero
+      :title="page.title"
+      :description="page.description"
+      :ui="{
+        title: 'mx-0! text-left',
+        description: 'mx-0! text-left',
+        links: 'justify-start'
+      }"
+    >
+      <template #links>
+        <div
+          v-if="page.links"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <UButton
+            v-if="page.links[0]"
+            v-bind="page.links[0]"
+          />
+          <UButton
+            v-if="page.links[1]"
+            v-bind="page.links[1]"
+          />
+          <UButton
+            :to="`mailto:${global.email}`"
+            label="Email Timothy"
+            icon="i-lucide-mail"
+            color="neutral"
+            variant="subtle"
+          />
+        </div>
+      </template>
+    </UPageHero>
+
+    <UPageSection
+      :ui="{
+        container: 'pt-0!'
+      }"
+    >
+      <!-- Subtle category filters -->
+      <div class="flex flex-wrap items-center gap-2 pb-8 mb-4 border-b border-default/60">
+        <button
+          v-for="cat in categories"
+          :key="cat"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+          :class="activeCategory === cat
+            ? 'bg-primary text-white'
+            : 'bg-elevated/60 text-muted hover:text-highlighted'"
+          @click="activeCategory = cat"
+        >
+          {{ cat }}
+        </button>
       </div>
-    </header>
 
-    <!-- Category Filter Bar -->
-    <div class="flex flex-wrap items-center gap-2 border-y border-default py-4">
-      <button
-        v-for="cat in categories"
-        :key="cat"
-        type="button"
-        class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
-        :class="activeCategory === cat
-          ? 'bg-primary text-white shadow-xs'
-          : 'bg-elevated/60 text-muted hover:text-highlighted'"
-        @click="activeCategory = cat"
-      >
-        {{ cat }}
-      </button>
-    </div>
-
-    <!-- Projects List -->
-    <div class="space-y-10">
-      <article
-        v-for="project in filteredProjects"
+      <Motion
+        v-for="(project, index) in filteredProjects"
         :key="project.title"
-        class="rounded-2xl border border-default bg-default overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+        :initial="{ opacity: 0, transform: 'translateY(10px)' }"
+        :while-in-view="{ opacity: 1, transform: 'translateY(0)' }"
+        :transition="{ delay: 0.08 * index }"
+        :in-view-options="{ once: true }"
+        class="mb-12 last:mb-0"
       >
-        <!-- Visual Media + Thumbnail Strip -->
-        <div class="lg:col-span-6 bg-muted/40 p-4 sm:p-5 flex flex-col gap-3 border-b lg:border-b-0 lg:border-r border-default">
+        <UPageCard
+          :title="project.title"
+          :description="project.description"
+          orientation="horizontal"
+          variant="naked"
+          :reverse="index % 2 === 1"
+          class="group"
+          :ui="{
+            wrapper: 'max-sm:order-last'
+          }"
+        >
+          <template #leading>
+            <span class="text-sm text-muted tabular-nums">
+              {{ new Date(project.date || Date.now()).getFullYear() }}
+              <span
+                v-if="project.category"
+                aria-hidden="true"
+              > · </span>
+              <span v-if="project.category">{{ project.category }}</span>
+            </span>
+          </template>
+
+          <template #description>
+            <div class="space-y-2">
+              <p class="text-sm text-muted leading-relaxed">
+                {{ project.description }}
+              </p>
+              <p
+                v-if="project.impact"
+                class="text-xs text-highlighted/90"
+              >
+                Outcome: {{ project.impact }}
+              </p>
+              <p
+                v-if="project.tags?.length"
+                class="text-xs text-muted"
+              >
+                {{ project.tags.join(' · ') }}
+              </p>
+            </div>
+          </template>
+
+          <template #footer>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <button
+                type="button"
+                class="text-sm text-primary flex items-center gap-1 font-medium cursor-pointer hover:underline"
+                @click="openGallery(project, 0)"
+              >
+                <span>View More</span>
+                <UIcon
+                  name="i-lucide-arrow-right"
+                  class="size-4 text-primary transition-transform group-hover:translate-x-1"
+                />
+              </button>
+              <ULink
+                v-if="project.url"
+                :to="project.url"
+                :target="project.url.startsWith('http') ? '_blank' : undefined"
+                rel="noopener noreferrer"
+                class="text-xs text-muted hover:text-highlighted inline-flex items-center gap-1"
+              >
+                <span>Live Link</span>
+                <UIcon
+                  name="i-lucide-arrow-up-right"
+                  class="size-3.5"
+                />
+              </ULink>
+              <ULink
+                v-if="project.secondaryUrl"
+                :to="project.secondaryUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs text-muted hover:text-highlighted inline-flex items-center gap-1"
+              >
+                <span>{{ project.secondaryLabel || 'Learn More' }}</span>
+                <UIcon
+                  name="i-lucide-external-link"
+                  class="size-3.5"
+                />
+              </ULink>
+            </div>
+          </template>
+
           <button
             type="button"
-            class="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-default bg-muted cursor-pointer group"
+            class="block w-full h-52 sm:h-56 rounded-lg overflow-hidden border border-default cursor-pointer"
+            :class="isSquareGameImage(project) ? 'bg-[#262626]' : 'bg-muted'"
             @click="openGallery(project, 0)"
           >
             <img
               :src="project.image"
               :alt="project.title"
-              class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+              class="w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
+              :class="isSquareGameImage(project) ? 'object-contain p-2' : 'object-cover object-top'"
             >
-            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-black/70 text-white text-xs font-medium inline-flex items-center gap-1.5">
-              <UIcon
-                name="i-lucide-maximize-2"
-                class="size-3.5"
-              />
-              Inspect ({{ (project.screenshots?.length || 1) }})
-            </span>
           </button>
-
-          <div
-            v-if="project.screenshots && project.screenshots.length > 1"
-            class="flex items-center gap-2 overflow-x-auto pb-0.5"
-          >
-            <button
-              v-for="(shot, sIdx) in project.screenshots.slice(0, 5)"
-              :key="shot"
-              type="button"
-              class="w-16 h-11 rounded-md overflow-hidden border border-default shrink-0 hover:border-primary transition-colors cursor-pointer"
-              @click="openGallery(project, sIdx)"
-            >
-              <img
-                :src="shot"
-                :alt="`${project.title} preview ${sIdx + 1}`"
-                class="w-full h-full object-cover object-top"
-              >
-            </button>
-          </div>
-        </div>
-
-        <!-- Case Study Narrative -->
-        <div class="lg:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-5">
-          <div class="space-y-3">
-            <p class="text-xs text-muted tabular-nums">
-              <span>{{ project.category }}</span>
-              <span aria-hidden="true"> · </span>
-              <span>{{ new Date(project.date).getFullYear() }}</span>
-              <span
-                v-if="project.role"
-                aria-hidden="true"
-              > · </span>
-              <span v-if="project.role">{{ project.role }}</span>
-            </p>
-
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-highlighted">
-              {{ project.title }}
-            </h2>
-
-            <p class="text-sm sm:text-base text-muted leading-relaxed">
-              {{ project.description }}
-            </p>
-
-            <div class="pt-2 space-y-1.5 text-xs sm:text-sm">
-              <p
-                v-if="project.impact"
-                class="text-highlighted font-medium"
-              >
-                Key Outcome: <span class="font-normal text-muted">{{ project.impact }}</span>
-              </p>
-              <p
-                v-if="project.contributors"
-                class="text-highlighted font-medium"
-              >
-                Collaboration: <span class="font-normal text-muted">{{ project.contributors }}</span>
-              </p>
-              <p
-                v-if="project.tags?.length"
-                class="text-xs text-muted pt-1"
-              >
-                Stack: {{ project.tags.join(' · ') }}
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-4 border-t border-default/70 flex flex-wrap items-center gap-3">
-            <UButton
-              label="Inspect Screenshots"
-              icon="i-lucide-images"
-              color="primary"
-              variant="soft"
-              size="sm"
-              @click="openGallery(project, 0)"
-            />
-            <UButton
-              v-if="project.url"
-              :to="project.url"
-              :target="project.url.startsWith('http') ? '_blank' : undefined"
-              label="Open Live Product"
-              trailing-icon="i-lucide-arrow-up-right"
-              color="neutral"
-              variant="outline"
-              size="sm"
-            />
-            <UButton
-              v-if="project.secondaryUrl"
-              :to="project.secondaryUrl"
-              target="_blank"
-              :label="project.secondaryLabel || 'Learn More'"
-              trailing-icon="i-lucide-external-link"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-            />
-          </div>
-        </div>
-      </article>
-    </div>
+        </UPageCard>
+      </Motion>
+    </UPageSection>
 
     <PortfolioProjectLightbox
       v-model:open="lightboxOpen"
       :project="activeLightboxProject"
       :initial-index="activeInitialIndex"
     />
-  </div>
+  </UPage>
 </template>

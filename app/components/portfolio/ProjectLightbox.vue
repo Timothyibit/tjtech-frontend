@@ -82,11 +82,10 @@ onUnmounted(() => {
         :aria-label="project.title"
         @click.self="close"
       >
-        <!-- Top Toolbar -->
         <div class="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-white/10 text-white">
           <div class="min-w-0">
             <p class="text-xs text-neutral-400 truncate">
-              <span>{{ project.category || 'Selected Work' }}</span>
+              <span>{{ project.category || 'Selected Project' }}</span>
               <span
                 v-if="project.role"
                 aria-hidden="true"
@@ -107,7 +106,7 @@ onUnmounted(() => {
               class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 transition-colors cursor-pointer whitespace-nowrap"
               @click="zoomed = !zoomed"
             >
-              {{ zoomed ? 'Fit Screen' : 'Zoom In' }}
+              {{ zoomed ? 'Fit Screen' : 'Zoom' }}
             </button>
             <NuxtLink
               v-if="project.url"
@@ -115,7 +114,7 @@ onUnmounted(() => {
               :target="project.url.startsWith('http') ? '_blank' : undefined"
               class="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-white hover:opacity-90 transition-opacity inline-flex items-center gap-1 whitespace-nowrap"
             >
-              <span>Open Live</span>
+              <span>Live Link</span>
               <UIcon
                 name="i-lucide-arrow-up-right"
                 class="size-3.5"
@@ -135,7 +134,6 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <!-- Main Image Stage -->
         <div
           class="relative flex-1 min-h-0 flex items-center justify-center p-4 sm:p-8 overflow-auto"
           @click.self="close"
@@ -143,7 +141,7 @@ onUnmounted(() => {
           <button
             v-if="total > 1"
             type="button"
-            aria-label="Previous screenshot"
+            aria-label="Previous preview"
             class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 size-10 sm:size-11 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
             @click.stop="prev"
           >
@@ -155,7 +153,7 @@ onUnmounted(() => {
 
           <img
             :src="activeSrc"
-            :alt="`${project.title} screenshot ${currentIndex + 1}`"
+            :alt="`${project.title} preview ${currentIndex + 1}`"
             class="rounded-xl shadow-2xl border border-white/10 transition-transform duration-200 select-none"
             :class="zoomed ? 'max-w-none w-auto max-h-[140vh] scale-110 cursor-zoom-out' : 'max-h-[72vh] max-w-full object-contain cursor-zoom-in'"
             @click="zoomed = !zoomed"
@@ -164,7 +162,7 @@ onUnmounted(() => {
           <button
             v-if="total > 1"
             type="button"
-            aria-label="Next screenshot"
+            aria-label="Next preview"
             class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 size-10 sm:size-11 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
             @click.stop="next"
           >
@@ -175,7 +173,6 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <!-- Thumbnails & Impact Footer -->
         <div class="border-t border-white/10 px-4 sm:px-6 py-3 bg-black/40">
           <p
             v-if="project.impact"
@@ -191,14 +188,14 @@ onUnmounted(() => {
               v-for="(shot, idx) in project.screenshots"
               :key="shot"
               type="button"
-              class="shrink-0 w-16 h-11 rounded-md overflow-hidden border-2 transition-all cursor-pointer"
+              class="shrink-0 w-16 h-11 rounded-md overflow-hidden border-2 transition-all cursor-pointer bg-neutral-900"
               :class="idx === currentIndex ? 'border-primary opacity-100' : 'border-transparent opacity-55 hover:opacity-90'"
               @click="currentIndex = idx; zoomed = false"
             >
               <img
                 :src="shot"
-                :alt="`Thumbnail ${idx + 1}`"
-                class="w-full h-full object-cover"
+                :alt="`Preview ${idx + 1}`"
+                class="w-full h-full object-contain"
               >
             </button>
           </div>

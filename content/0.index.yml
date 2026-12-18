@@ -75,23 +75,23 @@ testimonials:
   items:
     - quote: Timothy took our real estate operations from manual spreadsheets to an automated Next.js and MongoDB platform. Investors browse Abuja properties effortlessly and book inspections via WhatsApp in one click.
       user:
-        name: David Ibitoye
-        description: Director, Big Dream Homes & Apartments Ltd
+        name: Musa Raski
+        description: CEO, Big Dream Homes & Apartments Ltd
         to: https://lnkd.in/emxVY_4G
         target: _blank
         avatar:
           src: /assets/portraits/review_portrait_david_1797611512989.jpg
     - quote: Having offline daily devotionals, an encrypted personal prayer journal, multi-speed voice narration, and scheduled watch alerts in one reliable mobile app solved real connectivity challenges for our members.
       user:
-        name: Pastor Samuel Adeyemi
-        description: Ministry Coordinator, MDMI Inc.
+        name: Rev. David Tassa
+        description: Pastor, The Master's Discipleship Ministries Inc.
         to: https://lnkd.in/eT4cU2X6
         target: _blank
         avatar:
           src: /assets/portraits/review_portrait_mdmi_1797611515254.jpg
     - quote: T-J Technologies brought clarity and speed to Edges Africa. Our student portal and instructor curriculum builder handle courses, quizzes, and assignments smoothly without friction.
       user:
-        name: Chidi Okafor
+        name: Sam I.
         description: Curriculum & Product Lead, Edges Africa
         to: https://dashboard.edgesafrica.org/
         target: _blank
@@ -107,12 +107,12 @@ testimonials:
           src: /assets/portraits/review_portrait_precious_1797611515589.jpg
     - quote: Leading UI/UX design sprints for GDSC University of Abuja, Timothy turned ideas into production web apps on schedule and helped lift our developer workshop attendance by 40%.
       user:
-        name: Amina Yusuf
-        description: Technical Co-Lead, GDSC UniAbuja
+        name: Joshua O.
+        description: Technical Co-Lead, GDSC University of Abuja
         to: https://www.linkedin.com/in/timothyibit/
         target: _blank
         avatar:
-          src: /assets/portraits/review_portrait_gdsc_1797611514560.jpg
+          src: /assets/portraits/review_portrait_joshua_1797613258759.jpg
 cta:
   title: Ready to Build Something Great?
   description: Partner with T-J Technologies Limited for custom software, AI workflow implementation, UI/UX design, or explore our ready-to-use digital products.
