@@ -12,7 +12,7 @@ events:
   - category: "Conference"
     title: "Building Reliable AI Systems with Retrieval-Augmented Generation (RAG)"
     date: "2025-12-12T00:00:00.000Z"
-    location: "AI Engineering Showcase · Abuja"
+    location: "AI Engineering Showcase"
     url: "https://www.linkedin.com/in/timothyibit/"
   - category: "Conference"
     title: "Cloud Architecture and Resilient Digital Payment Systems"

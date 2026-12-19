@@ -127,7 +127,7 @@ function onSubmit() {
               </NuxtLink>
             </div>
             <p class="text-sm text-muted leading-relaxed">
-              Human-centered software systems, AI integrations, and digital products engineered in Abuja, Nigeria.
+              Human-centered software systems, AI solutions, and digital products built for organizations and individuals worldwide—digitally and on-site.
             </p>
           </div>
 
@@ -162,7 +162,7 @@ function onSubmit() {
       <!-- Bottom Legal & Social Row -->
       <div class="mt-10 pt-6 border-t border-default/60 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p class="text-muted text-xs sm:text-sm text-center sm:text-left">
-          T-J Technologies Limited · Built For You · Abuja, Nigeria · © {{ new Date().getFullYear() }}
+          T-J Technologies Limited · Built For You · Serving Clients Worldwide · © {{ new Date().getFullYear() }}
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-1">
