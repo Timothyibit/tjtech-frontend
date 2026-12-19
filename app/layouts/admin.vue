@@ -37,6 +37,12 @@ const links = [
       onSelect: () => { open.value = false }
     },
     {
+      label: 'Portfolio',
+      icon: 'i-lucide-briefcase',
+      to: '/admin/portfolio',
+      onSelect: () => { open.value = false }
+    },
+    {
       label: 'Orders',
       icon: 'i-lucide-store',
       to: '/admin/orders',

@@ -1,56 +1,34 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { PortfolioSpeakingEvent } from '~/types/portfolio'
 
 definePageMeta({
   layout: 'portfolio'
 })
 
-type Event = {
-  title: string
-  date: string
-  location: string
-  url?: string
-  category: 'Conference' | 'Live talk' | 'Podcast'
-}
+const { portfolio, fetchPublicPortfolio } = usePortfolioData()
 
-const { data: rawPage } = await useAsyncData('portfolio-speaking', () => {
-  return queryCollection('portfolio_speaking').first()
-})
+await useAsyncData('portfolio-public-data', () => fetchPublicPortfolio())
 
-if (!rawPage.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Page not found',
-    fatal: true
-  })
-}
-
-const page = computed(() => ({
-  ...rawPage.value,
-  ...(rawPage.value?.meta || {})
-}))
-
-const title = computed(() => page.value?.seo?.title || page.value?.title)
-const description = computed(() => page.value?.seo?.description || page.value?.description)
+const page = computed(() => portfolio.value.speakingPage)
+const seo = computed(() => portfolio.value.seo.speaking)
 
 useSeoMeta({
-  title: title.value,
-  ogTitle: title.value,
-  description: description.value,
-  ogDescription: description.value
+  title: () => seo.value?.title || page.value.title,
+  ogTitle: () => seo.value?.title || page.value.title,
+  description: () => seo.value?.description || page.value.description,
+  ogDescription: () => seo.value?.description || page.value.description
 })
 
-const { global } = useAppConfig()
-
-const groupedEvents = computed((): Record<Event['category'], Event[]> => {
-  const events = (page.value?.events || []) as Event[]
+const groupedEvents = computed((): Record<PortfolioSpeakingEvent['category'], PortfolioSpeakingEvent[]> => {
+  const events = page.value.events || []
   const sortedEvents = [...events].sort((a, b) => {
     const dateA = new Date(a.date || 0).getTime()
     const dateB = new Date(b.date || 0).getTime()
     return dateB - dateA
   })
 
-  const grouped: Record<Event['category'], Event[]> = {
+  const grouped: Record<PortfolioSpeakingEvent['category'], PortfolioSpeakingEvent[]> = {
     'Conference': [],
     'Live talk': [],
     'Podcast': []
@@ -88,11 +66,21 @@ function formatDate(dateString?: string): string {
       }"
     >
       <template #links>
-        <UButton
-          v-if="page.links"
-          :to="`mailto:${global.email}`"
-          v-bind="page.links[0]"
-        />
+        <div
+          v-if="page.links?.length"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <UButton
+            v-for="(link, idx) in page.links"
+            :key="`${link.label}-${idx}`"
+            :label="link.label"
+            :to="link.to"
+            :target="link.target || undefined"
+            :color="link.color || 'primary'"
+            :variant="link.variant || 'solid'"
+            :icon="link.icon || undefined"
+          />
+        </div>
       </template>
     </UPageHero>
 

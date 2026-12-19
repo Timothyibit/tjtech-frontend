@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import type { PortfolioBlogSettings } from '~/types/portfolio'
 
 interface BlogPostRaw {
   id?: string | number
@@ -15,13 +16,10 @@ interface BlogPostRaw {
 }
 
 interface BlogPage {
-  blog?: {
-    title?: string
-    description?: string
-  }
+  blog?: Partial<PortfolioBlogSettings>
 }
 
-defineProps<{
+const props = defineProps<{
   page: BlogPage
 }>()
 
@@ -41,17 +39,47 @@ watch(rawPosts, (val) => {
 }, { immediate: true })
 
 const posts = computed(() => {
+  const all = (publishedArticles.value || []) as BlogPostRaw[]
   const seen = new Set<string>()
   const unique: BlogPostRaw[] = []
 
-  for (const post of (publishedArticles.value || []) as BlogPostRaw[]) {
+  for (const post of all) {
     const key = String(post.title || post.slug || post.id || '').trim().toLowerCase()
     if (!key || seen.has(key)) continue
     seen.add(key)
     unique.push(post)
   }
 
-  return unique.slice(0, 3).map(post => ({
+  const maxPosts = Math.max(1, Math.min(12, Number(props.page.blog?.maxPosts ?? 3)))
+  const pinnedIds = Array.isArray(props.page.blog?.featuredArticleIds)
+    ? props.page.blog.featuredArticleIds.map(id => String(id).trim()).filter(Boolean)
+    : []
+  const autoFallback = props.page.blog?.autoFallback !== false
+
+  const chosen: BlogPostRaw[] = []
+
+  if (pinnedIds.length > 0) {
+    for (const pinnedKey of pinnedIds) {
+      const match = unique.find(post =>
+        String(post.id ?? '') === pinnedKey || String(post.slug ?? '') === pinnedKey
+      )
+      if (match && !chosen.includes(match)) {
+        chosen.push(match)
+      }
+      if (chosen.length >= maxPosts) break
+    }
+  }
+
+  if (chosen.length === 0 && autoFallback) {
+    chosen.push(...unique.slice(0, maxPosts))
+  } else if (chosen.length < maxPosts && autoFallback && pinnedIds.length === 0) {
+    for (const item of unique) {
+      if (!chosen.includes(item)) chosen.push(item)
+      if (chosen.length >= maxPosts) break
+    }
+  }
+
+  return chosen.slice(0, maxPosts).map(post => ({
     title: post.title,
     description: post.excerpt || post.description,
     path: `/blog/${post.slug || post.id}`,
@@ -65,6 +93,7 @@ const posts = computed(() => {
 
 <template>
   <UPageSection
+    v-if="posts.length > 0"
     :title="page.blog?.title || 'Insights & Perspectives'"
     :description="page.blog?.description || 'Exploring software engineering, emerging technologies, digital transformation and product innovation.'"
     :ui="{

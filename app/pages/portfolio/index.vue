@@ -1,43 +1,52 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { PreviewProject } from '~/components/landing/ProjectsPreview.vue'
+import type { PortfolioImage, PortfolioProject } from '~/types/portfolio'
 import type { LightboxProject } from '~/components/portfolio/ProjectLightbox.vue'
 
 definePageMeta({
   layout: 'portfolio'
 })
 
-interface PortfolioProject extends PreviewProject {
-  meta?: Partial<PortfolioProject>
-}
+const { portfolio, fetchPublicPortfolio } = usePortfolioData()
 
-const { data: rawPage } = await useAsyncData('portfolio_index', () => {
-  return queryCollection('portfolio_index').first()
+await useAsyncData('portfolio-public-data', () => fetchPublicPortfolio())
+
+const page = computed(() => {
+  const data = portfolio.value
+  return {
+    title: data.profile.name,
+    tagline: data.profile.tagline,
+    description: data.profile.description,
+    profile: data.profile,
+    hero: {
+      links: data.hero.links,
+      images: data.hero.images,
+      availabilityLabel: data.profile.availabilityLabel,
+      unavailableLabel: data.profile.unavailableLabel
+    },
+    about: data.about,
+    experience: data.experience,
+    capabilities: data.capabilities,
+    projectsPage: data.projectsPage,
+    education: data.credentials.education,
+    certifications: data.credentials.certifications,
+    stack: data.credentials.stack,
+    credentialsMeta: {
+      title: data.credentials.title,
+      description: data.credentials.description
+    },
+    blog: data.blog,
+    testimonials: data.testimonials,
+    faq: data.faq,
+    cta: data.cta,
+    footerLinks: data.footerLinks,
+    seo: data.seo.home
+  }
 })
-
-if (!rawPage.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Page not found',
-    fatal: true
-  })
-}
-
-const { data: rawProjects } = await useAsyncData('portfolio_home_projects', () => {
-  return queryCollection('portfolio_projects').all()
-})
-
-const page = computed(() => ({
-  ...rawPage.value,
-  ...(rawPage.value?.meta || {})
-}))
 
 const projects = computed<PortfolioProject[]>(() => {
-  const mapped = ((rawProjects.value || []) as PortfolioProject[]).map(project => ({
-    ...project,
-    ...(project.meta || {})
-  }))
-  return mapped.sort((a, b) => {
+  const list = (portfolio.value.projects || []).filter(p => p.featured !== false)
+  return [...list].sort((a, b) => {
     return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
   })
 })
@@ -46,7 +55,7 @@ const lightboxOpen = ref(false)
 const activeProject = ref<LightboxProject | null>(null)
 const activeInitialIndex = ref(0)
 
-function openProjectGallery(project: PreviewProject) {
+function openProjectGallery(project: PortfolioProject) {
   const screenshots = Array.isArray(project.screenshots) && project.screenshots.length > 0
     ? project.screenshots
     : project.image
@@ -66,12 +75,12 @@ function openProjectGallery(project: PreviewProject) {
   lightboxOpen.value = true
 }
 
-function openMarqueeImage(img: { src: string, alt: string }, idx: number) {
-  const all = ((page.value.hero?.images || []) as Array<{ src: string, alt: string }>).map(i => i.src)
+function openMarqueeImage(img: PortfolioImage, idx: number) {
+  const all = (page.value.hero.images || []).map(i => i.src)
   activeProject.value = {
     title: img.alt || 'Selected Work',
     category: 'Portfolio Preview',
-    role: 'Timothy Ibitoye · T-J Technologies',
+    role: `${page.value.profile.name} · T-J Technologies`,
     screenshots: all
   }
   activeInitialIndex.value = idx
@@ -79,10 +88,10 @@ function openMarqueeImage(img: { src: string, alt: string }, idx: number) {
 }
 
 useSeoMeta({
-  title: page.value.seo?.title || page.value.title,
-  ogTitle: page.value.seo?.title || page.value.title,
-  description: page.value.seo?.description || page.value.description,
-  ogDescription: page.value.seo?.description || page.value.description
+  title: () => page.value.seo?.title || page.value.title,
+  ogTitle: () => page.value.seo?.title || page.value.title,
+  description: () => page.value.seo?.description || page.value.description,
+  ogDescription: () => page.value.seo?.description || page.value.description
 })
 </script>
 
@@ -105,6 +114,9 @@ useSeoMeta({
     <LandingCapabilities :page="page" />
     <LandingProjectsPreview
       :projects="projects"
+      :title="page.projectsPage.sectionTitle"
+      :description="page.projectsPage.sectionDescription"
+      :explore-all-label="page.projectsPage.exploreAllLabel"
       @view-project="openProjectGallery"
     />
     <LandingCredentials :page="page" />

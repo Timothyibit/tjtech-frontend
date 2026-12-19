@@ -1,59 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import type { PortfolioProject } from '~/types/portfolio'
 import type { LightboxProject } from '~/components/portfolio/ProjectLightbox.vue'
 
 definePageMeta({
   layout: 'portfolio'
 })
 
-interface PortfolioProject {
-  title: string
-  category?: string
-  role?: string
-  description?: string
-  impact?: string
-  contributors?: string
-  image?: string
-  screenshots?: string[]
-  url?: string
-  secondaryUrl?: string
-  secondaryLabel?: string
-  tags?: string[]
-  date?: string
-  meta?: Partial<PortfolioProject>
-}
+const { portfolio, fetchPublicPortfolio } = usePortfolioData()
 
-const { data: rawPage } = await useAsyncData('projects-page', () => {
-  return queryCollection('portfolio_pages').path('/portfolio/projects').first()
-})
+await useAsyncData('portfolio-public-data', () => fetchPublicPortfolio())
 
-if (!rawPage.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Page not found',
-    fatal: true
-  })
-}
-
-const { data: rawProjects } = await useAsyncData('portfolio-projects', () => {
-  return queryCollection('portfolio_projects').all()
-})
-
-const page = computed(() => {
-  if (!rawPage.value) return null
-  return {
-    ...rawPage.value,
-    ...(rawPage.value.meta || {})
-  }
-})
+const page = computed(() => portfolio.value.projectsPage)
+const seo = computed(() => portfolio.value.seo.projects)
 
 const projects = computed<PortfolioProject[]>(() => {
-  const mappedProjects = ((rawProjects.value || []) as PortfolioProject[]).map(project => ({
-    ...project,
-    ...(project.meta || {})
-  }))
-
-  return mappedProjects.sort((a, b) => {
+  return [...(portfolio.value.projects || [])].sort((a, b) => {
     const dateA = new Date(a.date || 0).getTime()
     const dateB = new Date(b.date || 0).getTime()
     return dateB - dateA
@@ -99,20 +61,15 @@ function openGallery(project: PortfolioProject, idx = 0) {
   lightboxOpen.value = true
 }
 
-function isSquareGameImage(project: PortfolioProject): boolean {
-  return Boolean(project.image && project.image.includes('/game'))
+function isContainFit(project: PortfolioProject): boolean {
+  return project.fit === 'contain' || Boolean(project.image && project.image.includes('/game'))
 }
 
-const { global } = useAppConfig()
-
-const title = computed(() => page.value?.seo?.title || page.value?.title)
-const description = computed(() => page.value?.seo?.description || page.value?.description)
-
 useSeoMeta({
-  title: title.value,
-  ogTitle: title.value,
-  description: description.value,
-  ogDescription: description.value
+  title: () => seo.value?.title || page.value.title,
+  ogTitle: () => seo.value?.title || page.value.title,
+  description: () => seo.value?.description || page.value.description,
+  ogDescription: () => seo.value?.description || page.value.description
 })
 </script>
 
@@ -129,23 +86,18 @@ useSeoMeta({
     >
       <template #links>
         <div
-          v-if="page.links"
+          v-if="page.links?.length"
           class="flex flex-wrap items-center gap-2"
         >
           <UButton
-            v-if="page.links[0]"
-            v-bind="page.links[0]"
-          />
-          <UButton
-            v-if="page.links[1]"
-            v-bind="page.links[1]"
-          />
-          <UButton
-            :to="`mailto:${global.email}`"
-            label="Get in Touch"
-            icon="i-lucide-mail"
-            color="neutral"
-            variant="subtle"
+            v-for="(link, idx) in page.links"
+            :key="`${link.label}-${idx}`"
+            :label="link.label"
+            :to="link.to"
+            :target="link.target || undefined"
+            :color="link.color || 'neutral'"
+            :variant="link.variant || 'solid'"
+            :icon="link.icon || undefined"
           />
         </div>
       </template>
@@ -156,7 +108,6 @@ useSeoMeta({
         container: 'pt-0!'
       }"
     >
-      <!-- Subtle category filters -->
       <div class="flex flex-wrap items-center gap-2 pb-8 mb-2 border-b border-default/60">
         <button
           v-for="cat in categories"
@@ -175,14 +126,13 @@ useSeoMeta({
       <div class="divide-y divide-default/60">
         <Motion
           v-for="(project, index) in filteredProjects"
-          :key="project.title"
+          :key="project.id || project.title"
           :initial="{ opacity: 0, transform: 'translateY(12px)' }"
           :while-in-view="{ opacity: 1, transform: 'translateY(0)' }"
           :transition="{ delay: 0.06 * index }"
           :in-view-options="{ once: true }"
         >
           <article class="group py-10 first:pt-6 last:pb-2 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
-            <!-- Narrative Copy Column -->
             <div
               class="lg:col-span-6 space-y-3.5 min-w-0 order-2"
               :class="index % 2 === 1 ? 'lg:order-2' : 'lg:order-1'"
@@ -199,6 +149,13 @@ useSeoMeta({
 
               <p class="text-sm sm:text-base text-muted leading-relaxed">
                 {{ project.description }}
+              </p>
+
+              <p
+                v-if="project.contributors"
+                class="text-xs text-muted italic"
+              >
+                {{ project.contributors }}
               </p>
 
               <p
@@ -255,10 +212,23 @@ useSeoMeta({
                     class="size-3.5"
                   />
                 </ULink>
+
+                <ULink
+                  v-if="project.repoUrl"
+                  :to="project.repoUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs sm:text-sm text-muted hover:text-highlighted inline-flex items-center gap-1"
+                >
+                  <span>Source</span>
+                  <UIcon
+                    name="i-simple-icons-github"
+                    class="size-3.5"
+                  />
+                </ULink>
               </div>
             </div>
 
-            <!-- Unsquashed Responsive Image Column -->
             <div
               class="lg:col-span-6 w-full min-w-0 order-1"
               :class="index % 2 === 1 ? 'lg:order-1' : 'lg:order-2'"
@@ -266,14 +236,14 @@ useSeoMeta({
               <button
                 type="button"
                 class="block w-full aspect-[16/10] rounded-xl overflow-hidden border border-default shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                :class="isSquareGameImage(project) ? 'bg-[#262626]' : 'bg-muted'"
+                :class="isContainFit(project) ? 'bg-[#262626]' : 'bg-muted'"
                 @click="openGallery(project, 0)"
               >
                 <img
                   :src="project.image"
                   :alt="project.title"
                   class="w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
-                  :class="isSquareGameImage(project) ? 'object-contain p-3' : 'object-cover object-top'"
+                  :class="isContainFit(project) ? 'object-contain p-3' : 'object-cover object-top'"
                 >
               </button>
             </div>

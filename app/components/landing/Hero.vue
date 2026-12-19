@@ -1,30 +1,54 @@
 <script setup lang="ts">
-interface HeroImage {
-  src: string
-  alt: string
-  fit?: 'cover' | 'contain'
-}
+import { computed } from 'vue'
+import type { PortfolioFooterConfig, PortfolioImage, PortfolioLink, PortfolioProfile } from '~/types/portfolio'
 
 interface HeroPage {
   title?: string
   tagline?: string
   description?: string
+  profile?: PortfolioProfile
+  footerLinks?: PortfolioFooterConfig
   hero?: {
-    links?: Array<Record<string, unknown>>
-    images?: HeroImage[]
+    links?: PortfolioLink[]
+    images?: PortfolioImage[]
     availabilityLabel?: string
+    unavailableLabel?: string
   }
 }
 
 const { footer, global } = useAppConfig()
 
-defineProps<{
+const props = defineProps<{
   page: HeroPage
 }>()
 
 const emit = defineEmits<{
-  'select-image': [image: HeroImage, index: number]
+  'select-image': [image: PortfolioImage, index: number]
 }>()
+
+const portraitSrc = computed(() => props.page.profile?.portraitLight || global.picture?.light || '/assets/aistudio/timothy_photo_66d453d4.jpg')
+const portraitAlt = computed(() => props.page.profile?.portraitAlt || global.picture?.alt || 'Timothy Ibitoye')
+const isAvailable = computed(() => props.page.profile?.available ?? global.available ?? true)
+const meetingLink = computed(() => props.page.profile?.meetingLink || global.meetingLink || '')
+const availabilityText = computed(() => {
+  if (isAvailable.value) {
+    return props.page.hero?.availabilityLabel || props.page.profile?.availabilityLabel || 'Available for Projects & Strategic Collaborations'
+  }
+  return props.page.hero?.unavailableLabel || props.page.profile?.unavailableLabel || 'Not available at the moment'
+})
+
+const socialLinks = computed(() => {
+  const list = props.page.footerLinks?.links
+  if (Array.isArray(list) && list.length > 0) {
+    return list.map(link => ({
+      'icon': link.icon || 'i-lucide-link',
+      'to': link.to,
+      'target': link.target || undefined,
+      'aria-label': link.ariaLabel || link.label || link.to
+    }))
+  }
+  return footer?.links || []
+})
 </script>
 
 <template>
@@ -55,8 +79,8 @@ const emit = defineEmits<{
       >
         <div class="size-24 sm:size-28 rounded-full overflow-hidden ring-2 ring-default ring-offset-4 ring-offset-bg bg-elevated mx-auto shadow-sm">
           <img
-            :src="global.picture?.light"
-            :alt="global.picture?.alt"
+            :src="portraitSrc"
+            :alt="portraitAlt"
             class="w-full h-full object-cover object-[50%_15%]"
           >
         </div>
@@ -132,28 +156,33 @@ const emit = defineEmits<{
           v-if="page.hero?.links"
           class="flex flex-wrap items-center justify-center gap-2"
         >
-          <UButton v-bind="page.hero.links[0]" />
           <UButton
-            v-if="page.hero.links[1]"
-            v-bind="page.hero.links[1]"
+            v-for="(cta, idx) in page.hero.links"
+            :key="`${cta.label}-${idx}`"
+            :label="cta.label"
+            :to="cta.to"
+            :target="cta.target || undefined"
+            :color="cta.color || (idx === 0 ? 'primary' : 'neutral')"
+            :variant="cta.variant || (idx === 0 ? 'solid' : 'subtle')"
+            :icon="cta.icon || undefined"
           />
           <UButton
-            :color="global.available ? 'success' : 'error'"
+            :color="isAvailable ? 'success' : 'error'"
             variant="ghost"
             class="gap-2"
-            :to="global.available ? global.meetingLink : ''"
-            :target="global.available ? '_blank' : undefined"
-            :label="global.available ? (page.hero?.availabilityLabel || 'Available for Projects & Strategic Collaborations') : 'Not available at the moment'"
+            :to="isAvailable ? meetingLink : undefined"
+            :target="isAvailable && meetingLink.startsWith('http') ? '_blank' : undefined"
+            :label="availabilityText"
           >
             <template #leading>
               <span class="relative flex size-2">
                 <span
                   class="absolute inline-flex size-full rounded-full opacity-75"
-                  :class="global.available ? 'bg-success animate-ping' : 'bg-error'"
+                  :class="isAvailable ? 'bg-success animate-ping' : 'bg-error'"
                 />
                 <span
                   class="relative inline-flex size-2 scale-90 rounded-full"
-                  :class="global.available ? 'bg-success' : 'bg-error'"
+                  :class="isAvailable ? 'bg-success' : 'bg-error'"
                 />
               </span>
             </template>
@@ -163,8 +192,8 @@ const emit = defineEmits<{
 
       <div class="gap-x-3 inline-flex flex-wrap justify-center mt-4">
         <Motion
-          v-for="(link, index) of footer?.links"
-          :key="index"
+          v-for="(link, index) of socialLinks"
+          :key="`${link.to}-${index}`"
           :initial="{
             scale: 1.08,
             opacity: 0,
@@ -193,7 +222,7 @@ const emit = defineEmits<{
     >
       <Motion
         v-for="(img, index) in page.hero?.images"
-        :key="img.src"
+        :key="`${img.src}-${index}`"
         :initial="{
           scale: 1.06,
           opacity: 0,
