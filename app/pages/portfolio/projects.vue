@@ -178,7 +178,7 @@ useSeoMeta({
                   class="text-sm text-primary flex items-center gap-1 font-medium cursor-pointer hover:underline"
                   @click="openGallery(project, 0)"
                 >
-                  <span>View More</span>
+                  <span>View Case Study</span>
                   <UIcon
                     name="i-lucide-arrow-right"
                     class="size-4 text-primary transition-transform group-hover:translate-x-1"
@@ -192,7 +192,7 @@ useSeoMeta({
                   rel="noopener noreferrer"
                   class="text-xs sm:text-sm text-muted hover:text-highlighted inline-flex items-center gap-1"
                 >
-                  <span>Live Link</span>
+                  <span>Visit Website</span>
                   <UIcon
                     name="i-lucide-arrow-up-right"
                     class="size-3.5"

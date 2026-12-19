@@ -152,7 +152,7 @@ async function triggerStream() {
             id: `tmp-assistant-${Date.now()}`,
             role: 'assistant',
             senderType: 'support_assistant',
-            senderName: 'T-J Tech Support',
+            senderName: 'T-J Technologies Support',
             content: delta,
             parts: [{ type: 'text', text: delta }]
           }
@@ -618,7 +618,7 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
                 color="info"
                 variant="subtle"
                 title="Direct Support Messaging Active"
-                description="Your messages are queued directly in the T-J Tech Support Inbox. Specialist replies appear right here in this thread."
+                description="Your messages are queued directly in the T-J Technologies Support Inbox. Specialist replies appear right here in this thread."
               />
             </div>
 
@@ -639,7 +639,7 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
                     <div class="w-2 h-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
                     <div class="w-2 h-2 bg-primary rounded-full animate-bounce" />
                   </div>
-                  <span class="text-sm text-muted">T-J Tech Support is typing...</span>
+                  <span class="text-sm text-muted">T-J Technologies Support is typing...</span>
                 </div>
               </template>
 
@@ -664,7 +664,7 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
                     variant="subtle"
                     size="xs"
                   >
-                    {{ (message as SupportThreadMessage).senderType === 'support_agent' ? ((message as SupportThreadMessage).senderName || 'Support Specialist') : 'T-J Tech Support' }}
+                    {{ (message as SupportThreadMessage).senderType === 'support_agent' ? ((message as SupportThreadMessage).senderName || 'Support Specialist') : 'T-J Technologies Support' }}
                   </UBadge>
                 </div>
                 <ChatMessageContent
@@ -703,7 +703,7 @@ async function vote(message: UIMessage, isUpvoted: boolean) {
               v-model="input"
               :error="promptError"
               :disabled="uploading"
-              :placeholder="messageMode === 'in_app_message' ? 'Write a direct message to T-J Tech Support team...' : 'Reply to T-J Tech Support...'"
+              :placeholder="messageMode === 'in_app_message' ? 'Write a direct message to our support team...' : 'Reply to T-J Technologies Support...'"
               variant="subtle"
               class="sticky bottom-0 [view-transition-name:chat-prompt] rounded-b-none z-10 w-full"
               :ui="{ base: 'px-1.5' }"

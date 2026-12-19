@@ -130,7 +130,7 @@ function formatDate(dateString?: string): string {
               v-if="event.url"
               class="inline-flex items-center gap-1 text-sm text-primary pt-2"
             >
-              <span>{{ event.category === 'Podcast' ? 'Listen' : 'View More' }}</span>
+              <span>{{ event.category === 'Podcast' ? 'Listen' : 'View Details' }}</span>
               <UIcon
                 name="i-lucide-arrow-right"
                 class="size-4 transition-all opacity-0 group-hover:translate-x-1 group-hover:opacity-100"

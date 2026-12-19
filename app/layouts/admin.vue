@@ -43,6 +43,12 @@ const links = [
       onSelect: () => { open.value = false }
     },
     {
+      label: 'Site Content',
+      icon: 'i-lucide-globe',
+      to: '/admin/site',
+      onSelect: () => { open.value = false }
+    },
+    {
       label: 'Orders',
       icon: 'i-lucide-store',
       to: '/admin/orders',

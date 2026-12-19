@@ -47,7 +47,7 @@ const post = computed(() => {
 const error = computed(() => !pending.value && !post.value)
 
 // Derived SEO
-const title = computed(() => post.value?.title || 'Blog Article - TJ Tech')
+const title = computed(() => post.value?.title || 'Insights — T-J Technologies')
 const description = computed(() => post.value?.description || '')
 
 useSeoMeta({
@@ -60,7 +60,7 @@ useSeoMeta({
 if (post.value?.image?.src) {
   useSeoMeta({ ogImage: post.value.image.src })
 } else {
-  defineOgImage('Saas', { title: title.value, description: description.value, headline: 'Blog' })
+  defineOgImage('Saas', { title: title.value, description: description.value, headline: 'Insights' })
 }
 </script>
 
@@ -79,7 +79,7 @@ if (post.value?.image?.src) {
       <div v-else-if="error || !post" class="py-24 text-center">
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Post not found</h1>
         <p class="text-gray-500 mt-4">The article you are looking for does not exist or is not published.</p>
-        <UButton to="/blog" color="primary" variant="soft" class="mt-8">Back to Blog</UButton>
+        <UButton to="/blog" color="primary" variant="soft" class="mt-8">Back to Insights</UButton>
       </div>
 
       <!-- Success Render -->

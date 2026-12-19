@@ -79,7 +79,7 @@ function isContainFit(project: PreviewProject): boolean {
               class="text-sm text-primary font-medium inline-flex items-center gap-1 hover:underline cursor-pointer"
               @click="emit('view-project', project)"
             >
-              <span>View More</span>
+              <span>View Case Study</span>
               <UIcon
                 name="i-lucide-arrow-right"
                 class="size-4 transition-transform group-hover:translate-x-0.5"
@@ -93,7 +93,7 @@ function isContainFit(project: PreviewProject): boolean {
               rel="noopener noreferrer"
               class="text-xs sm:text-sm text-muted hover:text-highlighted inline-flex items-center gap-1"
             >
-              <span>Live Link</span>
+              <span>Visit Website</span>
               <UIcon
                 name="i-lucide-arrow-up-right"
                 class="size-3.5"

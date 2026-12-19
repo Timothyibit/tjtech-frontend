@@ -9,6 +9,8 @@ const config = useRuntimeConfig()
 const toast = useToast()
 const { user } = useUserSession()
 const { getSupportHeaders } = useSupportVisitor()
+const { site } = useSiteContent()
+const supportCopy = computed(() => site.value.support)
 
 const activeTab = ref<'support_chat' | 'in_app_message'>('support_chat')
 const input = ref('')
@@ -167,13 +169,7 @@ async function submitDirectMessage() {
   }
 }
 
-const quickTopics = [
-  { label: 'Track my order or payment status', icon: 'i-lucide-receipt', action: 'chat' as const },
-  { label: 'Help accessing my digital downloads', icon: 'i-lucide-download', action: 'chat' as const },
-  { label: 'Ask about T-J Tech products & services', icon: 'i-lucide-package', action: 'chat' as const },
-  { label: 'Technical or deployment assistance', icon: 'i-lucide-wrench', action: 'chat' as const },
-  { label: 'Send a direct message to Support', icon: 'i-lucide-mail', action: 'message' as const }
-]
+const quickTopics = computed(() => supportCopy.value.quickTopics)
 
 function handleQuickTopic(topic: { label: string, action: 'chat' | 'message' }) {
   if (topic.action === 'message') {
@@ -198,7 +194,7 @@ function handleQuickTopic(topic: { label: string, action: 'chat' | 'message' }) 
               name="i-lucide-headphones"
               class="size-4 text-primary"
             />
-            <span class="text-sm font-semibold text-highlighted">T-J Tech Support</span>
+            <span class="text-sm font-semibold text-highlighted">{{ supportCopy.brandLabel }}</span>
           </div>
         </template>
       </Navbar>
@@ -218,13 +214,13 @@ function handleQuickTopic(topic: { label: string, action: 'chat' | 'message' }) 
                 name="i-lucide-shield-check"
                 class="size-3.5"
               />
-              <span>Customer Support Desk</span>
+              <span>{{ supportCopy.badgeLabel }}</span>
             </div>
             <h1 class="text-3xl sm:text-4xl text-highlighted font-bold">
               {{ greeting }}
             </h1>
             <p class="text-sm sm:text-base text-muted">
-              Chat directly with T-J Technologies Support for quick answers, or send an in-app message to our team.
+              {{ supportCopy.description }}
             </p>
           </div>
 
@@ -250,7 +246,7 @@ function handleQuickTopic(topic: { label: string, action: 'chat' | 'message' }) 
           <template v-if="activeTab === 'support_chat'">
             <UChatPrompt
               v-model="input"
-              placeholder="How can our support team help you today?"
+              :placeholder="supportCopy.promptPlaceholder"
               :disabled="uploading || loading"
               class="[view-transition-name:chat-prompt]"
               variant="subtle"
@@ -304,6 +300,10 @@ function handleQuickTopic(topic: { label: string, action: 'chat' | 'message' }) 
                 @click="handleQuickTopic(topic)"
               />
             </div>
+
+            <p class="text-xs text-muted">
+              {{ supportCopy.privacyNotice }}
+            </p>
           </template>
 
           <UCard

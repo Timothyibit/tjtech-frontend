@@ -1,67 +1,74 @@
 <script setup lang="ts">
-const route = useRoute();
-
-// 1. Fetch raw data WITHOUT the .order() command to prevent SQLite crash
-const { data: rawPage } = await useAsyncData("changelog", () =>
-  queryCollection("changelog").first()
-);
+const { site } = useSiteContent()
 
 const { data: rawVersions } = await useAsyncData(
-  "versions",
-  () => queryCollection("versions").all() // <-- REMOVED .order()
-);
+  'versions',
+  () => queryCollection('versions').all()
+)
 
-// 2. Flatten page data
-const page = computed(() => {
-  if (!rawPage.value) return null;
-  return {
-    ...rawPage.value,
-    ...(rawPage.value.meta || {}),
-  };
-});
+const page = computed(() => ({
+  title: site.value.changelog.title,
+  description: site.value.changelog.description
+}))
 
-// 3. Flatten and SORT the version list in JavaScript
-const versions = computed(() => {
-  const mappedVersions = (rawVersions.value || []).map((v) => ({
+const dbReleases = computed(() => {
+  const list = site.value.changelog.releases || []
+  return [...list].sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
+})
+
+const fallbackVersions = computed(() => {
+  const mappedVersions = (rawVersions.value || []).map(v => ({
     ...v,
-    ...(v.meta || {}),
-  }));
+    ...(v.meta || {})
+  }))
+  return mappedVersions.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
+})
 
-  // Sort descending by date safely in JavaScript
-  return mappedVersions.sort((a, b) => {
-    const dateA = new Date(a.date || 0).getTime();
-    const dateB = new Date(b.date || 0).getTime();
-    return dateB - dateA;
-  });
-});
-
-// 4. Derived SEO
-const title = computed(() => page.value?.seo?.title || page.value?.title);
-const description = computed(
-  () => page.value?.seo?.description || page.value?.description
-);
+const title = computed(() => site.value.seo.whatsNew?.title || page.value.title)
+const description = computed(() => site.value.seo.whatsNew?.description || page.value.description)
 
 useSeoMeta({
-  title: title.value || "Changelog",
-  ogTitle: title.value || "Changelog",
-  description: description.value || "Latest updates",
-  ogDescription: description.value || "Latest updates",
-});
+  title,
+  ogTitle: title,
+  description,
+  ogDescription: description
+})
 
-defineOgImage("Saas", {
-  title: title.value || "",
-  description: description.value || "",
-});
+defineOgImage('Saas', {
+  title: title.value || '',
+  description: description.value || ''
+})
 </script>
 
 <template>
   <UContainer>
-    <UPageHeader v-bind="page" class="py-[50px]" />
+    <UPageHeader
+      :title="page.title"
+      :description="page.description"
+      class="py-[50px]"
+    />
 
     <UPageBody>
-      <UChangelogVersions>
+      <UChangelogVersions v-if="dbReleases.length > 0">
         <UChangelogVersion
-          v-for="(version, index) in versions"
+          v-for="(release, index) in dbReleases"
+          :key="release.title + index"
+          :title="release.title"
+          :description="release.description"
+          :date="release.displayDate || release.date"
+          :badge="{ label: release.badge, color: 'primary', variant: 'subtle' }"
+        >
+          <template #body>
+            <p class="text-sm text-muted leading-relaxed">
+              {{ release.body }}
+            </p>
+          </template>
+        </UChangelogVersion>
+      </UChangelogVersions>
+
+      <UChangelogVersions v-else>
+        <UChangelogVersion
+          v-for="(version, index) in fallbackVersions"
           :key="index"
           v-bind="version"
         >

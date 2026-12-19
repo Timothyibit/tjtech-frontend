@@ -5,34 +5,15 @@ import { useRoute } from 'vue-router'
 const route = useRoute()
 const { loggedIn, isAdmin } = useUserSession()
 const { cartCount, toggleCart } = useCart()
+const { site } = useSiteContent()
 
-const items = computed(() => [
-  {
-    label: 'Products',
-    to: '/products'
-  },
-  {
-    label: 'Support',
-    to: '/chat'
-  },
-  {
-    label: 'Pricing',
-    to: '/pricing'
-  },
-  {
-    label: 'Docs',
-    to: '/docs',
-    active: route.path.startsWith('/docs')
-  },
-  {
-    label: 'Blog',
-    to: '/blog'
-  },
-  {
-    label: 'Changelog',
-    to: '/changelog'
-  }
-])
+const items = computed(() =>
+  site.value.navigation.items.map(item => ({
+    label: item.label,
+    to: item.to,
+    ...(item.matchPrefix ? { active: route.path.startsWith(item.matchPrefix) } : {})
+  }))
+)
 </script>
 
 <template>
@@ -62,7 +43,10 @@ const items = computed(() => [
             aria-label="Open Shopping Cart"
             @click="toggleCart"
           >
-            <UIcon name="i-lucide-shopping-bag" class="size-5" />
+            <UIcon
+              name="i-lucide-shopping-bag"
+              class="size-5"
+            />
             <span
               v-if="cartCount > 0"
               class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center leading-none"
