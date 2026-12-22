@@ -101,46 +101,24 @@ useSeoMeta({
         </UPageGrid>
       </UPageSection>
 
-      <!-- ── SELECTED CLIENT WORK (CLEAN ANIMATED CARDS — NO PROMO IMAGES ON HOME) ── -->
+      <!-- ── SELECTED CLIENT WORK (PRODUCT IMAGES + LIST / CARD / PACK SWITCHER) ── -->
       <UPageSection
         v-if="home.featuredWork?.items?.length"
         :headline="home.featuredWork.headline"
         :title="home.featuredWork.title"
         :description="home.featuredWork.description"
       >
-        <UPageGrid class="lg:grid-cols-2">
-          <Motion
-            v-for="(project, index) in home.featuredWork.items"
-            :key="project.title"
-            :initial="{ opacity: 0, y: 14 }"
-            :while-in-view="{ opacity: 1, y: 0 }"
-            :viewport="{ once: true, amount: 'some' }"
-            :transition="{ duration: 0.32, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }"
-          >
-            <UPageCard
-              :title="project.title"
-              :description="project.description"
-              :to="project.to"
-              variant="subtle"
-              spotlight
-              icon="i-lucide-arrow-up-right"
-              class="h-full transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
-            />
-          </Motion>
-        </UPageGrid>
-
-        <div class="flex justify-center pt-4">
-          <UButton
-            :to="home.featuredWork.ctaTo || '/portfolio/projects'"
-            :label="home.featuredWork.ctaLabel || 'View Our Work'"
-            color="neutral"
-            variant="outline"
-            trailing-icon="i-lucide-arrow-right"
-          />
-        </div>
+        <HomeWorkCollection
+          :items="home.featuredWork.items"
+          :cta-label="home.featuredWork.ctaLabel || 'View Our Work'"
+          :cta-to="home.featuredWork.ctaTo || '/portfolio/projects'"
+        />
       </UPageSection>
 
-      <!-- ── ORIGINAL UPageColumns TESTIMONIALS ── -->
+      <!-- ── DUAL-LANE TILTED PRODUCT INTERFACE STRIP (DAYTAKE-INSPIRED, NO PROMO BADGES) ── -->
+      <HomeWorkStrip />
+
+      <!-- ── ORIGINAL UPageColumns TESTIMONIALS WITH SUBTLE HOVER TILT PLATE ── -->
       <UPageSection
         v-if="home.testimonials?.items?.length"
         id="testimonials"
@@ -156,11 +134,21 @@ useSeoMeta({
             :while-in-view="{ opacity: 1, y: 0 }"
             :viewport="{ once: true, amount: 'some' }"
             :transition="{ duration: 0.32, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }"
-            class="break-inside-avoid mb-4"
+            class="group relative break-inside-avoid mb-5"
           >
+            <div
+              class="pointer-events-none absolute -inset-1 rounded-2xl opacity-0 blur-[1px] transition-all duration-300 group-hover:opacity-100"
+              :class="index % 3 === 0
+                ? 'bg-emerald-500/12 rotate-[1.2deg]'
+                : index % 3 === 1
+                  ? 'bg-sky-500/12 -rotate-[1.2deg]'
+                  : 'bg-violet-500/12 rotate-[0.9deg]'"
+              aria-hidden="true"
+            />
             <UPageCard
               variant="subtle"
               :description="testimonial.quote"
+              class="relative transition-transform duration-250 group-hover:-translate-y-1"
               :ui="{
                 description:
                   'before:content-[open-quote] after:content-[close-quote]'

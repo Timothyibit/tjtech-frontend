@@ -146,26 +146,34 @@ export function createDefaultSiteContent(): SitePayload {
         items: [
           {
             title: 'Edges Africa',
-            description: 'Client project · Learning management platform enabling structured course delivery and instructor tools.',
-            image: '',
+            tag: 'Client project · EdTech',
+            description: 'Learning management platform enabling structured course delivery, multimedia lessons and instructor tools.',
+            image: '/assets/aistudio/home_b993fb65.png',
+            fit: 'cover',
             to: '/portfolio/projects'
           },
           {
             title: 'Big Dream Homes & Apartments',
-            description: 'Client project · Real estate platform simplifying property discovery and operational management.',
-            image: '',
+            tag: 'Client project · PropTech',
+            description: 'Real estate platform simplifying property discovery, filtering and operational inspection management.',
+            image: '/assets/aistudio/bg3_0ed03a66.png',
+            fit: 'cover',
             to: '/portfolio/projects'
           },
           {
             title: 'MDMI Devotionals',
-            description: 'Client project · Offline-first mobile application making devotional content easier to access.',
-            image: '',
+            tag: 'Client project · Mobile',
+            description: 'Offline-first mobile application making daily devotionals, audio narration and prayer journals easier to access.',
+            image: '/assets/aistudio/mdmi_devotional_app_launch_e819ee99.jpg',
+            fit: 'contain',
             to: '/portfolio/projects'
           },
           {
             title: 'TrendNarra',
-            description: 'Client project · Digital publishing platform for editorial teams, storytellers and readers.',
-            image: '',
+            tag: 'Client project · Media & Publishing',
+            description: 'Digital publishing platform crafted for editorial teams, storytellers and modern online readers.',
+            image: '/assets/aistudio/tr_Home_Page_51287f3d.png',
+            fit: 'cover',
             to: '/portfolio/projects'
           }
         ]

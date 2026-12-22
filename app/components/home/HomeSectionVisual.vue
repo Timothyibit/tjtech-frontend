@@ -71,7 +71,15 @@ defineProps<{
               class="group rounded-xl border border-default/70 bg-default/80 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xs"
             >
               <div class="flex items-start gap-3">
-                <div class="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                <div
+                  class="size-10 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
+                  :class="[
+                    idx % 4 === 0 && 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+                    idx % 4 === 1 && 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
+                    idx % 4 === 2 && 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
+                    idx % 4 === 3 && 'bg-cyan-500/12 text-cyan-600 dark:text-cyan-400'
+                  ]"
+                >
                   <UIcon
                     :name="item.icon"
                     class="size-4.5"

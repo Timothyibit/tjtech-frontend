@@ -87,6 +87,8 @@ export interface SiteHomeContent {
       description: string
       image: string
       to: string
+      tag?: string
+      fit?: 'cover' | 'contain'
     }[]
   }
   testimonials: {

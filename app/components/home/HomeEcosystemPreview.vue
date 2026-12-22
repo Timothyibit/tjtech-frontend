@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LayoutGroup } from 'motion-v'
 import { ref } from 'vue'
 
 interface PillarItem {
@@ -99,32 +100,40 @@ const activePillar = computed(() => pillars.find(p => p.id === activeId.value) |
 
         <div class="relative space-y-6">
           <!-- Pillar selector -->
-          <div class="grid grid-cols-3 gap-2 sm:gap-3">
-            <button
-              v-for="pillar in pillars"
-              :key="pillar.id"
-              type="button"
-              class="group text-left rounded-xl border px-3 py-3 sm:px-4 sm:py-3.5 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              :class="activeId === pillar.id
-                ? 'border-primary/60 bg-primary/8 shadow-xs -translate-y-0.5'
-                : 'border-default/70 bg-default/60 hover:border-primary/30 hover:bg-elevated/60'"
-              @click="activeId = pillar.id"
-            >
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <UIcon
-                  :name="pillar.icon"
-                  class="size-4 sm:size-5 transition-transform duration-200 group-hover:scale-110"
-                  :class="activeId === pillar.id ? 'text-primary' : 'text-muted'"
+          <LayoutGroup id="tj-hero-pillar-switcher">
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+              <button
+                v-for="pillar in pillars"
+                :key="pillar.id"
+                type="button"
+                class="group relative overflow-hidden text-left rounded-xl border px-3 py-3 sm:px-4 sm:py-3.5 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                :class="activeId === pillar.id
+                  ? 'border-primary/60 shadow-xs -translate-y-0.5'
+                  : 'border-default/70 bg-default/60 hover:border-primary/30 hover:bg-elevated/60'"
+                @click="activeId = pillar.id"
+              >
+                <Motion
+                  v-if="activeId === pillar.id"
+                  layout-id="tj-hero-pillar-pill"
+                  :transition="{ type: 'spring', stiffness: 360, damping: 30 }"
+                  class="pointer-events-none absolute inset-0 bg-primary/8"
                 />
-                <span class="hidden sm:inline text-[11px] font-medium text-muted">
-                  {{ pillar.status }}
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm font-semibold text-highlighted">
-                {{ pillar.label }}
-              </p>
-            </button>
-          </div>
+                <div class="relative flex items-center justify-between gap-2 mb-1.5">
+                  <UIcon
+                    :name="pillar.icon"
+                    class="size-4 sm:size-5 transition-transform duration-200 group-hover:scale-110"
+                    :class="activeId === pillar.id ? 'text-primary' : 'text-muted'"
+                  />
+                  <span class="hidden sm:inline text-[11px] font-medium text-muted">
+                    {{ pillar.status }}
+                  </span>
+                </div>
+                <p class="relative text-xs sm:text-sm font-semibold text-highlighted">
+                  {{ pillar.label }}
+                </p>
+              </button>
+            </div>
+          </LayoutGroup>
 
           <!-- Active pillar animated detail -->
           <Transition
