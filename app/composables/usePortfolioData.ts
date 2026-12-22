@@ -56,7 +56,8 @@ export function usePortfolioData() {
     loading.value = true
     try {
       const data = await $fetch<Partial<PortfolioPayload>>(`${config.public.apiBaseUrl}/v1/portfolio`, {
-        headers: { Accept: 'application/json' }
+        headers: { Accept: 'application/json' },
+        timeout: 2500
       })
       portfolio.value = mergeWithDefaults(data)
       loaded.value = true

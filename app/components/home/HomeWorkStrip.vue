@@ -149,6 +149,9 @@ function openShot(shot: ShowcaseShot) {
                 :src="shot.src"
                 :alt="`${shot.title} — ${shot.subtitle}`"
                 loading="lazy"
+                decoding="async"
+                width="300"
+                height="188"
                 class="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                 :class="shot.fit === 'contain' ? 'object-contain p-1.5' : 'object-cover object-top'"
               >
@@ -195,6 +198,9 @@ function openShot(shot: ShowcaseShot) {
                 :src="shot.src"
                 :alt="`${shot.title} — ${shot.subtitle}`"
                 loading="lazy"
+                decoding="async"
+                width="300"
+                height="188"
                 class="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                 :class="shot.fit === 'contain' ? 'object-contain p-1.5' : 'object-cover object-top'"
               >
@@ -237,6 +243,7 @@ function openShot(shot: ShowcaseShot) {
             <img
               :src="selectedShot.src"
               :alt="`${selectedShot.title} — ${selectedShot.subtitle}`"
+              decoding="async"
               class="max-h-[65vh] w-full object-contain"
             >
           </div>

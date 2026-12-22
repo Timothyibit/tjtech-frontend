@@ -188,6 +188,9 @@ const activePackItem = computed(() => props.items[packIndex.value] || props.item
               :src="getImage(project)"
               :alt="`${project.title} product interface screenshot`"
               loading="lazy"
+              decoding="async"
+              width="640"
+              height="400"
               class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               :class="getFit(project) === 'contain' ? 'object-contain p-2' : 'object-cover object-top'"
             >
@@ -283,6 +286,9 @@ const activePackItem = computed(() => props.items[packIndex.value] || props.item
               :src="getImage(project)"
               :alt="`${project.title} screenshot`"
               loading="lazy"
+              decoding="async"
+              width="352"
+              height="220"
               class="h-full w-full transition-transform duration-300 group-hover:scale-105"
               :class="getFit(project) === 'contain' ? 'object-contain p-1.5' : 'object-cover object-top'"
             >
@@ -354,6 +360,10 @@ const activePackItem = computed(() => props.items[packIndex.value] || props.item
                 v-if="project.image"
                 :src="getImage(project)"
                 :alt="`${project.title} screenshot`"
+                loading="lazy"
+                decoding="async"
+                width="640"
+                height="400"
                 class="h-full w-full"
                 :class="getFit(project) === 'contain' ? 'object-contain p-2' : 'object-cover object-top'"
               >
@@ -464,6 +474,7 @@ const activePackItem = computed(() => props.items[packIndex.value] || props.item
             <img
               :src="getImage(previewItem)"
               :alt="`${previewItem.title} product screenshot`"
+              decoding="async"
               class="max-h-[62vh] w-full object-contain"
             >
           </div>

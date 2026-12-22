@@ -42,7 +42,12 @@ export default defineNuxtConfig({
   routeRules: {
     '/docs': { redirect: '/docs/getting-started', prerender: false },
     '/__nuxt_content/**': { csurf: false },
-    '/login': { csurf: false }
+    '/login': { csurf: false },
+    '/assets/**': {
+      headers: {
+        'cache-control': 'public, max-age=604800, stale-while-revalidate=86400'
+      }
+    }
   },
 
 

@@ -35,7 +35,9 @@ export function useSiteContent() {
     'site-content-public',
     async () => {
       try {
-        return await $fetch<Partial<SitePayload>>(`${config.public.apiBaseUrl}/v1/site`)
+        return await $fetch<Partial<SitePayload>>(`${config.public.apiBaseUrl}/v1/site`, {
+          timeout: 2500
+        })
       } catch {
         return null
       }
