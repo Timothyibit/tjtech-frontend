@@ -245,11 +245,11 @@ export function createDefaultPortfolio(): PortfolioPayload {
       {
         id: 'edges-africa',
         title: 'Edges Africa — Learning Management Platform',
-        category: 'EdTech',
+        category: 'EdTech · Client Project',
         role: 'Full-Stack Software Engineer & Digital Product Designer',
         contributors: '',
-        description: 'A comprehensive digital learning ecosystem designed to expand access to practical education and professional development across Africa. Provides dedicated learning and instructor environments, structured course delivery, multimedia content, assessments, curriculum management and performance analytics.',
-        impact: 'Enabled structured digital learning and streamlined educational content management through an integrated platform.',
+        description: 'Designed and developed for Edges Africa, an independent education company. Brings structured lessons, video content, quizzes, assignments and instructor dashboards together in one learning environment.',
+        impact: 'Delivered a connected learning experience for students and instructors, with course management and structured assessments.',
         image: '/assets/aistudio/home_b993fb65.png',
         fit: 'cover',
         screenshots: [
