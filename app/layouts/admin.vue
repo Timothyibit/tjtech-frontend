@@ -25,6 +25,18 @@ const links = [
       onSelect: () => { open.value = false }
     },
     {
+      label: 'Project Enquiries',
+      icon: 'i-lucide-briefcase',
+      to: '/admin/enquiries',
+      onSelect: () => { open.value = false }
+    },
+    {
+      label: 'Subscribers',
+      icon: 'i-lucide-mail',
+      to: '/admin/subscribers',
+      onSelect: () => { open.value = false }
+    },
+    {
       label: 'Customers',
       icon: 'i-lucide-users',
       to: '/admin/customers',

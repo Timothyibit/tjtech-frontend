@@ -214,20 +214,23 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
           
           <UCard :ui="{ ring: '', shadow: 'shadow-sm' }">
             <template #header>
-              <h2 class="text-lg font-semibold">Billing Information</h2>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold">Contact &amp; Billing Details</h2>
+                <span class="text-xs text-muted">Digital delivery · No shipping address required</span>
+              </div>
             </template>
 
             <div class="space-y-6">
               <UFormField label="Full Name" name="name" required>
-                <UInput v-model="state.name" placeholder="John Doe" icon="i-heroicons-user" class="w-full" />
+                <UInput v-model="state.name" placeholder="Your full name" icon="i-heroicons-user" class="w-full" />
               </UFormField>
 
-              <UFormField label="Email Address" name="email" required description="Your receipt and digital products will be sent here.">
-                <UInput v-model="state.email" type="email" placeholder="john@example.com" icon="i-heroicons-envelope" class="w-full" />
+              <UFormField label="Email Address" name="email" required description="Your receipt and verified digital access details will be linked to this account email.">
+                <UInput v-model="state.email" type="email" placeholder="you@example.com" icon="i-heroicons-envelope" class="w-full" />
               </UFormField>
 
               <UFormField label="Phone Number (Optional)" name="phone">
-                <UInput v-model="state.phone" type="tel" placeholder="+1234567890" icon="i-heroicons-phone" class="w-full" />
+                <UInput v-model="state.phone" type="tel" placeholder="+1 234 567 8900" icon="i-heroicons-phone" class="w-full" />
               </UFormField>
             </div>
           </UCard>
@@ -340,7 +343,13 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             
             <p class="text-xs text-center text-gray-500 mt-4 flex items-center justify-center gap-1">
               <UIcon name="i-heroicons-lock-closed" class="w-4 h-4" />
-              Payments are 100% secure and encrypted.
+              Processed via secure, verified payment providers.
+            </p>
+            <p class="text-[11px] text-center text-gray-500 mt-1.5">
+              By paying, you agree to our
+              <NuxtLink to="/terms" class="underline hover:text-primary">Terms</NuxtLink>
+              and
+              <NuxtLink to="/refunds" class="underline hover:text-primary">Refund Policy</NuxtLink>.
             </p>
           </template>
         </UCard>

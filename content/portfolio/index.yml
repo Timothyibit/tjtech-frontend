@@ -136,7 +136,7 @@ stack:
   - label: "AI, Design & Delivery"
     value: "AI-Powered Assistants · RAG Systems · Machine Learning · Data Visualization · Figma · Creative Suite · Agile Delivery"
 testimonials:
-  - quote: "Timothy took our real estate operations from manual spreadsheets to an automated Next.js and MongoDB platform. Investors browse Abuja listings effortlessly, book inspections via WhatsApp in one click, and our admin team manages everything securely."
+  - quote: "Timothy took our real estate operations from manual spreadsheets to an automated Next.js and MongoDB platform. Investors browse property listings effortlessly, book inspections via WhatsApp in one click, and our admin team manages everything securely."
     author:
       name: "Musa Raski"
       description: "CEO, Big Dream Homes & Apartments Ltd"

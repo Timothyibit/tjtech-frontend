@@ -17,6 +17,27 @@ function mergeWithDefaults(remote: Partial<PortfolioPayload> | null | undefined)
   for (const key of keys) {
     const val = remote[key]
     if (val === undefined || val === null) continue
+    if (key === 'projects' && Array.isArray(val)) {
+      const defaultById = new Map(defaults.projects.map(p => [p.id, p]))
+      merged.projects = (val as PortfolioPayload['projects']).map((proj) => {
+        const def = defaultById.get(proj.id)
+        if (!def) return cloneDeep(proj)
+        return {
+          ...cloneDeep(def),
+          ...cloneDeep(proj),
+          ownershipType: proj.ownershipType || def.ownershipType,
+          ownershipLabel: proj.ownershipLabel || def.ownershipLabel,
+          year: proj.year || def.year,
+          industry: proj.industry || def.industry,
+          challenge: proj.challenge || def.challenge,
+          solution: proj.solution || def.solution,
+          outcome: proj.outcome || def.outcome,
+          testimonialQuote: proj.testimonialQuote || def.testimonialQuote,
+          testimonialAuthor: proj.testimonialAuthor || def.testimonialAuthor
+        }
+      })
+      continue
+    }
     if (Array.isArray(defaults[key])) {
       if (Array.isArray(val)) {
         ;(merged as unknown as Record<string, unknown>)[key] = cloneDeep(val)

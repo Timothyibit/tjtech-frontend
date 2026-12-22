@@ -41,8 +41,24 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/docs': { redirect: '/docs/getting-started', prerender: false },
+    '/pricing': { redirect: { to: '/solutions#engagements', statusCode: 301 } },
+    '/insights': { redirect: { to: '/blog', statusCode: 301 } },
+    '/help': { redirect: { to: '/docs', statusCode: 301 } },
+    '/whats-new': { redirect: { to: '/changelog', statusCode: 301 } },
+    '/support': { redirect: { to: '/chat', statusCode: 301 } },
+    '/account': { redirect: { to: '/dashboard', statusCode: 302 } },
+    '/account/orders': { redirect: { to: '/dashboard/orders', statusCode: 302 } },
+    '/account/settings': { redirect: { to: '/dashboard/settings', statusCode: 302 } },
+    '/account/support': { redirect: { to: '/chat', statusCode: 302 } },
+    '/admin/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/dashboard/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/checkout': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/payment/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/login': { csurf: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/signup': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/forgot-password': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/verify-email': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/__nuxt_content/**': { csurf: false },
-    '/login': { csurf: false },
     '/assets/**': {
       headers: {
         'cache-control': 'public, max-age=604800, stale-while-revalidate=86400'

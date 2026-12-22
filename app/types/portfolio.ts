@@ -82,10 +82,19 @@ export interface PortfolioProject {
   id: string
   title: string
   category: string
+  ownershipType?: 'client' | 'tj-product' | 'collaborative' | 'portfolio'
+  ownershipLabel?: string
+  year?: string
+  industry?: string
   role: string
   contributors: string
   description: string
+  challenge?: string
+  solution?: string
+  outcome?: string
   impact: string
+  testimonialQuote?: string
+  testimonialAuthor?: string
   image: string
   fit: 'cover' | 'contain'
   screenshots: string[]

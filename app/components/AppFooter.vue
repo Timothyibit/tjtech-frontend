@@ -1,28 +1,62 @@
 <script setup lang="ts">
+const config = useRuntimeConfig()
 const { site } = useSiteContent()
 const footer = computed(() => site.value.footer)
 
 const toast = useToast()
 const email = ref('')
+const website = ref('')
 const loading = ref(false)
+const feedback = ref<{ type: 'success' | 'info' | 'error', text: string } | null>(null)
 
-function onSubmit() {
+async function onSubmit() {
+  feedback.value = null
   const cleaned = email.value.trim()
-  if (!cleaned || !cleaned.includes('@')) {
+  if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+    feedback.value = { type: 'error', text: footer.value.newsletter.invalidMessage }
     toast.add({
       title: footer.value.newsletter.invalidMessage,
       color: 'warning'
     })
     return
   }
+
   loading.value = true
-  toast.add({
-    title: 'Subscribed!',
-    description: footer.value.newsletter.successMessage,
-    color: 'success'
-  })
-  email.value = ''
-  loading.value = false
+  try {
+    const res = await $fetch<{ status: string, already_subscribed?: boolean, message?: string }>(
+      `${config.public.apiBaseUrl}/v1/subscribers`,
+      {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: {
+          email: cleaned,
+          topic: 'newsletter',
+          source: 'footer',
+          website: website.value
+        }
+      }
+    )
+
+    if (res?.already_subscribed) {
+      const msg = res.message || footer.value.newsletter.existingMessage
+      feedback.value = { type: 'info', text: msg }
+      toast.add({ title: msg, color: 'info' })
+    } else {
+      const msg = res?.message || footer.value.newsletter.successMessage
+      feedback.value = { type: 'success', text: msg }
+      toast.add({ title: 'Subscribed', description: msg, color: 'success' })
+      email.value = ''
+    }
+  } catch (err: unknown) {
+    const fetchErr = err as { data?: { errors?: { email?: string[] }, message?: string } }
+    const msg = fetchErr?.data?.errors?.email?.[0]
+      || fetchErr?.data?.message
+      || 'We couldn\'t process your subscription right now. Please try again.'
+    feedback.value = { type: 'error', text: msg }
+    toast.add({ title: 'Subscription failed', description: msg, color: 'error' })
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
@@ -35,7 +69,6 @@ function onSubmit() {
   <footer class="bg-default border-t border-default/60">
     <UContainer class="py-12 lg:py-14">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-        <!-- Side-by-side responsive 4-column link grid -->
         <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-8">
           <div
             v-for="col in footer.columns"
@@ -68,7 +101,6 @@ function onSubmit() {
           </div>
         </div>
 
-        <!-- Newsletter + Founder Portfolio Callout -->
         <div class="lg:col-span-4 flex flex-col gap-5 lg:pl-6 lg:border-l border-default/60">
           <div>
             <div class="flex items-center justify-between gap-3 mb-2">
@@ -92,7 +124,20 @@ function onSubmit() {
             </p>
           </div>
 
-          <form @submit.prevent="onSubmit">
+          <form
+            novalidate
+            @submit.prevent="onSubmit"
+          >
+            <!-- Honeypot field for bot filtering -->
+            <input
+              v-model="website"
+              type="text"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+              class="sr-only"
+              aria-hidden="true"
+            >
             <UFormField
               name="email"
               :label="footer.newsletter.heading"
@@ -117,17 +162,25 @@ function onSubmit() {
                 </template>
               </UInput>
             </UFormField>
+            <p
+              v-if="feedback"
+              role="status"
+              aria-live="polite"
+              class="text-xs mt-2"
+              :class="feedback.type === 'success' ? 'text-primary' : feedback.type === 'info' ? 'text-muted' : 'text-error'"
+            >
+              {{ feedback.text }}
+            </p>
           </form>
         </div>
       </div>
 
-      <!-- Bottom Legal & Social Row -->
       <div class="mt-10 pt-6 border-t border-default/60 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-center sm:text-left">
           <p class="text-muted text-xs sm:text-sm">
             {{ footer.legalLine }} · © {{ new Date().getFullYear() }}
           </p>
-          <div class="flex items-center justify-center sm:justify-start gap-3">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
             <NuxtLink
               v-for="link in footer.legalLinks"
               :key="link.label"

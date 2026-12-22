@@ -493,7 +493,7 @@ function dateInputValue(raw?: string): string {
                     Project Gallery Screenshots ({{ project.screenshots?.length || 0 }})
                   </h5>
                   <p class="text-[11px] text-muted">
-                    Shown inside the lightbox modal when visitors click "View More".
+                    Shown inside the lightbox modal when visitors click "View Case Study".
                   </p>
                 </div>
 

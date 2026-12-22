@@ -23,15 +23,27 @@ export interface SiteBrand {
   globalBadge: string
 }
 
+export interface SiteNavChild {
+  label: string
+  to: string
+  description?: string
+  icon?: string
+  matchPrefix?: string
+}
+
 export interface SiteNavItem {
   label: string
   to: string
   matchPrefix?: string
+  children?: SiteNavChild[]
 }
 
 export interface SiteNavigation {
   items: SiteNavItem[]
+  supportLabel: string
+  supportTo: string
   signInLabel: string
+  accountLabel: string
   getStartedLabel: string
 }
 
@@ -65,11 +77,22 @@ export interface SiteTestimonialItem {
   }
 }
 
+export interface SiteHomeIntentItem {
+  eyebrow: string
+  title: string
+  description: string
+  ctaLabel: string
+  to: string
+  icon: string
+}
+
 export interface SiteHomeContent {
   title: string
   description: string
   heroSubline: string
   heroLinks: SiteLink[]
+  intentHeading?: string
+  intentItems?: SiteHomeIntentItem[]
   sections: SiteHomeSection[]
   features: {
     title: string
@@ -158,6 +181,180 @@ export interface SitePricingContent {
     description: string
     items: SiteFaqItem[]
   }
+}
+
+export interface SiteSolutionService {
+  id: string
+  title: string
+  description: string
+  icon: string
+  bullets: string[]
+  buttonLabel: string
+  topicValue: string
+}
+
+export interface SiteSolutionsContent {
+  headline: string
+  title: string
+  description: string
+  primaryCta: SiteLink
+  secondaryCta: SiteLink
+  servicesTitle: string
+  servicesDescription: string
+  services: SiteSolutionService[]
+  process: {
+    headline: string
+    title: string
+    description: string
+    steps: {
+      step: string
+      title: string
+      description: string
+    }[]
+  }
+  industries: {
+    headline: string
+    title: string
+    description: string
+    items: {
+      name: string
+      description: string
+      icon: string
+      projectSlug?: string
+      projectLabel?: string
+    }[]
+  }
+  engagements: {
+    headline: string
+    title: string
+    description: string
+    note: string
+    items: {
+      title: string
+      description: string
+      inclusions: string[]
+      ctaLabel: string
+      topicValue: string
+      highlight?: boolean
+    }[]
+  }
+  faq: {
+    title: string
+    description: string
+    items: SiteFaqItem[]
+  }
+  enquiryForm: {
+    headline: string
+    title: string
+    description: string
+    buttonLabel: string
+    successMessage: string
+    errorMessage: string
+    topics: string[]
+    budgets: string[]
+    timelines: string[]
+  }
+}
+
+export interface SiteLearnContent {
+  status: 'prelaunch' | 'live'
+  headline: string
+  title: string
+  description: string
+  prelaunchNotice: string
+  optInHeading: string
+  optInDescription: string
+  emailPlaceholder: string
+  buttonLabel: string
+  successMessage: string
+  existingMessage: string
+  invalidMessage: string
+  pillarsTitle: string
+  pillarsDescription: string
+  pillars: {
+    title: string
+    description: string
+    icon: string
+  }[]
+  topicsTitle: string
+  topics: string[]
+  secondaryCta: SiteLink
+}
+
+export interface SiteCompanyContent {
+  about: {
+    headline: string
+    title: string
+    description: string
+    secondaryParagraph: string
+    visionTitle: string
+    vision: string
+    missionTitle: string
+    mission: string
+    philosophyTitle: string
+    philosophyHeading: string
+    philosophy: string
+    pillarsTitle: string
+    pillarsDescription: string
+    pillars: {
+      title: string
+      description: string
+      icon: string
+      to?: string
+      statusNote?: string
+    }[]
+    valuesTitle: string
+    valuesDescription: string
+    values: {
+      title: string
+      description: string
+      icon: string
+    }[]
+    founderTitle: string
+    founderName: string
+    founderRole: string
+    founderBio: string
+    founderPortrait: string
+    founderCtaLabel: string
+    founderCtaTo: string
+    closingTitle: string
+    closingDescription: string
+  }
+  contact: {
+    headline: string
+    title: string
+    description: string
+    topics: string[]
+    formTitle: string
+    formDescription: string
+    buttonLabel: string
+    successMessage: string
+    errorMessage: string
+    supportHeading: string
+    supportDescription: string
+    supportCtaLabel: string
+    supportCtaTo: string
+    emailLabel: string
+    responseNote: string
+  }
+}
+
+export interface SiteLegalSection {
+  heading: string
+  body: string
+}
+
+export interface SiteLegalDoc {
+  title: string
+  updatedAt: string
+  intro: string
+  sections: SiteLegalSection[]
+}
+
+export interface SiteLegalContent {
+  privacy: SiteLegalDoc
+  terms: SiteLegalDoc
+  refunds: SiteLegalDoc
 }
 
 export interface SiteFooterColumn {
@@ -308,6 +505,10 @@ export interface SitePayload {
   navigation: SiteNavigation
   home: SiteHomeContent
   pricing: SitePricingContent
+  solutions: SiteSolutionsContent
+  learn: SiteLearnContent
+  company: SiteCompanyContent
+  legal: SiteLegalContent
   footer: SiteFooterContent
   support: SiteSupportContent
   store: SiteStoreCopy

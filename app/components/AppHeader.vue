@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { NavigationMenuItem } from '@nuxt/ui'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -7,13 +8,46 @@ const { loggedIn, isAdmin } = useUserSession()
 const { cartCount, toggleCart } = useCart()
 const { site } = useSiteContent()
 
-const items = computed(() =>
-  site.value.navigation.items.map(item => ({
-    label: item.label,
-    to: item.to,
-    ...(item.matchPrefix ? { active: route.path.startsWith(item.matchPrefix) } : {})
-  }))
+const navConfig = computed(() => site.value.navigation)
+
+function isChildActive(to: string): boolean {
+  const pathOnly = to.split('#')[0]?.split('?')[0] || '/'
+  if (pathOnly === '/') return route.path === '/'
+  return route.path === pathOnly || route.path.startsWith(`${pathOnly}/`)
+}
+
+const items = computed<NavigationMenuItem[]>(() =>
+  navConfig.value.items.map((item) => {
+    const hasChildren = Array.isArray(item.children) && item.children.length > 0
+    const activeByPrefix = item.matchPrefix ? route.path.startsWith(item.matchPrefix) : false
+    const activeByChild = hasChildren && item.children!.some(c => isChildActive(c.to))
+    const active = activeByPrefix || activeByChild
+
+    if (!hasChildren) {
+      return {
+        label: item.label,
+        to: item.to,
+        active
+      }
+    }
+
+    return {
+      label: item.label,
+      active,
+      children: item.children!.map(child => ({
+        label: child.label,
+        description: child.description,
+        icon: child.icon,
+        to: child.to
+      }))
+    }
+  })
 )
+
+const supportLabel = computed(() => navConfig.value.supportLabel || 'Get Support')
+const supportTo = computed(() => navConfig.value.supportTo || '/chat')
+const signInLabel = computed(() => navConfig.value.signInLabel || 'Sign in')
+const accountLabel = computed(() => navConfig.value.accountLabel || 'My Account')
 </script>
 
 <template>
@@ -21,7 +55,7 @@ const items = computed(() =>
     <template #left>
       <NuxtLink
         to="/"
-        class="focus:outline-none"
+        class="focus:outline-none shrink-0"
       >
         <AppLogo class="w-auto h-6 shrink-0" />
       </NuxtLink>
@@ -30,17 +64,30 @@ const items = computed(() =>
     <UNavigationMenu
       :items="items"
       variant="link"
+      :ui="{
+        list: 'flex items-center gap-0.5',
+        link: 'whitespace-nowrap shrink-0 text-sm'
+      }"
     />
 
     <template #right>
+      <UButton
+        :label="supportLabel"
+        :to="supportTo"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        class="hidden md:inline-flex whitespace-nowrap shrink-0 text-sm"
+      />
+
       <ClientOnly>
-        <UTooltip :text="cartCount > 0 ? `Shopping Cart (${cartCount} items)` : 'Shopping Cart'">
+        <UTooltip :text="cartCount > 0 ? `Cart (${cartCount} items)` : 'Cart'">
           <UButton
             color="neutral"
             variant="ghost"
             square
             class="relative shrink-0"
-            aria-label="Open Shopping Cart"
+            aria-label="Open Cart"
             @click="toggleCart"
           >
             <UIcon
@@ -49,7 +96,7 @@ const items = computed(() =>
             />
             <span
               v-if="cartCount > 0"
-              class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center leading-none"
+              class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums"
             >
               {{ cartCount > 99 ? '99+' : cartCount }}
             </span>
@@ -61,7 +108,7 @@ const items = computed(() =>
             color="neutral"
             variant="ghost"
             square
-            aria-label="Open Shopping Cart"
+            aria-label="Open Cart"
             icon="i-lucide-shopping-bag"
           />
         </template>
@@ -70,71 +117,55 @@ const items = computed(() =>
       <UColorModeButton class="shrink-0" />
 
       <ClientOnly>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <template v-if="!loggedIn">
             <UButton
-              label="Sign in"
-              color="neutral"
-              variant="ghost"
-              to="/login"
-              class="shrink-0 text-sm"
-            />
-            <UButton
-              label="Get Started"
+              :label="signInLabel"
               color="primary"
-              to="/signup"
-              class="hidden sm:inline-flex shrink-0 text-sm"
+              size="sm"
+              to="/login"
+              class="whitespace-nowrap shrink-0"
             />
           </template>
 
           <template v-else>
             <UButton
-              v-if="!isAdmin"
-              label="Dashboard"
-              icon="i-lucide-layout-dashboard"
-              color="neutral"
-              variant="outline"
-              size="sm"
-              to="/dashboard"
-              class="hidden sm:inline-flex shrink-0"
-            />
-
-            <UButton
-              v-else
-              label="Admin Panel"
-              icon="i-lucide-shield-alert"
+              v-if="isAdmin"
+              label="Admin"
+              icon="i-lucide-shield-check"
               color="primary"
               variant="subtle"
               size="sm"
               to="/admin"
-              class="hidden sm:inline-flex shrink-0"
+              class="hidden sm:inline-flex whitespace-nowrap shrink-0"
             />
-
+            <UButton
+              v-else
+              :label="accountLabel"
+              icon="i-lucide-user"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              to="/dashboard"
+              class="hidden sm:inline-flex whitespace-nowrap shrink-0"
+            />
             <UserMenu class="w-auto shrink-0" />
           </template>
         </div>
 
         <template #fallback>
-          <div class="flex items-center gap-2">
-            <UButton
-              label="Sign in"
-              color="neutral"
-              variant="ghost"
-              to="/login"
-              class="shrink-0 text-sm"
-            />
-            <UButton
-              label="Get Started"
-              color="primary"
-              to="/signup"
-              class="hidden sm:inline-flex shrink-0 text-sm"
-            />
-          </div>
+          <UButton
+            :label="signInLabel"
+            color="primary"
+            size="sm"
+            to="/login"
+            class="whitespace-nowrap shrink-0"
+          />
         </template>
       </ClientOnly>
     </template>
 
-    <!-- Mobile Hamburger Drawer -->
+    <!-- Mobile Hamburger Drawer (mirrors identical 5 menus + utilities) -->
     <template #body>
       <UNavigationMenu
         :items="items"
@@ -147,7 +178,16 @@ const items = computed(() =>
       <ClientOnly>
         <div class="flex flex-col gap-2.5">
           <UButton
-            :label="`Shopping Cart (${cartCount})`"
+            :label="supportLabel"
+            icon="i-lucide-headphones"
+            color="neutral"
+            variant="outline"
+            :to="supportTo"
+            block
+          />
+
+          <UButton
+            :label="`Cart (${cartCount})`"
             icon="i-lucide-shopping-bag"
             color="primary"
             variant="soft"
@@ -157,16 +197,9 @@ const items = computed(() =>
 
           <template v-if="!loggedIn">
             <UButton
-              label="Sign in"
-              color="neutral"
-              variant="outline"
-              to="/login"
-              block
-            />
-            <UButton
-              label="Get Started"
+              :label="signInLabel"
               color="primary"
-              to="/signup"
+              to="/login"
               block
             />
           </template>
@@ -174,15 +207,15 @@ const items = computed(() =>
           <template v-else>
             <UButton
               v-if="isAdmin"
-              label="Admin Panel"
-              icon="i-lucide-shield-alert"
+              label="Admin Portal"
+              icon="i-lucide-shield-check"
               color="primary"
               variant="subtle"
               to="/admin"
               block
             />
             <UButton
-              label="Dashboard"
+              :label="accountLabel"
               icon="i-lucide-layout-dashboard"
               color="neutral"
               variant="outline"
@@ -191,22 +224,14 @@ const items = computed(() =>
             />
             <UButton
               label="My Orders"
-              icon="i-lucide-shopping-bag"
+              icon="i-lucide-receipt"
               color="neutral"
               variant="ghost"
               to="/dashboard/orders"
               block
             />
             <UButton
-              label="Saved Favorites"
-              icon="i-lucide-heart"
-              color="neutral"
-              variant="ghost"
-              to="/dashboard/favorites"
-              block
-            />
-            <UButton
-              label="Settings & Profile"
+              label="Account Settings"
               icon="i-lucide-settings"
               color="neutral"
               variant="ghost"
@@ -219,16 +244,17 @@ const items = computed(() =>
         <template #fallback>
           <div class="flex flex-col gap-2.5">
             <UButton
-              label="Sign in"
+              :label="supportLabel"
+              icon="i-lucide-headphones"
               color="neutral"
               variant="outline"
-              to="/login"
+              :to="supportTo"
               block
             />
             <UButton
-              label="Get Started"
+              :label="signInLabel"
               color="primary"
-              to="/signup"
+              to="/login"
               block
             />
           </div>

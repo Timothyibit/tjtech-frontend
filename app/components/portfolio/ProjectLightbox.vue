@@ -114,7 +114,7 @@ onUnmounted(() => {
               :target="project.url.startsWith('http') ? '_blank' : undefined"
               class="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-white hover:opacity-90 transition-opacity inline-flex items-center gap-1 whitespace-nowrap"
             >
-              <span>Live Link</span>
+              <span>Visit Website</span>
               <UIcon
                 name="i-lucide-arrow-up-right"
                 class="size-3.5"

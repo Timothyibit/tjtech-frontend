@@ -22,8 +22,8 @@ export const navLinks: NavigationMenuItem[] = [
     to: '/portfolio/speaking'
   },
   {
-    label: 'T-J Store',
-    icon: 'i-lucide-store',
+    label: 'T-J Technologies',
+    icon: 'i-lucide-globe',
     to: '/'
   }
 ]

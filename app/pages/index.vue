@@ -19,6 +19,19 @@ useSeoMeta({
   ogDescription: description,
   ogImage: 'https://ui.nuxt.com/assets/templates/nuxt/saas-light.png'
 })
+const heroLinks = computed(() =>
+  (home.value.heroLinks || []).map(l => ({
+    ...l,
+    to: l.to === '/pricing' ? '/solutions' : l.to
+  }))
+)
+
+const ctaLinks = computed(() =>
+  (home.value.cta?.links || []).map(l => ({
+    ...l,
+    to: l.to === '/pricing' ? '/solutions#enquiry' : l.to
+  }))
+)
 </script>
 
 <template>
@@ -28,7 +41,7 @@ useSeoMeta({
       <UPageHero
         :title="home.title"
         :description="home.description"
-        :links="(home.heroLinks as any)"
+        :links="(heroLinks as any)"
       >
         <template #top>
           <HeroBackground />
@@ -59,6 +72,55 @@ useSeoMeta({
 
         <HomeEcosystemPreview />
       </UPageHero>
+
+      <!-- ── THREE-INTENT ENTRY CUE (MASTER PLAN) ── -->
+      <UContainer
+        v-if="home.intentItems?.length"
+        class="pt-10 pb-4 sm:pt-14"
+      >
+        <p class="text-center text-xs font-semibold uppercase tracking-wider text-muted mb-6">
+          {{ home.intentHeading || 'What would you like to do?' }}
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Motion
+            v-for="(intent, idx) in home.intentItems"
+            :key="intent.title"
+            :initial="{ opacity: 0, y: 12 }"
+            :while-in-view="{ opacity: 1, y: 0 }"
+            :viewport="{ once: true, amount: 'some' }"
+            :transition="{ duration: 0.28, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }"
+            class="flex flex-col rounded-2xl border border-default bg-default p-6 transition-all hover:shadow-md hover:-translate-y-0.5"
+          >
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="size-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <UIcon
+                  :name="intent.icon"
+                  class="size-4.5"
+                />
+              </div>
+              <span class="text-xs font-medium text-muted">
+                {{ intent.eyebrow }}
+              </span>
+            </div>
+            <h2 class="text-lg font-semibold text-highlighted leading-snug">
+              {{ intent.title }}
+            </h2>
+            <p class="text-sm text-muted mt-1.5 leading-relaxed flex-1">
+              {{ intent.description }}
+            </p>
+            <NuxtLink
+              :to="intent.to"
+              class="mt-4 text-sm font-medium text-primary hover:underline inline-flex items-center gap-1 self-start"
+            >
+              <span>{{ intent.ctaLabel }}</span>
+              <UIcon
+                name="i-lucide-arrow-right"
+                class="size-4"
+              />
+            </NuxtLink>
+          </Motion>
+        </div>
+      </UContainer>
 
       <!-- ── ORIGINAL UPageSection BLOCKS WITH ANIMATED VISUALS ── -->
       <UPageSection
@@ -111,7 +173,7 @@ useSeoMeta({
         <HomeWorkCollection
           :items="home.featuredWork.items"
           :cta-label="home.featuredWork.ctaLabel || 'View Our Work'"
-          :cta-to="home.featuredWork.ctaTo || '/portfolio/projects'"
+          :cta-to="home.featuredWork.ctaTo === '/portfolio/projects' ? '/work' : (home.featuredWork.ctaTo || '/work')"
         />
       </UPageSection>
 
@@ -178,7 +240,7 @@ useSeoMeta({
         <UPageCTA
           :title="home.cta.title"
           :description="home.cta.description"
-          :links="(home.cta.links as any)"
+          :links="(ctaLinks as any)"
           variant="naked"
           class="overflow-hidden"
         >

@@ -17,20 +17,157 @@ export function createDefaultSiteContent(): SitePayload {
     },
     navigation: {
       items: [
-        { label: 'Products', to: '/products', matchPrefix: '/products' },
-        { label: 'Solutions', to: '/pricing', matchPrefix: '/pricing' },
-        { label: 'Our Work', to: '/portfolio/projects', matchPrefix: '/portfolio/projects' },
-        { label: 'Insights', to: '/blog', matchPrefix: '/blog' },
-        { label: 'Help Center', to: '/docs', matchPrefix: '/docs' },
-        { label: 'What\'s New', to: '/changelog', matchPrefix: '/changelog' },
-        { label: 'Support', to: '/chat', matchPrefix: '/chat' }
+        {
+          label: 'Products',
+          to: '/products',
+          matchPrefix: '/products',
+          children: [
+            {
+              label: 'Browse All Products',
+              to: '/products',
+              description: 'Software and digital resources designed for everyday work.',
+              icon: 'i-lucide-layout-grid'
+            },
+            {
+              label: 'Software',
+              to: '/products?type=software',
+              description: 'Ready-made tools and business applications.',
+              icon: 'i-lucide-laptop'
+            },
+            {
+              label: 'Digital Resources',
+              to: '/products?type=digital',
+              description: 'Templates, toolkits and downloadable resources.',
+              icon: 'i-lucide-file-code-2'
+            }
+          ]
+        },
+        {
+          label: 'Solutions',
+          to: '/solutions',
+          matchPrefix: '/solutions',
+          children: [
+            {
+              label: 'All Solutions',
+              to: '/solutions',
+              description: 'Custom software and professional technology services.',
+              icon: 'i-lucide-layers'
+            },
+            {
+              label: 'Software Development',
+              to: '/solutions#software-development',
+              description: 'Web, mobile, SaaS and API-driven applications.',
+              icon: 'i-lucide-code-xml'
+            },
+            {
+              label: 'AI & Automation',
+              to: '/solutions#ai-automation',
+              description: 'Knowledge-based assistants, RAG and smart workflows.',
+              icon: 'i-lucide-sparkles'
+            },
+            {
+              label: 'Product Design (UI/UX)',
+              to: '/solutions#product-design',
+              description: 'Accessible interfaces, prototypes and design systems.',
+              icon: 'i-lucide-pen-tool'
+            },
+            {
+              label: 'Cloud & Systems',
+              to: '/solutions#cloud-systems',
+              description: 'Reliable infrastructure, databases and offline-first apps.',
+              icon: 'i-lucide-cloud'
+            },
+            {
+              label: 'Security & Identity',
+              to: '/solutions#security-identity',
+              description: 'Authentication, permissions and privacy-conscious design.',
+              icon: 'i-lucide-shield-check'
+            },
+            {
+              label: 'Technical Consulting',
+              to: '/solutions#consulting',
+              description: 'Requirements, architecture and delivery planning.',
+              icon: 'i-lucide-compass'
+            },
+            {
+              label: 'Discuss Your Project',
+              to: '/solutions#enquiry',
+              description: 'Share your goals and request a tailored proposal.',
+              icon: 'i-lucide-send'
+            }
+          ]
+        },
+        {
+          label: 'Learn',
+          to: '/learn',
+          matchPrefix: '/learn'
+        },
+        {
+          label: 'Company',
+          to: '/about',
+          matchPrefix: '/about',
+          children: [
+            {
+              label: 'About Us',
+              to: '/about',
+              description: 'Our vision, mission and the Human Profit philosophy.',
+              icon: 'i-lucide-building-2'
+            },
+            {
+              label: 'Our Work',
+              to: '/work',
+              description: 'Client projects, case studies and T-J products.',
+              icon: 'i-lucide-briefcase'
+            },
+            {
+              label: 'Our Founder',
+              to: '/portfolio',
+              description: 'Meet Timothy Ibitoye, Founder & Software Engineer.',
+              icon: 'i-lucide-user'
+            },
+            {
+              label: 'Contact Us',
+              to: '/contact',
+              description: 'Project enquiries, product questions and general contact.',
+              icon: 'i-lucide-mail'
+            }
+          ]
+        },
+        {
+          label: 'Resources',
+          to: '/docs',
+          matchPrefix: '/docs',
+          children: [
+            {
+              label: 'Insights',
+              to: '/blog',
+              description: 'Practical perspectives on technology, design and AI.',
+              icon: 'i-lucide-newspaper'
+            },
+            {
+              label: 'Help Center',
+              to: '/docs',
+              description: 'Guides for accounts, orders, downloads and support.',
+              icon: 'i-lucide-book-open'
+            },
+            {
+              label: 'What\'s New',
+              to: '/changelog',
+              description: 'Product updates, improvements and milestones.',
+              icon: 'i-lucide-rocket'
+            }
+          ]
+        }
       ],
+      supportLabel: 'Get Support',
+      supportTo: '/chat',
       signInLabel: 'Sign in',
+      accountLabel: 'My Account',
       getStartedLabel: 'Get Started'
     },
     home: {
       title: 'Technology for [everyone.]{class="text-primary"}',
-      description: 'Discover practical digital solutions, learn valuable skills and find the right tools to achieve more.',
+      description: 'Discover software and digital resources designed to simplify work, build skills and help your business grow.',
       heroSubline: 'Built For You.',
       heroLinks: [
         {
@@ -48,7 +185,34 @@ export function createDefaultSiteContent(): SitePayload {
           size: 'xl',
           color: 'neutral',
           variant: 'subtle',
-          to: '/pricing'
+          to: '/solutions'
+        }
+      ],
+      intentHeading: 'What would you like to do?',
+      intentItems: [
+        {
+          eyebrow: 'Products',
+          title: 'Find the right tools.',
+          description: 'Explore software and digital resources built for everyday needs.',
+          ctaLabel: 'Browse Products',
+          to: '/products',
+          icon: 'i-lucide-package'
+        },
+        {
+          eyebrow: 'Solutions',
+          title: 'Build something better.',
+          description: 'Get custom technology solutions designed around your goals.',
+          ctaLabel: 'Explore Solutions',
+          to: '/solutions',
+          icon: 'i-lucide-code-xml'
+        },
+        {
+          eyebrow: 'Learn',
+          title: 'Learn something new.',
+          description: 'Practical learning resources are on the way. Join the list for updates.',
+          ctaLabel: 'Get Learning Updates',
+          to: '/learn',
+          icon: 'i-lucide-graduation-cap'
         }
       ],
       sections: [
@@ -71,7 +235,7 @@ export function createDefaultSiteContent(): SitePayload {
             },
             {
               name: 'Learning & Training',
-              description: 'Build practical skills through T-J Technologies\' own courses and structured digital resources.',
+              description: 'Build practical skills through T-J Technologies\' upcoming courses and structured resources.',
               icon: 'i-lucide-graduation-cap'
             },
             {
@@ -142,7 +306,7 @@ export function createDefaultSiteContent(): SitePayload {
         title: 'See what we\'ve built.',
         description: 'Real projects that bring thoughtful design and reliable engineering together.',
         ctaLabel: 'View Our Work',
-        ctaTo: '/portfolio/projects',
+        ctaTo: '/work',
         items: [
           {
             title: 'Edges Africa',
@@ -150,7 +314,7 @@ export function createDefaultSiteContent(): SitePayload {
             description: 'Learning management platform enabling structured course delivery, multimedia lessons and instructor tools.',
             image: '/assets/aistudio/home_b993fb65.png',
             fit: 'cover',
-            to: '/portfolio/projects'
+            to: '/work/edges-africa'
           },
           {
             title: 'Big Dream Homes & Apartments',
@@ -158,7 +322,7 @@ export function createDefaultSiteContent(): SitePayload {
             description: 'Real estate platform simplifying property discovery, filtering and operational inspection management.',
             image: '/assets/aistudio/bg3_0ed03a66.png',
             fit: 'cover',
-            to: '/portfolio/projects'
+            to: '/work/proptech-solutions'
           },
           {
             title: 'MDMI Devotionals',
@@ -166,7 +330,7 @@ export function createDefaultSiteContent(): SitePayload {
             description: 'Offline-first mobile application making daily devotionals, audio narration and prayer journals easier to access.',
             image: '/assets/aistudio/mdmi_devotional_app_launch_e819ee99.jpg',
             fit: 'contain',
-            to: '/portfolio/projects'
+            to: '/work/mdmi-devotionals'
           },
           {
             title: 'TrendNarra',
@@ -174,7 +338,7 @@ export function createDefaultSiteContent(): SitePayload {
             description: 'Digital publishing platform crafted for editorial teams, storytellers and modern online readers.',
             image: '/assets/aistudio/tr_Home_Page_51287f3d.png',
             fit: 'cover',
-            to: '/portfolio/projects'
+            to: '/work/trendnarra'
           }
         ]
       },
@@ -225,7 +389,7 @@ export function createDefaultSiteContent(): SitePayload {
         links: [
           {
             label: 'Start a Project',
-            to: '/pricing',
+            to: '/solutions#enquiry',
             icon: 'i-lucide-arrow-right',
             trailing: true,
             color: 'primary',
@@ -233,8 +397,8 @@ export function createDefaultSiteContent(): SitePayload {
           },
           {
             label: 'Contact Us',
-            to: '/chat',
-            icon: 'i-lucide-headphones',
+            to: '/contact',
+            icon: 'i-lucide-mail',
             color: 'neutral',
             variant: 'subtle'
           }
@@ -254,18 +418,10 @@ export function createDefaultSiteContent(): SitePayload {
           title: 'Technical Advisory',
           subtitle: 'For teams seeking clarity first.',
           description: 'For teams that need clarity before making their next technology decision.',
-          price: {
-            month: 'Custom Quote',
-            year: 'By Proposal'
-          },
+          price: { month: 'Custom Quote', year: 'By Proposal' },
           billing_period: '',
           billing_cycle: '',
-          button: {
-            label: 'Request a Quote',
-            to: '/chat',
-            color: 'neutral',
-            variant: 'subtle'
-          },
+          button: { label: 'Request a Quote', to: '/solutions#enquiry', color: 'neutral', variant: 'subtle' },
           features: [
             'Agreed system or product assessment',
             'Clear technical recommendations',
@@ -277,20 +433,12 @@ export function createDefaultSiteContent(): SitePayload {
           title: 'Custom Development',
           subtitle: 'For businesses launching or improving a product.',
           description: 'Scope may include product design, full-stack development, integrations and deployment.',
-          price: {
-            month: 'Custom Quote',
-            year: 'Milestone-Based'
-          },
+          price: { month: 'Custom Quote', year: 'Milestone-Based' },
           billing_period: '',
           billing_cycle: '',
           highlight: true,
           scale: true,
-          button: {
-            label: 'Discuss Your Project',
-            to: '/chat',
-            color: 'primary',
-            variant: 'solid'
-          },
+          button: { label: 'Discuss Your Project', to: '/solutions#enquiry', color: 'primary', variant: 'solid' },
           features: [
             'Digital product design (UI/UX)',
             'Full-stack web and mobile development',
@@ -303,18 +451,10 @@ export function createDefaultSiteContent(): SitePayload {
           title: 'Ongoing Technical Partnership',
           subtitle: 'For teams needing continuous support.',
           description: 'For teams that need continuous engineering, maintenance or technical guidance.',
-          price: {
-            month: 'Custom Quote',
-            year: 'Tailored Retainer'
-          },
+          price: { month: 'Custom Quote', year: 'Tailored Retainer' },
           billing_period: '',
           billing_cycle: '',
-          button: {
-            label: 'Discuss a Retainer',
-            to: 'mailto:tjtechnologiesltd@gmail.com',
-            color: 'neutral',
-            variant: 'subtle'
-          },
+          button: { label: 'Discuss a Retainer', to: '/solutions#enquiry', color: 'neutral', variant: 'subtle' },
           features: [
             'Agreed engineering & maintenance capacity',
             'Performance and security improvements',
@@ -327,12 +467,7 @@ export function createDefaultSiteContent(): SitePayload {
       retainer: {
         title: 'From idea to working solution.',
         description: 'Discover → Plan & design → Build & test → Launch & support.',
-        button: {
-          label: 'Request a Quote',
-          to: '/chat',
-          color: 'primary',
-          variant: 'outline'
-        }
+        button: { label: 'Request a Quote', to: '/solutions#enquiry', color: 'primary', variant: 'outline' }
       },
       freelance: {
         title: 'Independent Marketplace Profiles',
@@ -359,35 +494,455 @@ export function createDefaultSiteContent(): SitePayload {
         title: 'Frequently Asked Questions',
         description: 'Clear answers about project engagements, ownership and working with T-J Technologies.',
         items: [
+          { category: 'pricing', label: 'What determines the cost of a project?', content: 'Scope, complexity, integrations, timeline and the support required. We provide a proposal based on your needs before work begins.' },
+          { category: 'pricing', label: 'How long does development take?', content: 'It depends on project requirements. We agree on a schedule and milestones as part of the proposal.' },
+          { category: 'pricing', label: 'Can I pay by milestones?', content: 'Milestone-based payment arrangements may be agreed in your project proposal.' },
+          { category: 'pricing', label: 'Will I receive the source code?', content: 'Ownership and source code delivery are defined in your agreement, including any third-party licensing terms.' },
+          { category: 'pricing', label: 'Do you offer maintenance after launch?', content: 'Maintenance and ongoing development can be arranged as part of a project or separate engagement.' },
+          { category: 'general', label: 'How do I get a quote?', content: 'Share your project requirements using our enquiry form and we\'ll recommend the right engagement model and proposal.' }
+        ]
+      }
+    },
+    solutions: {
+      headline: 'Solutions',
+      title: 'Technology built around your business.',
+      description: 'We design and develop digital solutions that simplify operations, improve user experiences and help you grow with confidence.',
+      primaryCta: { label: 'Discuss Your Project', to: '#enquiry', color: 'primary', variant: 'solid', icon: 'i-lucide-arrow-right', trailing: true },
+      secondaryCta: { label: 'View Our Work', to: '/work', color: 'neutral', variant: 'subtle', icon: 'i-lucide-briefcase' },
+      servicesTitle: 'Capabilities built for real outcomes.',
+      servicesDescription: 'From first requirements to production systems and ongoing improvement, choose the expertise your project needs.',
+      services: [
+        {
+          id: 'software-development',
+          title: 'Custom Software Development',
+          description: 'Turn an idea or complex business process into reliable software built for the people who use it.',
+          icon: 'i-lucide-code-xml',
+          bullets: [
+            'Web and mobile applications',
+            'SaaS platforms and business systems',
+            'Customer and administrative portals',
+            'E-commerce and payment integrations',
+            'APIs and database-driven applications'
+          ],
+          buttonLabel: 'Discuss Software Development',
+          topicValue: 'Custom Software Development'
+        },
+        {
+          id: 'ai-automation',
+          title: 'AI & Intelligent Automation',
+          description: 'Use artificial intelligence where it makes a practical difference. We help you identify repetitive work, improve information access and build assistants around approved knowledge sources.',
+          icon: 'i-lucide-sparkles',
+          bullets: [
+            'Knowledge-based AI assistants and retrieval-augmented generation (RAG)',
+            'Intelligent search and document workflows',
+            'Customer support automation',
+            'Integration with existing digital products'
+          ],
+          buttonLabel: 'Discuss AI Solutions',
+          topicValue: 'AI & Intelligent Automation'
+        },
+        {
+          id: 'product-design',
+          title: 'Digital Product Design (UI/UX)',
+          description: 'Create interfaces that help people understand what to do and achieve their goals with less effort.',
+          icon: 'i-lucide-pen-tool',
+          bullets: [
+            'Interface and experience design',
+            'Wireframes and interactive prototypes',
+            'Responsive design and reusable design systems',
+            'Usability reviews and improvements'
+          ],
+          buttonLabel: 'Discuss Product Design',
+          topicValue: 'Digital Product Design (UI/UX)'
+        },
+        {
+          id: 'cloud-systems',
+          title: 'Systems & Cloud Engineering',
+          description: 'Build and improve the foundations that keep your applications dependable and ready to evolve.',
+          icon: 'i-lucide-cloud',
+          bullets: [
+            'Systems architecture and integration',
+            'Cloud deployment and infrastructure planning',
+            'Database design and performance optimization',
+            'Offline-first experiences and reliable APIs'
+          ],
+          buttonLabel: 'Discuss Systems Engineering',
+          topicValue: 'Systems & Cloud Engineering'
+        },
+        {
+          id: 'security-identity',
+          title: 'Security & Identity',
+          description: 'Integrate appropriate security controls into your software and protect access to sensitive information.',
+          icon: 'i-lucide-shield-check',
+          bullets: [
+            'Authentication and account security',
+            'Role-based permissions and identity management',
+            'Application security improvements',
+            'Privacy-conscious architecture'
+          ],
+          buttonLabel: 'Discuss Application Security',
+          topicValue: 'Security & Identity'
+        },
+        {
+          id: 'consulting',
+          title: 'Technical Project Management & Consulting',
+          description: 'Make the next technology decision with clarity. We help define requirements, prioritize delivery and coordinate development around achievable outcomes.',
+          icon: 'i-lucide-compass',
+          bullets: [
+            'Requirements and scope definition',
+            'Technical strategy and product roadmaps',
+            'Agile delivery and stakeholder coordination',
+            'Technical assessments and recommendations'
+          ],
+          buttonLabel: 'Book a Consultation',
+          topicValue: 'Technical Consulting'
+        }
+      ],
+      process: {
+        headline: 'Our Process',
+        title: 'From idea to working solution.',
+        description: 'A clear four-step workflow designed to keep scope, design and delivery aligned from day one.',
+        steps: [
+          { step: '01', title: 'Discover', description: 'Understand your goals, users and current challenges.' },
+          { step: '02', title: 'Plan & design', description: 'Agree on requirements, scope and the user experience.' },
+          { step: '03', title: 'Build & test', description: 'Develop and validate the solution against agreed needs.' },
+          { step: '04', title: 'Launch & support', description: 'Deploy, hand over and provide the agreed support.' }
+        ]
+      },
+      industries: {
+        headline: 'Industries',
+        title: 'Solutions for different ways of working.',
+        description: 'Explore selected case studies delivered across industries worldwide.',
+        items: [
           {
-            category: 'pricing',
-            label: 'What determines the cost of a project?',
-            content: 'Scope, complexity, integrations, timeline and the support required. We provide a proposal based on your needs before work begins.'
+            name: 'Education & Training',
+            description: 'Course delivery, assessment workflows and instructor tooling for education providers.',
+            icon: 'i-lucide-graduation-cap',
+            projectSlug: 'edges-africa',
+            projectLabel: 'Edges Africa (Client project)'
           },
           {
-            category: 'pricing',
-            label: 'How long does development take?',
-            content: 'It depends on project requirements. We agree on a schedule and milestones as part of the proposal.'
+            name: 'Real Estate',
+            description: 'Searchable property platforms, listing management and streamlined inspection bookings.',
+            icon: 'i-lucide-building-2',
+            projectSlug: 'proptech-solutions',
+            projectLabel: 'Big Dream Homes & Apartments'
           },
           {
-            category: 'pricing',
-            label: 'Can I pay by milestones?',
-            content: 'Milestone-based payment arrangements may be agreed in your project proposal.'
+            name: 'Communities & Organizations',
+            description: 'Offline-first mobile apps and accessible digital resources for distributed communities.',
+            icon: 'i-lucide-smartphone',
+            projectSlug: 'mdmi-devotionals',
+            projectLabel: 'MDMI Devotionals'
           },
           {
-            category: 'pricing',
-            label: 'Will I receive the source code?',
-            content: 'Ownership and source code delivery are defined in your agreement, including any third-party licensing terms.'
+            name: 'Media & Publishing',
+            description: 'Editorial workspaces, article discovery and calm reading experiences.',
+            icon: 'i-lucide-newspaper',
+            projectSlug: 'trendnarra',
+            projectLabel: 'TrendNarra'
           },
           {
-            category: 'pricing',
-            label: 'Do you offer maintenance after launch?',
-            content: 'Maintenance and ongoing development can be arranged as part of a project or separate engagement.'
+            name: 'Business & Commerce',
+            description: 'Storefronts, order workflows, customer accounts and support portals.',
+            icon: 'i-lucide-shopping-bag',
+            projectSlug: 'tjtech-cloud-platform',
+            projectLabel: 'T-J Technologies Platform'
+          }
+        ]
+      },
+      engagements: {
+        headline: 'Engagement & Pricing',
+        title: 'Clear pricing. Flexible ways to work.',
+        description: 'Choose the right type of engagement for your requirements, from a focused consultation to a complete custom software project.',
+        note: 'Custom projects are scoped and quoted based on requirements—not fixed shopping-cart checkout. Every proposal specifies currency, deliverables, milestones, billing interval and support terms before work begins.',
+        items: [
+          {
+            title: 'Technical Advisory',
+            description: 'For teams that need clarity before making their next technology decision.',
+            inclusions: [
+              'Agreed system or product assessment',
+              'Clear technical recommendations',
+              'Prioritized next-step plan'
+            ],
+            ctaLabel: 'Request a Quote',
+            topicValue: 'Technical Advisory'
           },
           {
-            category: 'general',
-            label: 'How do I get a quote?',
-            content: 'Share your project requirements with our team and we\'ll recommend the right engagement model and proposal.'
+            title: 'Custom Development',
+            description: 'For businesses launching or improving a digital product.',
+            inclusions: [
+              'Digital product design (UI/UX)',
+              'Full-stack web and mobile development',
+              'Integrations, APIs and cloud deployment',
+              'Milestone-based delivery and handover'
+            ],
+            ctaLabel: 'Discuss Your Project',
+            topicValue: 'Custom Software Development',
+            highlight: true
+          },
+          {
+            title: 'Ongoing Technical Partnership',
+            description: 'For teams that need continuous engineering, maintenance or technical guidance.',
+            inclusions: [
+              'Agreed responsibilities and scope',
+              'Availability and support arrangements',
+              'Iterative improvements and reliability work'
+            ],
+            ctaLabel: 'Discuss a Retainer',
+            topicValue: 'Ongoing Technical Partnership'
+          }
+        ]
+      },
+      faq: {
+        title: 'Pricing FAQs',
+        description: 'Straightforward answers on how custom software projects are scoped, built and handed over.',
+        items: [
+          { label: 'What determines the cost of a project?', content: 'Scope, complexity, integrations, timeline and the support required. We provide a proposal based on your needs before work begins.' },
+          { label: 'How long does development take?', content: 'It depends on project requirements. We agree on a schedule and milestones as part of the proposal.' },
+          { label: 'Can I pay by milestones?', content: 'Milestone-based payment arrangements may be agreed in your project proposal.' },
+          { label: 'Will I receive the source code?', content: 'Ownership and source code delivery are defined in your agreement, including any third-party licensing terms.' },
+          { label: 'Do you offer maintenance after launch?', content: 'Maintenance and ongoing development can be arranged as part of a project or separate engagement.' },
+          { label: 'How do I get a quote?', content: 'Share your project requirements using our enquiry form below and we will follow up with next steps.' }
+        ]
+      },
+      enquiryForm: {
+        headline: 'Start a Conversation',
+        title: 'Tell us what you\'re building.',
+        description: 'Share a brief overview of your goals and requirements. We\'ll review your enquiry and follow up with the right next step.',
+        buttonLabel: 'Send Project Enquiry',
+        successMessage: 'Thanks for sharing your project. We\'ll review your requirements and get in touch.',
+        errorMessage: 'We couldn\'t send your enquiry. Your details are still here. Please try again.',
+        topics: [
+          'Custom Software Development',
+          'AI & Intelligent Automation',
+          'Digital Product Design (UI/UX)',
+          'Systems & Cloud Engineering',
+          'Security & Identity',
+          'Technical Consulting',
+          'Technical Advisory',
+          'Ongoing Technical Partnership',
+          'Other'
+        ],
+        budgets: [
+          'Not sure yet',
+          'Under $2,500',
+          '$2,500 – $7,500',
+          '$7,500 – $15,000',
+          '$15,000+'
+        ],
+        timelines: [
+          'Flexible / Exploring',
+          'Within 1 month',
+          '1 – 3 months',
+          '3 – 6 months',
+          'Ongoing partnership'
+        ]
+      }
+    },
+    learn: {
+      status: 'prelaunch',
+      headline: 'T-J Learn · Pre-Launch',
+      title: 'Learn skills you can put to work.',
+      description: 'We\'re preparing practical, structured learning resources designed to help you build real-world digital skills—accessible right from your T-J Technologies account.',
+      prelaunchNotice: 'No courses are open for enrollment yet. Sign up below to be notified as soon as our first learning resources are released.',
+      optInHeading: 'Get learning updates',
+      optInDescription: 'Receive a short email when new courses and guides become available. No spam, unsubscribe anytime.',
+      emailPlaceholder: 'you@example.com',
+      buttonLabel: 'Get Learning Updates',
+      successMessage: 'You\'re on the list! We\'ll email you when T-J Learn releases new resources.',
+      existingMessage: 'You\'re already subscribed to learning updates.',
+      invalidMessage: 'Please enter a valid email address.',
+      pillarsTitle: 'How T-J Learn is being designed.',
+      pillarsDescription: 'Focused on practical execution rather than theory alone, delivered through the same unified T-J Technologies account.',
+      pillars: [
+        {
+          title: 'Practical, structured lessons',
+          description: 'Clear modules built around concrete outcomes and exercises you can apply immediately.',
+          icon: 'i-lucide-layers'
+        },
+        {
+          title: 'One unified account',
+          description: 'When courses launch, your purchases, downloads and learning progress live together inside My Account.',
+          icon: 'i-lucide-user-check'
+        },
+        {
+          title: 'Real-world foundations',
+          description: 'Guided by practical engineering, product design and AI systems experience across active projects.',
+          icon: 'i-lucide-compass'
+        }
+      ],
+      topicsTitle: 'Planned subject areas',
+      topics: [
+        'Software Development',
+        'Digital Design (UI/UX)',
+        'AI & Automation',
+        'Cloud & Systems',
+        'Digital Productivity'
+      ],
+      secondaryCta: {
+        label: 'Explore Available Products',
+        to: '/products',
+        color: 'neutral',
+        variant: 'outline',
+        icon: 'i-lucide-package'
+      }
+    },
+    company: {
+      about: {
+        headline: 'About T-J Technologies',
+        title: 'Building technological solutions for everyone.',
+        description: 'We are T-J Technologies Limited, a technology company serving clients worldwide—building practical digital solutions and working toward a connected ecosystem of software, education and hardware.',
+        secondaryParagraph: 'We believe people should have more than access to technology. They should have the knowledge to use it, the tools to apply it and the support to make it work for them.',
+        visionTitle: 'Our vision',
+        vision: 'Building technological solutions for everyone.',
+        missionTitle: 'Our mission',
+        mission: 'To empower people and businesses through digital solutions, practical education and reliable hardware.',
+        philosophyTitle: 'Our philosophy',
+        philosophyHeading: 'Human Profit.',
+        philosophy: 'To us, innovation is meaningful when it creates real value for people. We put human needs at the center of our decisions, from the products we build to the guidance and support we provide.',
+        pillarsTitle: 'How we are building T-J Technologies',
+        pillarsDescription: 'We are growing step by step, expanding our resources and offerings as customer needs evolve.',
+        pillars: [
+          {
+            title: 'Digital solutions',
+            description: 'Software, digital products and technology services that solve practical problems.',
+            icon: 'i-lucide-code-xml',
+            to: '/solutions',
+            statusNote: 'Available now'
+          },
+          {
+            title: 'Education and training',
+            description: 'Practical digital skills, course delivery and structured learning resources inside your account.',
+            icon: 'i-lucide-graduation-cap',
+            to: '/learn',
+            statusNote: 'In preparation'
+          },
+          {
+            title: 'Hardware',
+            description: 'A planned offering of physical tools and equipment that complement digital skills and software.',
+            icon: 'i-lucide-cpu',
+            statusNote: 'Planned'
+          }
+        ],
+        valuesTitle: 'What we value',
+        valuesDescription: 'The principles guiding how we design, engineer and support everything we ship.',
+        values: [
+          { title: 'People first', description: 'We begin with real human needs.', icon: 'i-lucide-heart' },
+          { title: 'Practical innovation', description: 'We create technology with a useful purpose.', icon: 'i-lucide-lightbulb' },
+          { title: 'Professional depth', description: 'We approach our work with care, competence and continuous learning.', icon: 'i-lucide-layers' },
+          { title: 'Accessible experiences', description: 'We aim to make technology easier to understand and use.', icon: 'i-lucide-accessibility' },
+          { title: 'Lasting value', description: 'We prioritize dependable solutions that can grow with the people using them.', icon: 'i-lucide-shield-check' },
+          { title: 'Global thinking, local understanding', description: 'We recognize real-world constraints while building for broader opportunities.', icon: 'i-lucide-globe' }
+        ],
+        founderTitle: 'Meet our founder',
+        founderName: 'Timothy Ibitoye',
+        founderRole: 'Founder, T-J Technologies',
+        founderBio: 'Timothy is a software engineer and multidisciplinary technology professional whose work brings together engineering, product design, AI and technical leadership. He founded T-J Technologies around a simple belief: technology should empower people.',
+        founderPortrait: '/assets/aistudio/timothy_photo_66d453d4.jpg',
+        founderCtaLabel: 'Meet Timothy',
+        founderCtaTo: '/portfolio',
+        closingTitle: 'Let\'s build something useful.',
+        closingDescription: 'Explore our products, review our client work or reach out to discuss your next project.'
+      },
+      contact: {
+        headline: 'Contact',
+        title: 'Let\'s talk about what you need.',
+        description: 'Whether you\'re exploring a product, planning a software project or looking for assistance, we\'ll help you find the right next step.',
+        topics: [
+          'Project enquiries',
+          'Product questions',
+          'Customer support',
+          'General enquiries'
+        ],
+        formTitle: 'Send us a message',
+        formDescription: 'Fill in the details below and our team will respond to the email address you provide.',
+        buttonLabel: 'Send Message',
+        successMessage: 'Thanks for getting in touch. We\'ve received your message.',
+        errorMessage: 'We couldn\'t send your message. Your details are still here. Please try again.',
+        supportHeading: 'Need help with an order or account?',
+        supportDescription: 'For order status, downloads, payments or technical assistance, open our dedicated Support portal for faster help.',
+        supportCtaLabel: 'Open Support',
+        supportCtaTo: '/chat',
+        emailLabel: 'Direct email',
+        responseNote: 'Serving clients worldwide · Remote & digital-first.'
+      }
+    },
+    legal: {
+      privacy: {
+        title: 'Privacy Policy',
+        updatedAt: 'December 2026',
+        intro: 'T-J Technologies Limited (RC: 9232247) respects your privacy. This policy explains what information we collect, how we use it, and the choices you have when using our website, products and services.',
+        sections: [
+          {
+            heading: '1. Information We Collect',
+            body: 'We collect information you provide directly when creating an account, purchasing products, submitting a project enquiry, subscribing to updates or contacting support. This may include your name, email address, organization, enquiry details and order reference metadata.'
+          },
+          {
+            heading: '2. How We Use Information',
+            body: 'We use your information to provide requested products and services, verify payments, deliver digital access, respond to enquiries and support requests, and send updates you have explicitly opted in to receive. Transactional emails are kept separate from optional newsletter or learning updates.'
+          },
+          {
+            heading: '3. Authentication & Third-Party Services',
+            body: 'If you sign in using an external OAuth provider such as Google or GitHub, we receive authorized profile fields (name, email and avatar) strictly to authenticate your account. Payments are processed by configured third-party payment providers; T-J Technologies Limited does not store card numbers, payment PINs or one-time verification codes.'
+          },
+          {
+            heading: '4. Data Protection & Retention',
+            body: 'Information is transmitted over encrypted connections and accessed only as needed to operate the platform and assist you. We never sell or rent your personal information. We retain records only as long as required to deliver services, resolve disputes or meet legal obligations.'
+          },
+          {
+            heading: '5. Your Choices & Contact',
+            body: 'You can update your profile in Account Settings, unsubscribe from optional email updates at any time, or contact us at tjtechnologiesltd@gmail.com to request access, correction or deletion of your personal data.'
+          }
+        ]
+      },
+      terms: {
+        title: 'Terms of Service',
+        updatedAt: 'December 2026',
+        intro: 'These Terms of Service govern your access to and use of the website, digital products, software and services provided by T-J Technologies Limited (RC: 9232247).',
+        sections: [
+          {
+            heading: '1. Acceptance of Terms',
+            body: 'By accessing our platform, creating an account or completing a purchase, you agree to these terms. If you do not agree, please discontinue use of our services.'
+          },
+          {
+            heading: '2. Digital Products, Access & Licenses',
+            body: 'Purchased software and digital resources grant you the access rights or license specified on the product listing and in your order confirmation. Licenses are non-transferable unless explicitly stated otherwise, and you may not redistribute protected files or share account credentials.'
+          },
+          {
+            heading: '3. Custom Solutions & Project Engagements',
+            body: 'Custom software, design, AI and consulting work are governed by written project proposals and agreements defining scope, milestones, ownership, source code delivery, currency and support terms. Submitting a project enquiry does not create a binding contract.'
+          },
+          {
+            heading: '4. Accounts & Responsibilities',
+            body: 'You are responsible for keeping your account credentials secure and for activity under your account. Never share passwords, payment PINs or verification codes. Notify support promptly if you suspect unauthorized access.'
+          },
+          {
+            heading: '5. Payments & Refunds',
+            body: 'Payments are processed through the enabled payment provider(s) shown at checkout. Orders are confirmed only after server-side payment verification. Refunds are governed by our Refund Policy. For questions, contact tjtechnologiesltd@gmail.com.'
+          }
+        ]
+      },
+      refunds: {
+        title: 'Refund Policy',
+        updatedAt: 'December 2026',
+        intro: 'This policy outlines how refund requests are reviewed and handled by T-J Technologies Limited (RC: 9232247) across digital products and custom engagements.',
+        sections: [
+          {
+            heading: '1. Digital Products & Software',
+            body: 'Because downloadable files and digital access links are delivered immediately upon verified payment, eligibility for a refund depends on the specific product terms and whether the product was materially defective, misrepresented or undeliverable despite support assistance.'
+          },
+          {
+            heading: '2. Duplicate or Failed-but-Debited Payments',
+            body: 'If you were debited twice or debited for an order that was not confirmed, do not pay again. Contact Support with your order or transaction reference (never send card numbers, PINs or verification codes) so we can verify the transaction and reconcile or refund as appropriate.'
+          },
+          {
+            heading: '3. Custom Software & Services',
+            body: 'Refunds, cancellations and milestone adjustments for custom development or advisory engagements are governed by the signed project proposal or agreement for that engagement.'
+          },
+          {
+            heading: '4. How to Request a Refund',
+            body: 'Open Customer Support (/chat) or email tjtechnologiesltd@gmail.com with your order reference, the email used for purchase and a brief explanation of the issue. Each request is reviewed on its merits—we do not promise blanket refunds or unverified processing timelines.'
           }
         ]
       }
@@ -398,22 +953,21 @@ export function createDefaultSiteContent(): SitePayload {
       portfolioLinkLabel: 'Founder Portfolio',
       columns: [
         {
-          label: 'Products & Learning',
+          label: 'Products & Learn',
           children: [
-            { label: 'Software', to: '/products' },
-            { label: 'Digital Resources', to: '/products' },
-            { label: 'Courses & Learning', to: '/products' },
-            { label: 'Hardware (Planned)', to: '/products' }
+            { label: 'Software', to: '/products?type=software' },
+            { label: 'Digital Resources', to: '/products?type=digital' },
+            { label: 'Learn (Pre-Launch)', to: '/learn' }
           ]
         },
         {
           label: 'Solutions',
           children: [
-            { label: 'Software Development', to: '/pricing' },
-            { label: 'AI & Automation', to: '/pricing' },
-            { label: 'Product Design', to: '/pricing' },
-            { label: 'Cloud & Systems', to: '/pricing' },
-            { label: 'Technical Consulting', to: '/chat' }
+            { label: 'Software Development', to: '/solutions#software-development' },
+            { label: 'AI & Automation', to: '/solutions#ai-automation' },
+            { label: 'Product Design', to: '/solutions#product-design' },
+            { label: 'Cloud & Systems', to: '/solutions#cloud-systems' },
+            { label: 'Technical Consulting', to: '/solutions#consulting' }
           ]
         },
         {
@@ -428,10 +982,10 @@ export function createDefaultSiteContent(): SitePayload {
         {
           label: 'Company',
           children: [
-            { label: 'About Us', to: '/portfolio/about' },
-            { label: 'Our Work', to: '/portfolio/projects' },
+            { label: 'About Us', to: '/about' },
+            { label: 'Our Work', to: '/work' },
             { label: 'Our Founder', to: '/portfolio' },
-            { label: 'Contact', to: '/chat' }
+            { label: 'Contact', to: '/contact' }
           ]
         }
       ],
@@ -447,7 +1001,8 @@ export function createDefaultSiteContent(): SitePayload {
       legalLine: 'T-J Technologies Limited · Built For You · Serving Clients Worldwide · RC: 9232247',
       legalLinks: [
         { label: 'Privacy Policy', to: '/privacy' },
-        { label: 'Terms of Service', to: '/terms' }
+        { label: 'Terms of Service', to: '/terms' },
+        { label: 'Refund Policy', to: '/refunds' }
       ],
       socials: [
         { icon: 'i-lucide-briefcase', to: '/portfolio', ariaLabel: 'Timothy Ibitoye Portfolio' },
@@ -534,15 +1089,7 @@ export function createDefaultSiteContent(): SitePayload {
     blog: {
       title: 'Insights',
       description: 'Ideas you can put to work. Practical guidance on technology, digital skills, product design and building better systems.',
-      categories: [
-        'All',
-        'Technology',
-        'AI & Automation',
-        'Design & UX',
-        'Business',
-        'Learning & Skills',
-        'Building T-J'
-      ]
+      categories: ['All', 'Technology', 'AI & Automation', 'Design & UX', 'Business', 'Learning & Skills', 'Building T-J']
     },
     helpCenter: {
       title: 'Help Center',
@@ -552,7 +1099,7 @@ export function createDefaultSiteContent(): SitePayload {
         { title: 'Getting Started', description: 'Accounts and platform overview.', icon: 'i-lucide-rocket', to: '/docs/getting-started' },
         { title: 'Orders & Payments', description: 'Payments, receipts and order status.', icon: 'i-lucide-credit-card', to: '/docs/getting-started' },
         { title: 'Digital Products', description: 'Downloads and software access.', icon: 'i-lucide-download', to: '/docs/getting-started' },
-        { title: 'Learning', description: 'Course access, navigation and progress.', icon: 'i-lucide-graduation-cap', to: '/docs/getting-started' },
+        { title: 'Learning', description: 'Updates and upcoming course access.', icon: 'i-lucide-graduation-cap', to: '/learn' },
         { title: 'Account & Security', description: 'Passwords, verification and settings.', icon: 'i-lucide-shield-check', to: '/docs/getting-started' },
         { title: 'Contact Support', description: 'Technical assistance and support requests.', icon: 'i-lucide-headphones', to: '/chat' }
       ]
@@ -604,6 +1151,26 @@ export function createDefaultSiteContent(): SitePayload {
         title: 'Digital Products & Software - T-J Technologies',
         description: 'Explore software and digital resources designed to make everyday work simpler.'
       },
+      learn: {
+        title: 'Digital Courses & Practical Skills - T-J Technologies',
+        description: 'Build practical digital skills through T-J Technologies\' upcoming courses and learning resources.'
+      },
+      work: {
+        title: 'Client Projects & Case Studies - T-J Technologies',
+        description: 'Discover digital platforms, applications and client case studies delivered by T-J Technologies.'
+      },
+      about: {
+        title: 'About T-J Technologies - Built For You',
+        description: 'Learn about T-J Technologies, the Human Profit philosophy and our vision of technology for everyone.'
+      },
+      contact: {
+        title: 'Contact T-J Technologies',
+        description: 'Get in touch with T-J Technologies about products, projects and collaboration.'
+      },
+      refunds: {
+        title: 'Refund Policy - T-J Technologies Limited',
+        description: 'How refund requests are reviewed and handled for T-J Technologies Limited digital products and custom engagements.'
+      },
       pricing: {
         title: 'Project Pricing & Engagements - T-J Technologies',
         description: 'Explore project-based services and ongoing technical engagements tailored to your needs.'
@@ -623,10 +1190,6 @@ export function createDefaultSiteContent(): SitePayload {
       whatsNew: {
         title: 'Product Updates - T-J Technologies',
         description: 'Explore confirmed product releases, improvements and company news.'
-      },
-      about: {
-        title: 'About T-J Technologies - Built For You',
-        description: 'Learn about T-J Technologies, the Human Profit philosophy and our vision of technology for everyone.'
       },
       portfolio: {
         title: 'Timothy Ibitoye - Founder & Software Engineer',

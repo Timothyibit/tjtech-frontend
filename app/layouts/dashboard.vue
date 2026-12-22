@@ -133,7 +133,7 @@ const links = computed<NavigationMenuItem[][]>(() => [
           >
             <img
               src="/assets/aistudio/T-J_Technologies_Logo__Silver_-removebg-preview_3d9d91d1.png"
-              alt="T-J Tech Logo"
+              alt="T-J Technologies Logo"
               class="h-7 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
             >
             <div
@@ -141,7 +141,7 @@ const links = computed<NavigationMenuItem[][]>(() => [
               class="flex flex-col justify-center leading-tight"
             >
               <span class="font-bold text-sm tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">
-                T-J Tech
+                T-J Technologies
               </span>
               <span class="text-[9px] font-semibold tracking-wider text-muted uppercase">
                 ← Back to Home

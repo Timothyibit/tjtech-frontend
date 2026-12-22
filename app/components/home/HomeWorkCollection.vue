@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
   ctaTo?: string
 }>(), {
   ctaLabel: 'View Our Work',
-  ctaTo: '/portfolio/projects'
+  ctaTo: '/work'
 })
 
 const viewMode = ref<ViewMode>('card')

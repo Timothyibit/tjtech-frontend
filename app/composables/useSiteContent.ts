@@ -13,6 +13,24 @@ function mergeWithDefaults(defaults: SitePayload, incoming: Partial<SitePayload>
   for (const key of Object.keys(defaults) as SiteSectionKey[]) {
     const val = incoming[key]
     if (val === undefined || val === null) continue
+    if (key === 'navigation' && isPlainObject(val)) {
+      const incomingItems = Array.isArray(val.items) ? val.items : []
+      const looksLegacy = incomingItems.some((item) => {
+        const obj = isPlainObject(item) ? item : null
+        return obj?.label === 'Our Work' || obj?.to === '/pricing'
+      })
+      if (looksLegacy) continue
+    }
+    if (key === 'footer' && isPlainObject(val)) {
+      const incomingCols = Array.isArray(val.columns) ? val.columns : []
+      const hasLegacyLinks = incomingCols.some((col) => {
+        const obj = isPlainObject(col) ? col : null
+        if (!obj) return false
+        if (obj.label === 'Products & Learning') return true
+        return Array.isArray(obj.children) && obj.children.some(c => isPlainObject(c) && c.to === '/pricing')
+      })
+      if (hasLegacyLinks) continue
+    }
     if (Array.isArray(val)) {
       ;(result as unknown as Record<string, unknown>)[key] = val
     } else if (isPlainObject(val) && isPlainObject(result[key])) {
