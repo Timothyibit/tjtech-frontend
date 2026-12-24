@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const { loggedIn, isAdmin } = useUserSession()
+const isMounted = ref(false)
+onMounted(() => {
+  isMounted.value = true
+})
+const { loggedIn, isAdmin, authStatus } = useUserSession()
+const isCheckingAuth = computed(() => isMounted.value && !loggedIn.value && authStatus.value === 'verifying')
 const { cartCount, toggleCart } = useCart()
 const { site } = useSiteContent()
 
@@ -116,44 +121,17 @@ const accountLabel = computed(() => navConfig.value.accountLabel || 'My Account'
 
       <UColorModeButton class="shrink-0" />
 
-      <ClientOnly>
-        <div class="flex items-center gap-2 shrink-0">
-          <template v-if="!loggedIn">
-            <UButton
-              :label="signInLabel"
-              color="primary"
-              size="sm"
-              to="/login"
-              class="whitespace-nowrap shrink-0"
-            />
-          </template>
-
-          <template v-else>
-            <UButton
-              v-if="isAdmin"
-              label="Admin"
-              icon="i-lucide-shield-check"
-              color="primary"
-              variant="subtle"
-              size="sm"
-              to="/admin"
-              class="hidden sm:inline-flex whitespace-nowrap shrink-0"
-            />
-            <UButton
-              v-else
-              :label="accountLabel"
-              icon="i-lucide-user"
-              color="neutral"
-              variant="outline"
-              size="sm"
-              to="/dashboard"
-              class="hidden sm:inline-flex whitespace-nowrap shrink-0"
-            />
-            <UserMenu class="w-auto shrink-0" />
-          </template>
+      <div class="flex items-center gap-2 shrink-0">
+        <div
+          v-if="isCheckingAuth"
+          class="flex items-center gap-2 shrink-0"
+          aria-hidden="true"
+        >
+          <div class="hidden sm:block h-8 w-20 rounded-md bg-gray-200 dark:bg-gray-800 animate-pulse" />
+          <div class="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse" />
         </div>
 
-        <template #fallback>
+        <template v-else-if="!loggedIn">
           <UButton
             :label="signInLabel"
             color="primary"
@@ -162,7 +140,31 @@ const accountLabel = computed(() => navConfig.value.accountLabel || 'My Account'
             class="whitespace-nowrap shrink-0"
           />
         </template>
-      </ClientOnly>
+
+        <template v-else>
+          <UButton
+            v-if="isAdmin"
+            label="Admin"
+            icon="i-lucide-shield-check"
+            color="primary"
+            variant="subtle"
+            size="sm"
+            to="/admin"
+            class="hidden sm:inline-flex whitespace-nowrap shrink-0"
+          />
+          <UButton
+            v-else
+            :label="accountLabel"
+            icon="i-lucide-user"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            to="/dashboard"
+            class="hidden sm:inline-flex whitespace-nowrap shrink-0"
+          />
+          <UserMenu class="w-auto shrink-0" />
+        </template>
+      </div>
     </template>
 
     <!-- Mobile Hamburger Drawer (mirrors identical 5 menus + utilities) -->
@@ -175,17 +177,17 @@ const accountLabel = computed(() => navConfig.value.accountLabel || 'My Account'
 
       <USeparator class="my-5" />
 
-      <ClientOnly>
-        <div class="flex flex-col gap-2.5">
-          <UButton
-            :label="supportLabel"
-            icon="i-lucide-headphones"
-            color="neutral"
-            variant="outline"
-            :to="supportTo"
-            block
-          />
+      <div class="flex flex-col gap-2.5">
+        <UButton
+          :label="supportLabel"
+          icon="i-lucide-headphones"
+          color="neutral"
+          variant="outline"
+          :to="supportTo"
+          block
+        />
 
+        <ClientOnly>
           <UButton
             :label="`Cart (${cartCount})`"
             icon="i-lucide-shopping-bag"
@@ -195,71 +197,69 @@ const accountLabel = computed(() => navConfig.value.accountLabel || 'My Account'
             @click="toggleCart"
           />
 
-          <template v-if="!loggedIn">
+          <template #fallback>
             <UButton
-              :label="signInLabel"
+              label="Cart"
+              icon="i-lucide-shopping-bag"
               color="primary"
-              to="/login"
+              variant="soft"
               block
+              @click="toggleCart"
             />
           </template>
+        </ClientOnly>
 
-          <template v-else>
-            <UButton
-              v-if="isAdmin"
-              label="Admin Portal"
-              icon="i-lucide-shield-check"
-              color="primary"
-              variant="subtle"
-              to="/admin"
-              block
-            />
-            <UButton
-              :label="accountLabel"
-              icon="i-lucide-layout-dashboard"
-              color="neutral"
-              variant="outline"
-              to="/dashboard"
-              block
-            />
-            <UButton
-              label="My Orders"
-              icon="i-lucide-receipt"
-              color="neutral"
-              variant="ghost"
-              to="/dashboard/orders"
-              block
-            />
-            <UButton
-              label="Account Settings"
-              icon="i-lucide-settings"
-              color="neutral"
-              variant="ghost"
-              to="/dashboard/settings"
-              block
-            />
-          </template>
-        </div>
+        <div
+          v-if="isCheckingAuth"
+          class="h-9 w-full rounded-md bg-gray-200 dark:bg-gray-800 animate-pulse"
+          aria-hidden="true"
+        />
 
-        <template #fallback>
-          <div class="flex flex-col gap-2.5">
-            <UButton
-              :label="supportLabel"
-              icon="i-lucide-headphones"
-              color="neutral"
-              variant="outline"
-              :to="supportTo"
-              block
-            />
-            <UButton
-              :label="signInLabel"
-              color="primary"
-              to="/login"
-              block
-            />
-          </div>
+        <template v-else-if="!loggedIn">
+          <UButton
+            :label="signInLabel"
+            color="primary"
+            to="/login"
+            block
+          />
         </template>
-      </ClientOnly>
+
+        <template v-else>
+          <UButton
+            v-if="isAdmin"
+            label="Admin Portal"
+            icon="i-lucide-shield-check"
+            color="primary"
+            variant="subtle"
+            to="/admin"
+            block
+          />
+          <UButton
+            :label="accountLabel"
+            icon="i-lucide-layout-dashboard"
+            color="neutral"
+            variant="outline"
+            to="/dashboard"
+            block
+          />
+          <UButton
+            label="My Orders"
+            icon="i-lucide-receipt"
+            color="neutral"
+            variant="ghost"
+            to="/dashboard/orders"
+            block
+          />
+          <UButton
+            label="Account Settings"
+            icon="i-lucide-settings"
+            color="neutral"
+            variant="ghost"
+            to="/dashboard/settings"
+            block
+          />
+        </template>
+      </div>
     </template>
   </UHeader>
 </template>

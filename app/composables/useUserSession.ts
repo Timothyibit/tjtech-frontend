@@ -296,15 +296,24 @@ export function useUserSession() {
       const timeoutId = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null
 
       try {
-        const data = await $fetch<SessionUser>(`${config.public.apiBaseUrl}/user`, {
-          headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${activeToken}`
-          },
-          credentials: 'include',
-          retry: 0,
-          signal: controller?.signal
-        })
+        const requestHeaders = {
+          Accept: 'application/json',
+          Authorization: `Bearer ${activeToken}`
+        }
+        const [data, twoFactorRes] = await Promise.all([
+          $fetch<SessionUser>(`${config.public.apiBaseUrl}/user`, {
+            headers: requestHeaders,
+            credentials: 'include',
+            retry: 0,
+            signal: controller?.signal
+          }),
+          $fetch<{ enabled?: boolean, verifiedForSession?: boolean }>(`${config.public.apiBaseUrl}/v1/user/2fa/status`, {
+            headers: requestHeaders,
+            credentials: 'include',
+            retry: 0,
+            signal: controller?.signal
+          }).catch(() => null)
+        ])
 
         if (data && (data.id || data.email)) {
           if (isAccountSuspended(data)) {
@@ -315,13 +324,12 @@ export function useUserSession() {
             authStatus.value = 'unauthenticated'
             return null
           }
+          const pending2fa = Boolean(twoFactorRes?.enabled && !twoFactorRes?.verifiedForSession)
+          twoFactorRequired.value = pending2fa
           setUser(data)
-          const pending2fa = await checkTwoFactorSession(activeToken)
           if (!pending2fa) {
             void claimSupportConversations(activeToken)
           }
-          clearNuxtData('user-chats-sidebar')
-          void refreshNuxtData('user-chats-sidebar')
           return data
         }
 
