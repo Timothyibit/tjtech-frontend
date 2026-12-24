@@ -21,6 +21,9 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   runtimeConfig: {
+    revalidateSecret: process.env.REVALIDATE_SECRET || '',
+    internalApiBaseUrl: process.env.NUXT_INTERNAL_API_BASE_URL || '',
+    snapshotMaxAgeSeconds: Number(process.env.NUXT_SNAPSHOT_MAX_AGE_SECONDS) || 900,
     public: {
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'https://foul-broomstick-ww7pqjqx94j2gqvv-8000.app.github.dev/api'
     }
@@ -58,6 +61,7 @@ export default defineNuxtConfig({
     '/signup': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/forgot-password': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/verify-email': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/api/revalidate': { csurf: false },
     '/__nuxt_content/**': { csurf: false },
     '/assets/**': {
       headers: {
@@ -71,6 +75,12 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-07-11',
 
   nitro: {
+    storage: {
+      snapshot: {
+        driver: 'fs',
+        base: './.data/snapshots'
+      }
+    },
     prerender: {
       routes: [
         '/'

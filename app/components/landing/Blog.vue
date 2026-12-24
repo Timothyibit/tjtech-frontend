@@ -23,16 +23,18 @@ const props = defineProps<{
   page: BlogPage
 }>()
 
-const config = useRuntimeConfig()
 const { publishedArticles, syncArticlesFromApi } = useTjStoreData()
 
 const { data: rawPosts } = useAsyncData('landing-articles', async () => {
   try {
-    return await $fetch(`${config.public.apiBaseUrl}/v1/articles`)
+    const res = await $fetch<{ data?: unknown }>('/api/snapshot/articles')
+    return res?.data ?? null
   } catch {
     return null
   }
-}, { server: false, lazy: true })
+}, {
+  getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+})
 
 watch(rawPosts, (val) => {
   if (val) syncArticlesFromApi(val)

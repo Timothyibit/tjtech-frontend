@@ -1,14 +1,16 @@
 <script setup lang="ts">
-const config = useRuntimeConfig()
 const { activeFaqs, syncFaqsFromApi } = useTjStoreData()
 
 const { data: rawFaqs, pending } = useAsyncData('public-faqs', async () => {
   try {
-    return await $fetch(`${config.public.apiBaseUrl}/v1/faqs`)
+    const res = await $fetch<{ data?: unknown }>('/api/snapshot/faqs')
+    return res?.data ?? null
   } catch {
     return null
   }
-}, { server: false, lazy: true })
+}, {
+  getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+})
 
 watch(rawFaqs, (val) => {
   if (val) syncFaqsFromApi(val)

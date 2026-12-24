@@ -53,16 +53,18 @@ export function useSiteContent() {
     'site-content-public',
     async () => {
       try {
-        return await $fetch<Partial<SitePayload>>(`${config.public.apiBaseUrl}/v1/site`, {
+        const res = await $fetch<{ data?: Partial<SitePayload> | null }>('/api/snapshot/site', {
           timeout: 2500
         })
+        return res?.data ?? null
       } catch {
         return null
       }
     },
     {
       default: () => null,
-      lazy: false
+      lazy: false,
+      getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
     }
   )
 

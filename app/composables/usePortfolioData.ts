@@ -76,12 +76,16 @@ export function usePortfolioData() {
 
     loading.value = true
     try {
-      const data = await $fetch<Partial<PortfolioPayload>>(`${config.public.apiBaseUrl}/v1/portfolio`, {
+      const res = await $fetch<{ data?: Partial<PortfolioPayload> | null }>('/api/snapshot/portfolio', {
         headers: { Accept: 'application/json' },
         timeout: 2500
       })
-      portfolio.value = mergeWithDefaults(data)
-      loaded.value = true
+      if (res?.data) {
+        portfolio.value = mergeWithDefaults(res.data)
+        loaded.value = true
+      } else if (!loaded.value) {
+        portfolio.value = createDefaultPortfolio()
+      }
     } catch {
       // Keep clean default snapshot if API is temporarily unreachable
       if (!loaded.value) {

@@ -20,11 +20,14 @@ const { loggedIn } = useUserSession()
 
 const { data: remoteProducts, pending } = useAsyncData('public-products', async () => {
   try {
-    return await $fetch(`${config.public.apiBaseUrl}/v1/products`)
+    const res = await $fetch<{ data?: unknown }>('/api/snapshot/products')
+    return res?.data ?? null
   } catch {
     return null
   }
-}, { server: false, lazy: true })
+}, {
+  getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+})
 
 watch(remoteProducts, (val) => {
   if (val) syncProductsFromApi(val)
