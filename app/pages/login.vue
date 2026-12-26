@@ -130,6 +130,27 @@ const navigatePostAuth = async () => {
 }
 
 const handleOAuthMessage = async (event: MessageEvent) => {
+  const expectedApiOrigin = (() => {
+    try { return new URL(String(config.public.apiBaseUrl)).origin } catch { return '' }
+  })()
+  if (expectedApiOrigin && event.origin !== expectedApiOrigin) return
+
+  if (event.data?.type === 'OAUTH_AUTH_CODE' && event.data?.code) {
+    try {
+      const exchanged = await $fetch<{ token: string, user: any, two_factor_required?: boolean }>(`${config.public.apiBaseUrl}/auth/oauth/exchange`, {
+        method: 'POST',
+        body: { code: event.data.code }
+      })
+      setAuthToken(exchanged.token)
+      if (!exchanged.two_factor_required) {
+        await navigateTo('/dashboard')
+      }
+    } catch {
+      toast.add({ title: 'Sign-in failed', description: 'Could not verify authorization code.', color: 'error' })
+    }
+    return
+  }
+
   if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
     const { token, user } = event.data
 

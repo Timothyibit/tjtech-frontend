@@ -40,7 +40,7 @@ const triggerUpload = (callback: (url: string) => void) => {
     const token = useCookie('auth_token')
 
     try {
-      const response = await $fetch<{ status: string, url: string }>(`${config.public.apiBaseUrl}/v1/storage/article-image`, {
+      const response = await $fetch<{ status: string, url: string }>(`${config.public.apiBaseUrl}/v1/admin/storage/article-image`, {
         method: 'POST',
         body: formData,
         headers: {

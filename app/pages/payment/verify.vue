@@ -13,6 +13,7 @@ type PaymentViewState
 
 const route = useRoute()
 const config = useRuntimeConfig()
+const { getStoredToken } = useUserSession()
 const { clearCart } = useCart()
 
 const STATE_COPY: Record<PaymentViewState, { title: string, message: string }> = {
@@ -86,6 +87,7 @@ onMounted(async () => {
       message?: string
       order?: { reference_number?: string }
     }>(`${config.public.apiBaseUrl}/v1/payment/verify`, {
+      headers: getStoredToken() ? { Authorization: `Bearer ${getStoredToken()}` } : {},
       method: 'POST',
       body: { reference }
     })

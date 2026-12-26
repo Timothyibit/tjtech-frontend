@@ -86,7 +86,7 @@ const handleFileUpload = async (event: Event) => {
     const formData = new FormData()
     formData.append('image', file)
 
-    const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/storage/article-image`, {
+    const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/admin/storage/article-image`, {
       method: 'POST',
       headers: authHeaders(),
       credentials: 'include',
