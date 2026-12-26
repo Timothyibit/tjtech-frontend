@@ -144,6 +144,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     }
 
     const response: any = await $fetch(`${config.public.apiBaseUrl}/v1/checkout`, {
+        headers: { 'X-Idempotency-Key': crypto.randomUUID() },
       method: 'POST',
       headers: {
         Accept: 'application/json',
