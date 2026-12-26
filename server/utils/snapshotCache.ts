@@ -1,6 +1,6 @@
 import { useRuntimeConfig, useStorage } from 'nitropack/runtime'
 
-export const SNAPSHOT_KEYS = ['site', 'portfolio', 'products', 'articles', 'faqs'] as const
+export const SNAPSHOT_KEYS = ['site', 'portfolio', 'products', 'courses', 'articles', 'faqs'] as const
 export type SnapshotKey = typeof SNAPSHOT_KEYS[number]
 
 const ENDPOINT_PATHS: Record<SnapshotKey, string> = {
@@ -24,7 +24,7 @@ const inflightMap = new Map<SnapshotKey, Promise<SnapshotRecord | null>>()
 const failureBackoffUntil = new Map<SnapshotKey, number>()
 
 const STORAGE_NAMESPACE = 'snapshot'
-const FAILURE_BACKOFF_MS = 30_000
+const FAILURE_BACKOFF_MS = 120_000
 const FETCH_TIMEOUT_MS = 2_500
 
 export function isSnapshotKey(value: unknown): value is SnapshotKey {
