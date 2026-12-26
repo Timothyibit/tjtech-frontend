@@ -21,7 +21,7 @@ const isUploadingGallery = ref(false)
 const currentProductId = ref<number | null>(null)
 const productToDelete = ref<number | null>(null)
 
-const { data: remoteProducts, refresh, pending, error } = useApiFetch('/v1/products', {
+const { data: remoteProducts, refresh, pending, error } = useApiFetch('/v1/admin/products', {
   server: false,
   lazy: true
 })
@@ -147,7 +147,7 @@ const triggerUpload = (
   acceptTypes: string,
   onSuccess: (url: string) => void,
   setLoading: (status: boolean) => void,
-  endpoint: string = '/v1/storage/article-image',
+  endpoint: string = '/v1/admin/storage/article-image',
   fileKey: string = 'image'
 ) => {
   const input = document.createElement('input')
@@ -487,7 +487,7 @@ const allowsMultiQty = (row: any) => {
                 <UFormField label="Cover Image URL" description="Primary thumbnail for the store catalog.">
                   <div class="flex gap-2 w-full">
                     <UInput v-model="formState.image_path" placeholder="https://..." size="lg" class="flex-1" icon="i-heroicons-photo" />
-                    <UButton icon="i-heroicons-cloud-arrow-up" color="neutral" variant="outline" size="lg" :loading="isUploadingCover" @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.image_path = url, (val) => isUploadingCover = val, '/v1/storage/article-image', 'image')" />
+                    <UButton icon="i-heroicons-cloud-arrow-up" color="neutral" variant="outline" size="lg" :loading="isUploadingCover" @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.image_path = url, (val) => isUploadingCover = val, '/v1/admin/storage/article-image', 'image')" />
                   </div>
                 </UFormField>
 
@@ -500,7 +500,7 @@ const allowsMultiQty = (row: any) => {
                       size="sm"
                       label="Add to Gallery"
                       :loading="isUploadingGallery"
-                      @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.gallery_images.push(url), (val) => isUploadingGallery = val, '/v1/storage/article-image', 'image')"
+                      @click="triggerUpload('image/jpeg,image/png,image/webp', (url) => formState.gallery_images.push(url), (val) => isUploadingGallery = val, '/v1/admin/storage/article-image', 'image')"
                     />
 
                     <div v-if="formState.gallery_images.length" class="grid grid-cols-4 sm:grid-cols-5 gap-3 mt-4">
@@ -528,7 +528,7 @@ const allowsMultiQty = (row: any) => {
                 <UFormField v-if="formState.type !== 'hardware'" label="Downloadable Digital File" description="The secure file customers download after purchasing.">
                   <div class="flex gap-2 w-full">
                     <UInput v-model="formState.r2_file_path" placeholder="Upload or enter file path (PDF, ZIP, MP4)" size="lg" class="flex-1" icon="i-heroicons-document-arrow-down" />
-                    <UButton icon="i-heroicons-cloud-arrow-up" color="neutral" variant="outline" size="lg" :loading="isUploadingAsset" @click="triggerUpload('.pdf,.zip,.mp4', (url) => formState.r2_file_path = url, (val) => isUploadingAsset = val, '/v1/storage/product-asset', 'file')" />
+                    <UButton icon="i-heroicons-cloud-arrow-up" color="neutral" variant="outline" size="lg" :loading="isUploadingAsset" @click="triggerUpload('.pdf,.zip,.mp4', (url) => formState.r2_file_path = url, (val) => isUploadingAsset = val, '/v1/admin/storage/product-asset', 'file')" />
                   </div>
                 </UFormField>
               </div>
