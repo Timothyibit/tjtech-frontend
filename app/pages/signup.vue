@@ -72,9 +72,13 @@ const openOAuthPopup = (provider: 'google' | 'github') => {
   }
 }
 
-const handleOAuthMessage = (event: MessageEvent) => {
+const handleOAuthMessage = async (event: MessageEvent) => {
   const expectedApiOrigin = (() => {
-    try { return new URL(String(config.public.apiBaseUrl)).origin } catch { return '' }
+    try {
+      return new URL(String(config.public.apiBaseUrl)).origin
+    } catch {
+      return ''
+    }
   })()
   if (expectedApiOrigin && event.origin !== expectedApiOrigin) return
 

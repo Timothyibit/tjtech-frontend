@@ -131,7 +131,11 @@ const navigatePostAuth = async () => {
 
 const handleOAuthMessage = async (event: MessageEvent) => {
   const expectedApiOrigin = (() => {
-    try { return new URL(String(config.public.apiBaseUrl)).origin } catch { return '' }
+    try {
+      return new URL(String(config.public.apiBaseUrl)).origin
+    } catch {
+      return ''
+    }
   })()
   if (expectedApiOrigin && event.origin !== expectedApiOrigin) return
 
